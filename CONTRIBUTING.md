@@ -34,18 +34,18 @@ python3 -m unittest discover -s tests -v
 # 2. 校验 Python 语法
 python3 -m compileall -q scripts semantic_cleanup tests
 
-# 3. 校验 dictionary-source/MyInfo.plist XML
-python3 -c "import plistlib, xml.etree.ElementTree as ET; ET.parse('dictionary-source/MyInfo.plist'); assert plistlib.load(open('dictionary-source/MyInfo.plist', 'rb')).get('CFBundleShortVersionString')"
+# 3. 校验词典 XML 与 MyInfo.plist
+python3 -c "import plistlib, xml.etree.ElementTree as ET; [ET.parse(p) for p in ('dictionary-source/MyInfo.plist', 'dictionary-source/MyDictionary.xsl', 'dictionary-source/MyDictionary_prefs.html')]; assert plistlib.load(open('dictionary-source/MyInfo.plist', 'rb')).get('CFBundleShortVersionString')"
 
 # 4. 检查 Shell 脚本语法与静态规范
-bash -n scripts/install.sh scripts/build_pkg.sh packaging/scripts/postinstall
-shellcheck scripts/install.sh scripts/build_pkg.sh packaging/scripts/postinstall
+bash -n scripts/install.sh scripts/build_pkg.sh scripts/build_release.sh packaging/scripts/postinstall
+shellcheck scripts/install.sh scripts/build_pkg.sh scripts/build_release.sh packaging/scripts/postinstall
 ```
 
 ## 版本号与打包
 
 - 词典版本号以 [`dictionary-source/MyInfo.plist`](dictionary-source/MyInfo.plist) 中的 `CFBundleShortVersionString` 为准。
-- 运行 [`scripts/build_pkg.sh`](scripts/build_pkg.sh) 时，如果未指定 `VERSION` 环境变量，脚本会自动从 `dictionary-source/MyInfo.plist` 读取 `CFBundleShortVersionString`。
+- 运行 [`scripts/build_release.sh`](scripts/build_release.sh) 或 [`scripts/build_pkg.sh`](scripts/build_pkg.sh) 时，如果未指定 `VERSION` 环境变量，脚本会自动从 `dictionary-source/MyInfo.plist` 读取 `CFBundleShortVersionString`。
 - 发布新版本时，请在 [`docs/releases/`](docs/releases/) 新增对应版本的发布说明，并同步更新根目录的 [`CHANGELOG.md`](CHANGELOG.md)。
 
 ## Pull Request 流程

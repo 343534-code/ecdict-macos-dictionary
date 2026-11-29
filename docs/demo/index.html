@@ -91,6 +91,7 @@ h1 {
 
 /* Visually nest definition details below the headword row. */
 .core-senses,
+.entry-details > .en-definitions,
 .entry-details > .inflections,
 .entry-details > .exam-outline,
 .entry-details > .meta,
@@ -108,6 +109,18 @@ h1 {
 
 .continuation-pos { visibility: hidden; }
 
+/* Divider is owned by .entry-details so disabling all detail prefs leaves no stray line. */
+.entry-details {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.entry-details:empty {
+  display: none;
+}
+
+/* Retained for legacy semantic preview entries without .entry-details wrapper. */
 .core-senses-divided {
   padding-bottom: 8px;
   border-bottom: 1px solid rgba(0, 0, 0, 0.1);
@@ -123,8 +136,8 @@ h1 {
 
 .pos {
   display: block;
-  -webkit-flex: 0 0 2.25em;
-  flex: 0 0 2.25em;
+  -webkit-flex: 0 0 2.6em;
+  flex: 0 0 2.6em;
   margin-right: 4px;
   color: #0066cc;
   color: -apple-system-link;
@@ -134,6 +147,36 @@ h1 {
 
 .definition {
   display: inline;
+}
+
+.en-definitions {
+  margin-top: 2px;
+  margin-bottom: 8px;
+  padding-left: 0.65em;
+  border-left: 2px solid rgba(0, 102, 204, 0.18);
+  color: #5f6368;
+  color: -apple-system-secondary-label;
+  font-size: 0.84em;
+  line-height: 1.45;
+}
+
+.en-definitions-title {
+  margin-bottom: 3px;
+  color: #77777c;
+  color: -apple-system-tertiary-label;
+  font-size: 0.9em;
+  font-weight: 600;
+}
+
+.en-definition {
+  margin: 2px 0;
+}
+
+.en-pos {
+  color: #0066cc;
+  color: -apple-system-link;
+  font-style: italic;
+  font-weight: 600;
 }
 
 .semantic-content {
@@ -232,6 +275,7 @@ h1 {
 .frequency-label {
   color: #77777c;
   color: -apple-system-secondary-label;
+  font-weight: 600;
 }
 
 .badge {
@@ -268,7 +312,7 @@ h1 {
   flex-wrap: wrap;
   -webkit-align-items: center;
   align-items: center;
-  margin-top: 10px;
+  margin-top: 2px;
 }
 
 .inflections-title {
@@ -290,6 +334,11 @@ h1 {
   text-decoration: none;
   cursor: pointer;
   transition: background-color 120ms ease;
+}
+
+.inflection-lemma {
+  border: 1px solid rgba(0, 102, 204, 0.22);
+  background: rgba(0, 102, 204, 0.06);
 }
 
 .inflection:hover {
@@ -340,7 +389,8 @@ h1 {
 .pronunciation:empty,
 .study-meta:empty,
 .inflections:empty,
-.exam-outline:empty {
+.exam-outline:empty,
+.en-definitions:empty {
   display: none;
 }
 
@@ -352,6 +402,33 @@ h1 {
   font-weight: 500;
 }
 
+.front-matter {
+  max-width: 44em;
+  line-height: 1.65;
+}
+
+.front-matter h2 {
+  margin: 16px 0 6px;
+  font-size: 1.05em;
+  font-weight: 650;
+}
+
+.front-matter p,
+.front-matter ul {
+  margin: 6px 0;
+  color: #4b4b50;
+  color: -apple-system-secondary-label;
+  font-size: 0.92em;
+}
+
+.front-matter ul {
+  padding-left: 1.3em;
+}
+
+.front-matter li {
+  margin: 4px 0;
+}
+
 hr {
   height: 0;
   margin: 14px 0;
@@ -359,20 +436,11 @@ hr {
   border-top: 1px solid rgba(0, 0, 0, 0.1);
 }
 
-span.column {
-  display: block;
-  margin: 0.5em 2em;
-  padding: 0.5em;
-  border: 1px solid rgba(128, 128, 128, 0.45);
-  border-radius: 6px;
-}
-
 @media (prefers-color-scheme: light) {
   body, h1, .sense {
     color: #1d1d1f !important;
     -webkit-text-fill-color: #1d1d1f !important;
   }
-
 
   .pronunciation {
     color: #5f6368 !important;
@@ -384,17 +452,17 @@ span.column {
     -webkit-text-fill-color: #8e8e93 !important;
   }
 
-  .pos {
+  .pos, .en-pos {
     color: #0066cc !important;
     -webkit-text-fill-color: #0066cc !important;
   }
 
-  .meta, .badge, .inflections-title, .inflection-kind, .exam-title, .study-meta, .sense-number, .english-definition, .semantic-domain, .usage-note, .semantic-example, .frequency-label {
+  .meta, .badge, .inflections-title, .inflection-kind, .exam-title, .study-meta, .sense-number, .english-definition, .en-definitions, .en-definitions-title, .semantic-domain, .usage-note, .semantic-example, .frequency-label {
     color: #5f6368 !important;
     -webkit-text-fill-color: #5f6368 !important;
   }
 
-  .inflections-title, .exam-title {
+  .inflections-title, .exam-title, .en-definitions-title {
     color: #77777c !important;
     -webkit-text-fill-color: #77777c !important;
   }
@@ -404,12 +472,10 @@ span.column {
     -webkit-text-fill-color: #929297 !important;
   }
 
-
   .inflection-word {
     color: #1d1d1f !important;
     -webkit-text-fill-color: #1d1d1f !important;
   }
-
 
   .badge-exam {
     color: #3976a8 !important;
@@ -425,7 +491,6 @@ span.column {
     -webkit-text-fill-color: #f5f5f7 !important;
   }
 
-
   .pronunciation {
     color: #d1d1d6 !important;
     -webkit-text-fill-color: #d1d1d6 !important;
@@ -436,19 +501,27 @@ span.column {
     -webkit-text-fill-color: rgba(235, 235, 245, 0.55) !important;
   }
 
-  .pos {
+  .pos, .en-pos {
     color: #4aa3ff !important;
     -webkit-text-fill-color: #4aa3ff !important;
   }
 
-  .meta, .badge, .inflections-title, .inflection-kind, .exam-title, .study-meta, .sense-number, .english-definition, .semantic-domain, .usage-note, .semantic-example, .frequency-label {
+  .meta, .badge, .inflections-title, .inflection-kind, .exam-title, .study-meta, .sense-number, .english-definition, .en-definitions, .en-definitions-title, .semantic-domain, .usage-note, .semantic-example, .frequency-label {
     color: #d1d1d6 !important;
     -webkit-text-fill-color: #d1d1d6 !important;
   }
 
+  .en-definitions {
+    border-left-color: rgba(74, 163, 255, 0.35) !important;
+  }
 
   .inflection {
     background: rgba(255, 255, 255, 0.08) !important;
+  }
+
+  .inflection-lemma {
+    border-color: rgba(74, 163, 255, 0.32) !important;
+    background: rgba(74, 163, 255, 0.12) !important;
   }
 
   .inflection:hover {
@@ -459,7 +532,7 @@ span.column {
     background: rgba(255, 255, 255, 0.25) !important;
   }
 
-  .inflections-title, .exam-title {
+  .inflections-title, .exam-title, .en-definitions-title {
     color: rgba(235, 235, 245, 0.68) !important;
     -webkit-text-fill-color: rgba(235, 235, 245, 0.68) !important;
   }
@@ -475,7 +548,8 @@ span.column {
   }
 
   d|entry + d|entry,
-  hr {
+  hr,
+  .entry-details {
     border-top-color: rgba(255, 255, 255, 0.1) !important;
   }
 
@@ -487,7 +561,6 @@ span.column {
     border-color: rgba(255, 255, 255, 0.18) !important;
     background: rgba(255, 255, 255, 0.1) !important;
   }
-
 
   .badge-exam {
     color: #7eaed5 !important;
@@ -521,7 +594,6 @@ html.apple_client-panel .core-senses > .loose-sense {
   order: 2 !important;
 }
 
-
 html.apple_client-panel .pronunciation {
   color: -apple-system-secondary-label !important;
   -webkit-text-fill-color: -apple-system-secondary-label !important;
@@ -533,7 +605,8 @@ html.apple_client-panel .pronunciation-label {
   -webkit-text-fill-color: -apple-system-tertiary-label !important;
 }
 
-html.apple_client-panel .pos {
+html.apple_client-panel .pos,
+html.apple_client-panel .en-pos {
   color: -apple-system-link !important;
   -webkit-text-fill-color: -apple-system-link !important;
 }
@@ -546,6 +619,8 @@ html.apple_client-panel .exam-title,
 html.apple_client-panel .study-meta,
 html.apple_client-panel .sense-number,
 html.apple_client-panel .english-definition,
+html.apple_client-panel .en-definitions,
+html.apple_client-panel .en-definitions-title,
 html.apple_client-panel .semantic-domain,
 html.apple_client-panel .usage-note,
 html.apple_client-panel .semantic-example,
@@ -557,7 +632,8 @@ html.apple_client-panel .frequency-label {
 
 html.apple_client-panel .inflections-title,
 html.apple_client-panel .exam-title,
-html.apple_client-panel .inflection-kind {
+html.apple_client-panel .inflection-kind,
+html.apple_client-panel .en-definitions-title {
   color: #a4a4aa !important;
   -webkit-text-fill-color: #a4a4aa !important;
 }
@@ -570,7 +646,6 @@ html.apple_client-panel .inflection:active {
   background: rgba(128, 128, 128, 0.32) !important;
 }
 
-
 html.apple_client-panel .inflection-word {
   color: -apple-system-label !important;
   -webkit-text-fill-color: -apple-system-label !important;
@@ -580,14 +655,14 @@ html.apple_client-panel .study-meta {
   margin-left: 1.25em;
 }
 
-
 html.apple_client-panel d|entry + d|entry,
-html.apple_client-panel hr {
-  border-top-color: rgba(255, 255, 255, 0.1) !important;
+html.apple_client-panel hr,
+html.apple_client-panel .entry-details {
+  border-top-color: rgba(128, 128, 128, 0.22) !important;
 }
 
 html.apple_client-panel .core-senses-divided {
-  border-bottom-color: rgba(255, 255, 255, 0.1) !important;
+  border-bottom-color: rgba(128, 128, 128, 0.22) !important;
 }
 
 @font-face{font-family:'PingFang SC';src:local('PingFang SC')}@font-face{font-family:'SFMono-Regular';src:local('SFMono-Regular')}
@@ -597,9 +672,9 @@ html.apple_client-panel .core-senses-divided {
 .panel{padding:24px 30px 30px;border:1px solid #62646b;border-radius:24px;background:#303134;overflow:hidden;font-size:25px}
 .brand{font-size:30px;font-weight:600;margin:0 0 22px;color:#f2f2f7}
 .entry-header h1{font-size:42px}.badge{font-size:18px!important}.sense{font-size:24px;line-height:1.45}.core-senses{margin-left:0}
-.pronunciation,.meta,.badge,.inflections-title,.inflection-kind,.exam-title,.study-meta,.sense-number{color:#b9bac2!important;-webkit-text-fill-color:#b9bac2!important}
-.pos,.inflection-word{color:#69b5ff!important;-webkit-text-fill-color:#69b5ff!important}.definition,h1,.sense{color:#f2f2f7!important;-webkit-text-fill-color:#f2f2f7!important}
-.inflections,.exam-outline,.study-meta{margin-left:0!important;font-size:20px}.inflections-title,.inflection-kind,.exam-title{font-size:18px!important}
+.pronunciation,.meta,.badge,.inflections-title,.inflection-kind,.exam-title,.study-meta,.sense-number,.en-definitions,.en-definitions-title,.frequency-label{color:#b9bac2!important;-webkit-text-fill-color:#b9bac2!important}
+.pos,.en-pos,.inflection-word{color:#69b5ff!important;-webkit-text-fill-color:#69b5ff!important}.definition,h1,.sense{color:#f2f2f7!important;-webkit-text-fill-color:#f2f2f7!important}
+.inflections,.exam-outline,.study-meta,.en-definitions{margin-left:0!important;font-size:20px}.inflections-title,.inflection-kind,.exam-title,.en-definitions-title{font-size:18px!important}
 .badge{background:#414349!important;border-color:#6b6d74!important}.more{font-size:23px;color:#69b5ff;margin:0 0 0 auto}.footer{font-size:18px;color:#b9bac2;margin:0}
 html.apple_client-panel .caption,html.apple_client-panel .footer{color:#b9bac2!important;-webkit-text-fill-color:#b9bac2!important}
 html.apple_client-panel .caption strong,html.apple_client-panel .brand{color:#f2f2f7!important;-webkit-text-fill-color:#f2f2f7!important}
@@ -607,8 +682,8 @@ html.apple_client-panel .more{color:#69b5ff!important;-webkit-text-fill-color:#6
 html.apple_client-panel .panel .entry-details span{color:#c8c9d0!important;-webkit-text-fill-color:#c8c9d0!important;opacity:1!important}
 </style></head><body><div id="root" data-composition-id="main" data-start="0" data-duration="9" data-width="960" data-height="800">
 <div class="scene-content"><p class="caption"><strong>三指查询 Demo</strong> · 界面示意动画，非系统录屏</p>
-<div class="panel"><p class="brand">ECDICT 简明英汉字典</p><div class="entry-header"><h1>release</h1><h3 class="pronunciation"><span class="pronunciation-variant"><span class="ipa">/rɪˈliːs/</span></span></h3><span class="badges study-ranks"><span class="badge badge-rank">Oxford 3000</span><span class="badge badge-rank">Collins 5★</span></span></div><div class="core-senses core-senses-divided"><div class="pos-group" style="order:0"><span class="pos">n.</span><div class="pos-definitions"><div class="sense"><span class="sense-number">①</span><span class="definition">释放；发泄；豁免；发行；释放证书</span></div></div></div><div class="pos-group" style="order:2"><span class="pos">vt.</span><div class="pos-definitions"><div class="sense"><span class="definition">释放；解除；放松；豁免；免除；发布；放弃；让与</span></div></div></div><div class="pos-group pos-continuation" style="order:1"><span class="pos continuation-pos">n.</span><div class="pos-definitions"><div class="sense"><span class="sense-number">②</span><span class="definition">发布</span></div></div></div><div class="sense loose-sense" style="order:3">[计算机] 版本；发布</div></div><div class="entry-details"><div class="inflections"><span class="inflections-title">词形变化</span><a class="inflection" href="x-dictionary:d:released"><span class="inflection-kind">过去式 / 过去分词</span><span class="inflection-word">released</span></a><a class="inflection" href="x-dictionary:d:releasing"><span class="inflection-kind">现在分词</span><span class="inflection-word">releasing</span></a><a class="inflection" href="x-dictionary:d:releases"><span class="inflection-kind">第三人称单数</span><span class="inflection-word">releases</span></a></div><div class="exam-outline"><span class="exam-title">考试：</span><span class="exam-list">考研 · CET4 · CET6 · TOEFL · IELTS · GRE</span></div><div class="study-meta"><span class="frequency-text">BNC #1120 · COCA #1232</span></div></div></div>
-<p class="more">点击「更多」展开详情 ↓</p><p class="footer">首屏看释义 · 展开看词形、考试标签与词频</p></div></div>
+<div class="panel"><p class="brand">ECDICT 简明英汉字典</p><div class="entry-header"><h1>release</h1><h3 class="pronunciation"><span class="pronunciation-variant"><span class="ipa">/rɪˈliːs/</span></span></h3><span class="badges study-ranks"><span class="badge badge-rank">Oxford 3000</span><span class="badge badge-rank">Collins 5★</span></span></div><div class="core-senses"><div class="pos-group" style="order:0"><span class="pos">n.</span><div class="pos-definitions"><div class="sense"><span class="sense-number">①</span><span class="definition">释放；发泄；豁免；发行；释放证书</span></div></div></div><div class="pos-group" style="order:2"><span class="pos">vt.</span><div class="pos-definitions"><div class="sense"><span class="definition">释放；解除；放松；豁免；免除；发布；放弃；让与</span></div></div></div><div class="pos-group pos-continuation" style="order:1"><span class="pos continuation-pos">n.</span><div class="pos-definitions"><div class="sense"><span class="sense-number">②</span><span class="definition">发布</span></div></div></div><div class="sense loose-sense" style="order:3">[计算机] 版本；发布</div></div><div class="entry-details"><div class="en-definitions"><div class="en-definitions-title">英文释义</div><div class="en-definition"><span class="en-pos">n.</span> <span class="en-text">merchandise issued for sale or public showing (especially a record or film)</span></div><div class="en-definition"><span class="en-pos">n.</span> <span class="en-text">a process that liberates or discharges something</span></div><div class="en-definition"><span class="en-pos">v.</span> <span class="en-text">grant freedom to; free from confinement</span></div></div><div class="inflections"><span class="inflections-title">词形变化</span><a class="inflection" href="x-dictionary:d:released"><span class="inflection-kind">过去式 / 过去分词</span><span class="inflection-word">released</span></a><a class="inflection" href="x-dictionary:d:releasing"><span class="inflection-kind">现在分词</span><span class="inflection-word">releasing</span></a><a class="inflection" href="x-dictionary:d:releases"><span class="inflection-kind">第三人称单数 / 复数</span><span class="inflection-word">releases</span></a></div><div class="exam-outline"><span class="exam-title">考试：</span><span class="exam-list">考研 · CET4 · CET6 · TOEFL · IELTS · GRE</span></div><div class="study-meta"><span class="frequency-label">词频：</span><span class="frequency-text">BNC #1232 · 当代语料 #1120</span></div></div></div>
+<p class="more">点击「更多」展开详情 ↓</p><p class="footer">首屏看释义 · 展开看词形、考试标签与词频（可在偏好设置自定义）</p></div></div>
 <script>window.__timelines=window.__timelines||{};const tl=gsap.timeline({paused:true});
 tl.from('.caption',{opacity:0,x:-8,duration:.4,ease:'power2.out'},.1)
 .from('.panel',{opacity:0,scale:.985,duration:.55,ease:'power3.out'},.2)

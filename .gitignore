@@ -12,3 +12,4 @@ semantic_cleanup/*.sqlite
 semantic_cleanup/*.sqlite-*
 baseline/artifacts/*
 !baseline/artifacts/README.md
+data/

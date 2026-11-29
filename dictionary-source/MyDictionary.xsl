@@ -7,15 +7,19 @@
 	doctype-system="http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd" />
 
 <!--
-	This XSL file is an example to illustrate how to implement dictionary-specific preferences.
-	This file is not necessary if you don't need preference for the dictionary.
-	
-	This XSL does the followings.
-	- Add style to mask unwanted pronunciation formats. 
-	- $pronunciation is externally provided.
+	ECDICT macOS Dictionary preferences XSLT 1.0 stylesheet.
+	DictionaryServices supplies external parameters matching DCSDictionaryDefaultPrefs
+	and MyDictionary_prefs.html (radio: $pronunciation; checkboxes: $display-<value>).
+	Defaults below match DCSDictionaryDefaultPrefs in MyInfo.plist.
 -->
+<xsl:param name="pronunciation" select="'0'" />
+<xsl:param name="display-ranks" select="'1'" />
+<xsl:param name="display-en-def" select="'0'" />
+<xsl:param name="display-inflections" select="'1'" />
+<xsl:param name="display-exams" select="'1'" />
+<xsl:param name="display-frequency" select="'1'" />
 
-<xsl:template match="*[@d:pr='US']">
+<xsl:template match="*[local-name()='h3' and contains(concat(' ', normalize-space(@class), ' '), ' pronunciation ')]">
 	<xsl:if test="$pronunciation = '0'">
 		<xsl:copy>
 			<xsl:apply-templates select="@*|node()" />
@@ -23,55 +27,76 @@
 	</xsl:if>
 </xsl:template>
 
-<xsl:template match="*[@d:pr='IPA']">
-	<xsl:if test="$pronunciation = '1'">
-		<xsl:copy>
-			<xsl:apply-templates select="@*|node()" />
-		</xsl:copy>
-	</xsl:if>
-	<xsl:if test="$pronunciation = '2'">
+<xsl:template match="*[contains(concat(' ', normalize-space(@class), ' '), ' study-ranks ')]">
+	<xsl:if test="$display-ranks = '1'">
 		<xsl:copy>
 			<xsl:apply-templates select="@*|node()" />
 		</xsl:copy>
 	</xsl:if>
 </xsl:template>
 
-<xsl:template match="*[@d:pr='US_IPA']">
-	<xsl:if test="$pronunciation = '1'">
+<xsl:template match="*[contains(concat(' ', normalize-space(@class), ' '), ' en-definitions ')]">
+	<xsl:if test="$display-en-def = '1'">
 		<xsl:copy>
 			<xsl:apply-templates select="@*|node()" />
 		</xsl:copy>
 	</xsl:if>
 </xsl:template>
 
-<xsl:template match="*[@d:pr='UK_IPA']">
-	<xsl:if test="$pronunciation = '2'">
+<xsl:template match="*[contains(concat(' ', normalize-space(@class), ' '), ' inflections ')]">
+	<xsl:if test="$display-inflections = '1'">
 		<xsl:copy>
 			<xsl:apply-templates select="@*|node()" />
 		</xsl:copy>
 	</xsl:if>
 </xsl:template>
 
-
-<xsl:template match="span[@class='column']">
-	<xsl:if test="$display-column = '1'">
+<xsl:template match="*[contains(concat(' ', normalize-space(@class), ' '), ' exam-outline ')]">
+	<xsl:if test="$display-exams = '1'">
 		<xsl:copy>
 			<xsl:apply-templates select="@*|node()" />
 		</xsl:copy>
 	</xsl:if>
 </xsl:template>
 
-<xsl:template match="span[@class='picture']">
-	<xsl:if test="$display-picture = '1'">
+<xsl:template match="*[contains(concat(' ', normalize-space(@class), ' '), ' study-meta ')]">
+	<xsl:if test="$display-frequency = '1'">
 		<xsl:copy>
 			<xsl:apply-templates select="@*|node()" />
 		</xsl:copy>
 	</xsl:if>
 </xsl:template>
 
-<!--
-	Default rule for all other tags
--->
+<!-- Omit .entry-details completely when all of its child sections are hidden by preferences. -->
+<xsl:template match="*[local-name()='div' and contains(concat(' ', normalize-space(@class), ' '), ' entry-details ')]">
+	<xsl:variable name="has-visible-child">
+		<xsl:for-each select="*">
+			<xsl:variable name="cls" select="concat(' ', normalize-space(@class), ' ')" />
+			<xsl:choose>
+				<xsl:when test="contains($cls, ' en-definitions ')">
+					<xsl:if test="$display-en-def = '1'">1</xsl:if>
+				</xsl:when>
+				<xsl:when test="contains($cls, ' inflections ')">
+					<xsl:if test="$display-inflections = '1'">1</xsl:if>
+				</xsl:when>
+				<xsl:when test="contains($cls, ' exam-outline ')">
+					<xsl:if test="$display-exams = '1'">1</xsl:if>
+				</xsl:when>
+				<xsl:when test="contains($cls, ' study-meta ')">
+					<xsl:if test="$display-frequency = '1'">1</xsl:if>
+				</xsl:when>
+				<xsl:otherwise>1</xsl:otherwise>
+			</xsl:choose>
+		</xsl:for-each>
+	</xsl:variable>
+	<xsl:if test="string-length($has-visible-child) &gt; 0">
+		<xsl:copy>
+			<xsl:apply-templates select="@*|node()" />
+		</xsl:copy>
+	</xsl:if>
+</xsl:template>
+
+<!-- Default identity rule for all other nodes and attributes -->
 <xsl:template match="@*|node()">
 	<xsl:copy>
 		<xsl:apply-templates select="@*|node()" />
