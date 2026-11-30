@@ -8,13 +8,16 @@ import hashlib
 import json
 from pathlib import Path
 import shutil
+import ssl
 import subprocess
 import sys
+import urllib.error
 import urllib.request
 
 
 UPSTREAM_REPO = "skywind3000/ECDICT"
 DEFAULT_REF = "master"
+USER_AGENT = "ecdict-macos-dictionary/1.3.0"
 
 DATASETS: dict[str, tuple[tuple[str, str], ...]] = {
     "mini": (
@@ -45,16 +48,69 @@ def raw_url(repo: str, ref: str, remote_path: str) -> str:
     return f"https://raw.githubusercontent.com/{repo}/{ref}/{remote_path}"
 
 
+def _build_ssl_context() -> ssl.SSLContext:
+    """Build a verified SSL context, using certifi when available."""
+    try:
+        import certifi  # type: ignore[import-not-found]
+    except ImportError:
+        return ssl.create_default_context()
+    return ssl.create_default_context(cafile=certifi.where())
+
+
+def _download_with_curl(curl_bin: str, url: str, tmp_path: Path) -> None:
+    cmd = [
+        curl_bin,
+        "-fL",
+        "--retry",
+        "3",
+        "--retry-delay",
+        "2",
+        "-A",
+        USER_AGENT,
+        "-o",
+        str(tmp_path),
+    ]
+    if sys.stderr.isatty():
+        cmd.append("--progress-bar")
+    else:
+        cmd.append("-sS")
+    cmd.append(url)
+    subprocess.run(cmd, check=True)
+
+
+def _download_with_urllib(url: str, tmp_path: Path) -> None:
+    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    try:
+        with urllib.request.urlopen(
+            request,
+            timeout=120,
+            context=_build_ssl_context(),
+        ) as response, tmp_path.open("wb") as out:
+            shutil.copyfileobj(response, out)
+    except urllib.error.URLError as exc:
+        if isinstance(exc.reason, ssl.SSLCertVerificationError):
+            raise RuntimeError(
+                "Python SSL 证书校验失败。在 macOS 上请先运行 "
+                "`/Applications/Python 3.x/Install Certificates.command`，"
+                "或安装/确保系统 `curl` 可用后重试。"
+            ) from exc
+        raise
+
+
 def download_file(url: str, destination: Path) -> dict[str, object]:
     destination.parent.mkdir(parents=True, exist_ok=True)
     tmp_path = destination.with_suffix(destination.suffix + ".part")
-    request = urllib.request.Request(
-        url,
-        headers={"User-Agent": "ecdict-macos-dictionary/1.3.0"},
-    )
-    with urllib.request.urlopen(request, timeout=120) as response, tmp_path.open("wb") as out:
-        shutil.copyfileobj(response, out)
-    tmp_path.replace(destination)
+    try:
+        curl_bin = shutil.which("curl")
+        if curl_bin:
+            _download_with_curl(curl_bin, url, tmp_path)
+        else:
+            _download_with_urllib(url, tmp_path)
+        tmp_path.replace(destination)
+    except BaseException:
+        if tmp_path.exists():
+            tmp_path.unlink()
+        raise
     return {
         "file": destination.name,
         "path": str(destination),
@@ -65,22 +121,25 @@ def download_file(url: str, destination: Path) -> dict[str, object]:
 
 
 def extract_stardict_7z(archive: Path, output_dir: Path) -> Path | None:
-    """Extract stardict.7z if 7z or bsdtar is available on the host."""
-    seven_zip = shutil.which("7z") or shutil.which("7zz")
-    if seven_zip:
-        subprocess.run(
-            [seven_zip, "x", "-y", f"-o{output_dir}", str(archive)],
-            check=True,
-        )
-    elif shutil.which("bsdtar"):
-        subprocess.run(
-            ["bsdtar", "-xf", str(archive), "-C", str(output_dir)],
-            check=True,
-        )
-    else:
-        return None
+    """Extract stardict.7z using the first working 7z-capable extractor on the host."""
+    candidates: list[list[str]] = []
+    for name in ("7z", "7zz", "7za"):
+        if binary := shutil.which(name):
+            candidates.append([binary, "x", "-y", f"-o{output_dir}", str(archive)])
+    if unar := shutil.which("unar"):
+        candidates.append([unar, "-f", "-o", str(output_dir), str(archive)])
+    if bsdtar := shutil.which("bsdtar"):
+        candidates.append([bsdtar, "-xf", str(archive), "-C", str(output_dir)])
+
     csv_path = output_dir / "stardict.csv"
-    return csv_path if csv_path.exists() else None
+    for cmd in candidates:
+        try:
+            subprocess.run(cmd, check=True)
+        except subprocess.CalledProcessError:
+            continue
+        if csv_path.exists():
+            return csv_path
+    return None
 
 
 def main() -> None:
@@ -99,7 +158,7 @@ def main() -> None:
     parser.add_argument(
         "--extract",
         action="store_true",
-        help="下载 stardict.7z 后尝试自动解压（需要系统安装 7z/7zz 或 bsdtar）",
+        help="下载 stardict.7z 后尝试自动解压（需要系统安装 7z/7zz/unar 或支持 7z 的 bsdtar）",
     )
     parser.add_argument(
         "--ref",
@@ -129,12 +188,17 @@ def main() -> None:
         print(f"Downloading {remote_path} -> {args.output / local_name}", file=sys.stderr)
         manifest.append(download_file(url, args.output / local_name))
 
+    extracted_ok = True
     if args.dataset == "stardict" and args.extract:
         archive = args.output / "stardict.7z"
         extracted = extract_stardict_7z(archive, args.output)
         if extracted is None:
+            extracted_ok = False
             print(
-                "未找到 7z/7zz/bsdtar；请手动解压 stardict.7z（例如 macOS 上运行 `brew install p7zip && 7z x stardict.7z`）。",
+                "下载已完成，但未能自动解压 stardict.7z（未找到可用的 7z/7zz/unar，或当前 bsdtar 不支持 7z）。\n"
+                "请在 macOS 上安装 p7zip 后手动解压：\n"
+                f"  brew install p7zip\n"
+                f"  7z x -o{args.output} {archive}",
                 file=sys.stderr,
             )
         else:
@@ -154,6 +218,8 @@ def main() -> None:
         encoding="utf-8",
     )
     print(json.dumps(summary, ensure_ascii=False, indent=2))
+    if not extracted_ok:
+        sys.exit(1)
 
 
 if __name__ == "__main__":
