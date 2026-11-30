@@ -31,7 +31,7 @@ Open Terminal and run:
 curl -fsSL https://github.com/343534-code/ecdict-macos-dictionary/releases/latest/download/install.sh | /bin/bash
 ```
 
-The installer downloads the latest release, verifies its SHA-256 checksum, backs up an existing copy with the same name, and installs to `~/Library/Dictionaries/`. No administrator password is required. You can review [`scripts/install.sh`](scripts/install.sh) before running it; its status messages are currently in Chinese.
+The installer downloads the latest release, checks available disk space, verifies its SHA-256 checksum, backs up any existing copy with the same name, and installs to `~/Library/Dictionaries/`. No administrator password is required. [`scripts/install.sh`](scripts/install.sh) automatically adapts to English or Chinese locales (or accepts `--lang en|zh`) and also supports `--status` and `--uninstall`.
 
 Then open **Dictionary → Settings** (`Command-,`), enable **ECDICT 简明英汉字典** alongside a built-in dictionary, and search for `two`.
 
@@ -39,15 +39,16 @@ Prefer a manual installation? Download the release ZIP, extract it, and copy the
 
 ## About the dictionary
 
-This project converts the [skywind3000/ECDICT](https://github.com/skywind3000/ECDICT) 1.0.28 MDX data into Apple's native `.dictionary` format, with layouts designed for both Dictionary.app and the compact Look Up panel.
+This project converts [skywind3000/ECDICT](https://github.com/skywind3000/ECDICT) data (supporting upstream CSV builds with the October 2026 community translation updates, plus legacy 1.0.28 MDX compatibility) into Apple's native `.dictionary` format, with layouts designed for both Dictionary.app and the compact Look Up panel.
 
-In v1.2.1, Look Up initially shows the first original definition for each part of speech. Expand the panel using the system's “More” control to see remaining definitions and available learning information. Dictionary.app retains the full view, grouped by part of speech.
+In v1.3.0, Look Up initially shows the first original definition for each part of speech while native Dictionary.app preferences let you toggle phonetics, study rank badges, WordNet English definitions (off by default), clickable inflections/lemmas, exam tags, and corpus frequency ranks.
 
 | Feature | Details |
 | --- | --- |
-| Data | ECDICT 1.0.28, approximately 3.4 million source entries |
+| Data | ECDICT (~3.4 million base entries, with support for the 2026-10 upstream update adding 14,915 translations and 3,286 new entries) |
 | Lookup | Dictionary.app, right-click Look Up, and three-finger tap in supported apps |
-| Entry content | Headword, phonetics, parts of speech, Chinese definitions, and available inflections, exam tags, and BNC/COCA frequency ranks |
+| Entry content | Headword, phonetics, parts of speech, Chinese definitions, optional English definitions, clickable inflections/lemmas, exam tags, and BNC/contemporary frequency ranks |
+| Preferences | Native Dictionary.app settings toggles for IPA, ranks, English definitions, inflections, exam tags, and frequency |
 | Offline use | Local dictionary data; no account, ads, usage tracking, or additional background process |
 | Other formats | Upstream MDX for compatible readers such as Eudic, GoldenDict, and MDict |
 
@@ -57,14 +58,14 @@ The entry count includes inflected forms, phrases, proper nouns, and extended vo
 
 - **Stay with your reading.** Open complete entries in Dictionary.app or use system Look Up in compatible apps. Gesture support depends on your device and settings.
 - **Definitions first, details when needed.** A compact initial view keeps lookup readable; expansion reveals the rest of the entry.
-- **Learning information in one place.** Display available pronunciation, Oxford/Collins markers, labeled inflections, exam tags, and corpus frequency ranks from the source data.
+- **Native Dictionary.app preferences.** Show or hide phonetics, Oxford/Collins badges, WordNet English definitions, inflections/lemma links, exam tags, and corpus frequency right inside Dictionary Settings.
+- **Learning information in one place.** Display available pronunciation, Oxford/Collins markers, clickable inflections and lemma links, exam tags, and accurately ordered BNC / contemporary corpus ranks from the source data.
 - **Use it offline.** After downloading and installing, lookups need no network connection or separate background app.
-- **Readable in different contexts.** Includes dark-appearance styling and an MDX option for other readers. macOS controls the final appearance of system Look Up.
-- **Inspect the source.** Conversion scripts, styles, build configuration, and data attribution are included.
+- **Inspect the source.** CSV/MDX conversion scripts, CSS, XSLT preference rules, build configuration, and data attribution are included.
 
 ### Screenshots
 
-The following screenshots show **v1.2.0**, not the latest compact v1.2.1 view. See the [layout preview](docs/lookup-preview.md) (Chinese) for the newer design.
+The following screenshots show **v1.2.0**, not the latest v1.3.0 view. See the [layout preview](docs/lookup-preview.md) (Chinese) for the newer design.
 
 | ECDICT | Dictionary supplied with macOS |
 | --- | --- |
@@ -77,7 +78,7 @@ Both screenshots were captured in Dictionary.app on the same Mac; neither is a g
 - `Oxford 3000`: membership in the Oxford 3000 core vocabulary, as recorded in the source.
 - `Collins 1★–5★`: the source's Collins frequency rating; more stars generally indicate greater frequency.
 - `中考`, `高考`, `CET4`, and similar tags: Chinese exam vocabulary labels recorded by ECDICT.
-- `BNC #80` / `COCA #60`: ranks in the British National Corpus / Corpus of Contemporary American English; lower numbers indicate more frequent words.
+- `BNC #60` / `当代语料 #80`: ranks in the British National Corpus (`bnc`) and ECDICT's contemporary corpus (`frq`); lower numbers indicate more frequent words.
 
 Labels reflect the upstream data, rather than a new assessment or a guarantee of current exam coverage.
 
@@ -88,7 +89,7 @@ A separate, reviewable layer is being developed to organize selected entries by 
 ## Requirements
 
 - macOS 10.11 or later is the build target; not every historical version has been tested.
-- The installed v1.2.1 dictionary occupies about **424 MiB**. Allow at least **1.5 GB** for downloading, extraction, and backups.
+- The installed dictionary occupies about **424 MiB**. Allow at least **1.5 GB** for downloading, extraction, and backups.
 - ZIP and command-line installation are per user and require no administrator password. PKG installation is system-wide and requires one.
 - Internet access is needed to download the files, but not to look up words afterward.
 
@@ -98,10 +99,10 @@ Get these files from [Releases](https://github.com/343534-code/ecdict-macos-dict
 
 | File | Purpose |
 | --- | --- |
-| `ECDICT-macOS-Dictionary-v1.2.1.zip` | Recommended per-user installation; no administrator password |
-| `ECDICT-macOS-Dictionary-v1.2.1.pkg` | System-wide graphical installer; unsigned and not notarized |
+| `ECDICT-macOS-Dictionary-v<version>.zip` | Recommended per-user installation; no administrator password |
+| `ECDICT-macOS-Dictionary-v<version>.pkg` | System-wide graphical installer; unsigned and not notarized |
 | `ECDICT-MDX-1.0.28.mdx` | Upstream MDX for compatible dictionary readers |
-| `install.sh` | Open-source installer used by the quick-start command |
+| `install.sh` | Open-source installer (`--status`, `--uninstall`, `--lang en\|zh`) |
 | `SHA256SUMS.txt` | SHA-256 checksums for release assets |
 
 To check a manual download, obtain `SHA256SUMS.txt` from the **same release** and run this in the download folder:
@@ -155,11 +156,11 @@ Download `ECDICT-MDX-1.0.28.mdx`, import it through your reader's dictionary-man
 
 ## Update or uninstall
 
-**To update**, use the same installation method as before: rerun the installer for a user-level copy, or use the latest PKG for a system-wide copy. Quit and reopen Dictionary. Look up `release` and expand “More” to check the additional noun definition, inflections, exam tags, and frequency ranks in v1.2.1.
+**To update**, use the same installation method as before: rerun the installer for a user-level copy, or use the latest PKG for a system-wide copy. Quit and reopen Dictionary. When upgrading from v1.2.1 to v1.3.0, re-enable ECDICT once in Dictionary Settings (v1.3.0 switches to a stable versionless `CFBundleIdentifier` so future updates preserve your selection and preferences). Look up `release` and expand “More” to verify the definitions, inflections, exam tags, and frequency ranks, or customize display toggles under Dictionary Settings.
 
 If Look Up still shows an old layout, save your work and fully quit and reopen the **app initiating the lookup**, such as your browser. Restarting Dictionary alone may not refresh an index held by another app. Sign out and back in if needed. Keep only one release copy across `/Library/Dictionaries/` and `~/Library/Dictionaries/`, as macOS may prioritize the system-wide copy.
 
-**To uninstall**, disable ECDICT in Dictionary settings, quit Dictionary, and move its `.dictionary` bundle to the Trash from the installation folder. A system-wide installation may require an administrator password to remove. Reopen Dictionary afterward.
+**To uninstall**, run `bash scripts/install.sh --uninstall` for a user-level copy, or disable ECDICT in Dictionary settings, quit Dictionary, and move its `.dictionary` bundle to the Trash from the installation folder. A system-wide installation may require an administrator password to remove. Reopen Dictionary afterward.
 
 ## FAQ
 
@@ -177,32 +178,46 @@ macOS can filter or override third-party dictionary CSS in its lookup panel. Col
 
 ### Why is the download large?
 
-The dictionary contains about 3.4 million source entries and their offline content. The extracted v1.2.1 bundle occupies about 424 MiB.
+The dictionary contains about 3.4 million source entries and their offline content. The extracted bundle occupies around 424 MiB (approximate baseline, varying slightly by dataset revision).
 
 ## Build from source
 
-You need Python 3, the dependencies pinned in `requirements.txt` (`readmdict==0.1.1` and `python-lzo==1.15`), the LZO library, Apple's Dictionary Development Kit, and the upstream ECDICT MDX.
+### Option A: Build from upstream CSV + 2026-10 patches (recommended, no LZO required)
+
+CSV export uses only the Python 3 standard library—no `readmdict` or `python-lzo` compilation is needed:
+
+```bash
+# 1. Fetch upstream data (stardict 3.4M archive or ecdict 760k CSV) + 2026-10 patches
+python3 scripts/fetch_ecdict_data.py --dataset stardict --include-patches --extract
+
+# 2. Export XML, build with Apple DDK, and package ZIP / PKG / SHA256SUMS.txt
+./scripts/build_release.sh \
+  --source-csv data/ecdict/stardict.csv \
+  --patch-changes data/ecdict/changes.csv \
+  --patch-news data/ecdict/news.csv
+```
+
+You can override the Apple Dictionary Development Kit path without editing the `Makefile`:
+
+```bash
+DICT_BUILD_TOOL_DIR="/path/to/Dictionary Development Kit" ./scripts/build_release.sh ...
+```
+
+### Option B: Build from legacy ECDICT 1.0.28 MDX
+
+To build from the legacy MDX archive, install LZO and the pinned Python dependencies:
 
 ```bash
 brew install lzo
 python3 -m pip install -r requirements.txt
-python3 scripts/export_ecdict_styled.py \
-  "简明英汉字典增强版.mdx" \
-  "dictionary-source/ECDICT-styled.xml"
+./scripts/build_release.sh --source-mdx "简明英汉字典增强版.mdx"
 ```
 
-Check the Dictionary Development Kit path in `dictionary-source/Makefile`, then build:
-
-```bash
-cd dictionary-source
-make all
-```
-
-Output is written to `dictionary-source/objects/`. A full build takes time and several GB of temporary disk space. The Apple development tools are not included; build compatibility depends on your macOS and kit versions.
+You can also run `scripts/export_ecdict_styled.py` and `make -C dictionary-source all` separately. A full build takes time and several GB of temporary disk space. Apple's development tools are not included; build compatibility depends on your macOS and kit versions.
 
 ## Running tests locally
 
-Running the test suite does not require LZO or Apple's Dictionary Development Kit. Install `requirements-semantic.txt` and run `unittest`:
+Running the test suite does not require LZO or Apple's Dictionary Development Kit. Install `requirements-semantic.txt` (and optionally `xsltproc` to exercise real XSLT preference transformations) and run `unittest`:
 
 ```bash
 python3 -m pip install -r requirements-semantic.txt
@@ -213,9 +228,9 @@ To run the full set of checks executed by GitHub Actions CI:
 
 ```bash
 python3 -m compileall -q scripts semantic_cleanup tests
-python3 -c "import plistlib, xml.etree.ElementTree as ET; ET.parse('dictionary-source/MyInfo.plist'); assert plistlib.load(open('dictionary-source/MyInfo.plist', 'rb')).get('CFBundleShortVersionString')"
-bash -n scripts/install.sh scripts/build_pkg.sh packaging/scripts/postinstall
-shellcheck scripts/install.sh scripts/build_pkg.sh packaging/scripts/postinstall
+python3 -c "import plistlib, xml.etree.ElementTree as ET; [ET.parse(p) for p in ('dictionary-source/MyInfo.plist', 'dictionary-source/MyDictionary.xsl', 'dictionary-source/MyDictionary_prefs.html')]; assert plistlib.load(open('dictionary-source/MyInfo.plist', 'rb')).get('CFBundleShortVersionString')"
+bash -n scripts/install.sh scripts/build_pkg.sh scripts/build_release.sh packaging/scripts/postinstall
+shellcheck scripts/install.sh scripts/build_pkg.sh scripts/build_release.sh packaging/scripts/postinstall
 ```
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) (Chinese) for contribution guidelines.
@@ -228,20 +243,20 @@ README.md                     Chinese introduction and guide
 README.en.md                  English introduction and guide
 CHANGELOG.md                  Summary of changes across releases
 CONTRIBUTING.md               Contribution and local verification guide
-dictionary-source/            Styles, XSL, preferences, Info.plist, and Makefile
+dictionary-source/            Styles, XSLT preference rules, prefs UI, Info.plist, and Makefile
 packaging/                    PKG installer scripts (postinstall)
-scripts/                      Conversion, installation, and PKG build scripts
+scripts/                      CSV/MDX loaders & exporter, data fetcher, installer, and release scripts
 semantic_cleanup/             Semantic restructuring contracts and validation
 docs/                         Layout previews, architecture docs, and release notes (docs/releases/)
-tests/                        Automated unit and schema tests
-requirements.txt              Pinned Python build dependencies
+tests/                        Unit tests, CSV/patch export tests, XSLT preference tests, and schema tests
+requirements.txt              Pinned Python dependencies for legacy MDX builds (not required for CSV)
 requirements-semantic.txt     Python dependencies for tests and semantic validation
-LICENSE                       MIT license text retained from ECDICT 1.0.28
+LICENSE                       MIT license text retained from ECDICT
 NOTICE                        Data attribution and unofficial-project notice
 ```
 
 ## Attribution and license
 
-Dictionary data and the upstream MDX come from [ECDICT 1.0.28](https://github.com/skywind3000/ECDICT/releases/tag/1.0.28). This repository retains its MIT license notice, `Copyright (c) 2017 Linwei`. The MDX's embedded description also refers to “MIT / CC” without identifying a specific Creative Commons variant; this distribution relies on the retained MIT text. Conversion scripts and formatting changes are provided under the same [MIT License](LICENSE). See [NOTICE](NOTICE).
+Dictionary data comes from [skywind3000/ECDICT](https://github.com/skywind3000/ECDICT) (including 1.0.28 and community updates). This repository retains its MIT license notice, `Copyright (c) 2017 Linwei`. The legacy MDX description also refers to “MIT / CC” without identifying a specific Creative Commons variant; this distribution relies on the retained MIT text. Conversion scripts and formatting changes are provided under the same [MIT License](LICENSE). See [NOTICE](NOTICE).
 
 This is an unofficial conversion, with no affiliation with or endorsement by Apple Inc. or the ECDICT maintainers. The content is provided as-is under its license; accuracy and suitability for specialist use are not guaranteed.

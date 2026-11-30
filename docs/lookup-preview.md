@@ -1,4 +1,4 @@
-# 最新查询页面 · v1.2.1
+# 最新查询页面 · v1.3.0
 
 ![三指查询：首屏与更多展开的界面示意动画](images/lookup-demo-v121.gif)
 
@@ -6,12 +6,14 @@
 
 ## 首屏
 
-单词、IPA、Oxford/Collins 评级及各词性的第一条原始释义。首条释义沿用源数据顺序，不等于经过 AI 选出的最常见含义。
+单词、IPA 音标、Oxford/Collins 评级及各词性的第一条原始释义。首条释义沿用源数据顺序，不等于经过 AI 选出的最常见含义。
 
-## 点击更多
+## 点击更多与词典偏好设置
 
-显示后续释义、专业领域标签、词形变化链接、考试大纲和 BNC/COCA 词频。词典 App 完整页面仍按词性分组。
+展开后显示后续释义、已展开的学科领域标签（如 `[计算机]`、`[医学]`、`[化学]`）、可点击词形变化与原型跳转、考试大纲以及准确对齐的 `BNC` / `当代语料` 词频。
 
-[深色布局样本](layout-preview-vnext.html) · [浅色布局样本](layout-preview-light-vnext.html) · [下载 v1.2.1](https://github.com/343534-code/ecdict-macos-dictionary/releases/tag/v1.2.1)
+自 **v1.3.0** 起，可在「词典 → 设置…」中选中“ECDICT 简明英汉字典”，按需开关音标、评级徽章、WordNet 英文释义（CSV 构建包含，默认关闭）、词形变化、考试大纲和语料库词频。下方 HTML 布局样本展示开启“英文释义”后的完整词条视图：
+
+[深色布局样本](layout-preview-vnext.html) · [浅色布局样本](layout-preview-light-vnext.html) · [查看 Releases](https://github.com/343534-code/ecdict-macos-dictionary/releases)
 
 GitHub 文件浏览器显示 HTML 源码；下载后用浏览器打开可查看布局。浏览器样本不是 macOS 查询服务，不用于判断原生展开行为。

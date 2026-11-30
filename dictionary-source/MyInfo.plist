@@ -5,13 +5,13 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>English</string>
 	<key>CFBundleIdentifier</key>
-	<string>com.ecdict.dictionary.concise-english-chinese.v121</string>
+	<string>com.ecdict.dictionary.concise-english-chinese</string>
 	<key>CFBundleName</key>
 	<string>ECDICT 简明英汉字典</string>
 	<key>CFBundleShortVersionString</key>
-	<string>1.2.1</string>
+	<string>1.3.0</string>
 	<key>DCSDictionaryCopyright</key>
-	<string>ECDICT 1.0.28 © 2017 Linwei; upstream MDX declares MIT / CC dual licensing. This repository includes the MIT License.</string>
+	<string>ECDICT © 2017 Linwei and contributors (skywind3000/ECDICT, including 2026-10 community translation updates). This repository retains the MIT License.</string>
 	<key>DCSDictionaryManufacturerName</key>
 	<string>ECDICT</string>
 	<key>DCSDictionaryFrontMatterReferenceID</key>
@@ -24,12 +24,18 @@
 	<dict>
 		<key>pronunciation</key>
 		<string>0</string>
-		<key>display-column</key>
+		<key>display-ranks</key>
 		<string>1</string>
-		<key>display-picture</key>
+		<key>display-en-def</key>
+		<string>0</string>
+		<key>display-inflections</key>
+		<string>1</string>
+		<key>display-exams</key>
+		<string>1</string>
+		<key>display-frequency</key>
 		<string>1</string>
 		<key>version</key>
-		<string>1</string>
+		<string>2</string>
 	</dict>
 	<key>DCSDictionaryUseSystemAppearance</key>
 	<true/>

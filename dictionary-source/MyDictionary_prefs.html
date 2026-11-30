@@ -7,17 +7,19 @@
 		<div id="copyright"></div>
 		<hr />
 		<div class="query">
-			<input type="hidden" name="version" value="1" />
+			<input type="hidden" name="version" value="2" />
 		</div>
 		<div class="query">
-			Pronunciation:<br />
-			<input type="radio" name="pronunciation" value="0">US English (Diacritical)</input><br />
-			<input type="radio" name="pronunciation" value="1">US English (IPA)</input><br />
-			<input type="radio" name="pronunciation" value="2">British English (IPA)</input><br />
+			音标 / Pronunciation:<br />
+			<input type="radio" name="pronunciation" value="0">显示国际音标（IPA）</input><br />
+			<input type="radio" name="pronunciation" value="1">隐藏音标</input><br />
 			<hr />
-			Display:<br />
-			<input type="checkbox" name="display" value="column">Column</input>
-			<input type="checkbox" name="display" value="picture">Picture</input><br />
+			附加信息 / Display Details:<br />
+			<input type="checkbox" name="display" value="ranks">评级徽章（Oxford 3000 / Collins 星级）</input><br />
+			<input type="checkbox" name="display" value="en-def">英文释义（WordNet 原文）</input><br />
+			<input type="checkbox" name="display" value="inflections">词形变化与原型跳转</input><br />
+			<input type="checkbox" name="display" value="exams">考试大纲标签（中考 / 高考 / 四六级等）</input><br />
+			<input type="checkbox" name="display" value="frequency">语料库词频排名（BNC / 当代语料）</input><br />
 		</div>
 	</body>
 </html>

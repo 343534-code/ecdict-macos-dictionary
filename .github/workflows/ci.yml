@@ -27,33 +27,40 @@ jobs:
           cache: "pip"
           cache-dependency-path: requirements-semantic.txt
 
-      - name: Install dependencies
+      - name: Install system tools and Python dependencies
         run: |
+          sudo apt-get update
+          sudo apt-get install -y xsltproc
           python -m pip install --upgrade pip
           python -m pip install -r requirements-semantic.txt
 
       - name: Validate Python syntax
         run: python -m compileall -q scripts semantic_cleanup tests
 
-      - name: Validate MyInfo.plist XML
+      - name: Validate dictionary XML and MyInfo.plist
         run: |
           python -c "
           import plistlib
           import xml.etree.ElementTree as ET
 
-          plist_path = 'dictionary-source/MyInfo.plist'
-          ET.parse(plist_path)
-          with open(plist_path, 'rb') as fp:
+          for xml_path in (
+              'dictionary-source/MyInfo.plist',
+              'dictionary-source/MyDictionary.xsl',
+              'dictionary-source/MyDictionary_prefs.html',
+          ):
+              ET.parse(xml_path)
+
+          with open('dictionary-source/MyInfo.plist', 'rb') as fp:
               data = plistlib.load(fp)
           version = data.get('CFBundleShortVersionString')
           assert isinstance(version, str) and version.strip(), 'Missing CFBundleShortVersionString'
-          print(f'MyInfo.plist valid (CFBundleShortVersionString={version})')
+          print(f'Dictionary XML & MyInfo.plist valid (CFBundleShortVersionString={version})')
           "
 
-      - name: Run unit tests
+      - name: Run unit tests (including xsltproc preference transforms)
         run: python -m unittest discover -s tests -v
 
       - name: Lint shell scripts
         run: |
-          bash -n scripts/install.sh scripts/build_pkg.sh packaging/scripts/postinstall
-          shellcheck scripts/install.sh scripts/build_pkg.sh packaging/scripts/postinstall
+          bash -n scripts/install.sh scripts/build_pkg.sh scripts/build_release.sh packaging/scripts/postinstall
+          shellcheck scripts/install.sh scripts/build_pkg.sh scripts/build_release.sh packaging/scripts/postinstall
