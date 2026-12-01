@@ -66,7 +66,17 @@ class PreferenceContractTests(unittest.TestCase):
         prefs_tree = ET.parse(PREFS_HTML)
         html_keys: set[str] = set()
         html_version: str | None = None
+        # Apple Dictionary.app binds preference inputs via exact class="query" matching.
+        parent_map = {child: parent for parent in prefs_tree.iter() for child in parent}
         for inp in prefs_tree.findall(".//x:input", XHTML_NS):
+            parent = parent_map.get(inp)
+            self.assertIsNotNone(parent)
+            self.assertEqual(parent.tag, "{http://www.w3.org/1999/xhtml}div")
+            self.assertEqual(
+                parent.get("class"),
+                "query",
+                "Dictionary.app requires every preference <input> to live directly inside <div class=\"query\">",
+            )
             input_type = inp.get("type")
             name = inp.get("name")
             value = inp.get("value")
@@ -132,6 +142,10 @@ class PreferenceContractTests(unittest.TestCase):
         self.assertRegex(css, r"\.domain-tag\s*\{[^}]*margin-right:\s*6px;")
         # Production .en-block must stay visible when XSLT emits it.
         self.assertRegex(css, r"\.en-block\s*\{[^}]*display:\s*block;")
+        # Look Up frosted-glass vibrancy readability & two-column footer alignment.
+        self.assertIn("color: -apple-system-secondary-label;", css)
+        self.assertIn("border-top-color: -apple-system-tertiary-label;", css)
+        self.assertRegex(css, r"\.footer-row\s*\{[^}]*grid-template-columns:\s*28px minmax\(0, 1fr\);")
 
 
 @unittest.skipUnless(shutil.which("xsltproc"), "xsltproc is required for XSLT transformation tests")

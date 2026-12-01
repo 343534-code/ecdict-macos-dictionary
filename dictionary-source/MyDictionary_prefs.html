@@ -8,17 +8,16 @@
 				font-size: 12px;
 				line-height: 1.65;
 			}
-			.pref-group {
-				margin: 2px 0 4px;
-			}
-			.pref-title {
+			.pref-heading {
+				display: inline-block;
 				font-weight: 600;
-				margin: 4px 0 2px;
+				margin: 3px 0 1px;
 			}
-			.pref-subtitle {
+			.pref-sub {
+				display: inline-block;
 				font-weight: 500;
-				margin: 5px 0 1px;
-				opacity: 0.8;
+				margin: 4px 0 0;
+				opacity: 0.78;
 			}
 			hr {
 				border: 0;
@@ -33,20 +32,20 @@
 		<div class="query">
 			<input type="hidden" name="version" value="3" />
 		</div>
-		<div class="query pref-group">
-			<div class="pref-title">外观与排版 / Appearance &amp; Typography</div>
-			<div class="pref-subtitle">排版风格 / Typography:</div>
+		<div class="query">
+			<span class="pref-heading">外观与排版 / Appearance &amp; Typography</span><br />
+			<span class="pref-sub">排版风格 / Typography:</span><br />
 			<input type="radio" name="typography" value="0">英衬线 + 中文无衬线（PingFang SC，默认推荐）</input><br />
 			<input type="radio" name="typography" value="1">全衬线书卷风（Songti SC 宋体正文）</input><br />
-			<div class="pref-subtitle">排版密度 / Density:</div>
+			<span class="pref-sub">排版密度 / Density:</span><br />
 			<input type="radio" name="density" value="0">标准（默认）</input><br />
 			<input type="radio" name="density" value="1">紧凑（高信息密度速查）</input><br />
 			<hr />
-			<div class="pref-title">音标 / Pronunciation</div>
+			<span class="pref-heading">音标 / Pronunciation</span><br />
 			<input type="radio" name="pronunciation" value="0">显示国际音标（IPA）</input><br />
 			<input type="radio" name="pronunciation" value="1">隐藏音标</input><br />
 			<hr />
-			<div class="pref-title">释义与详情 / Definitions &amp; Details</div>
+			<span class="pref-heading">释义与详情 / Definitions &amp; Details</span><br />
 			<input type="checkbox" name="display" value="web">次要「网络」释义（仅含网络释义的词条始终保留）</input><br />
 			<input type="checkbox" name="display" value="ranks">词汇评级（Oxford 3000 / Collins 星级）</input><br />
 			<input type="checkbox" name="display" value="en-def">英文释义（WordNet 原文）</input><br />

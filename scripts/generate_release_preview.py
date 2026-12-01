@@ -983,7 +983,7 @@ html,body{width:960px;height:800px;margin:0;padding:0!important;background:#1111
 .apple_client-panel .domain-tag{font-size:18px;margin-right:8px}
 .apple_client-panel .en-block{display:none}
 .apple_client-panel .entry-footer{font-size:16px;margin-top:14px;padding-top:10px;gap:4px}
-.apple_client-panel .footer-k{min-width:38px}
+.apple_client-panel .footer-row{grid-template-columns:38px minmax(0,1fr)}
 .more{font:500 18px -apple-system,'PingFang SC',sans-serif;color:#9a9a9a;margin:0 0 0 auto}
 .footer{font:16px -apple-system,'PingFang SC',sans-serif;color:#8e8e93;margin:0}
 </style></head><body><div id="root" data-composition-id="main" data-start="0" data-duration="9" data-width="960" data-height="800">

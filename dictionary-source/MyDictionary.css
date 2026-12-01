@@ -429,20 +429,19 @@ d|entry + d|entry {
 }
 
 .footer-row {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
   align-items: baseline;
-  gap: 1px 8px;
+  column-gap: 8px;
 }
 
 .footer-k {
   color: var(--fg-tertiary);
-  min-width: 28px;
-  flex-shrink: 0;
 }
 
 .footer-v {
   color: var(--fg-secondary);
+  min-width: 0;
 }
 
 .index-frequency {
@@ -600,6 +599,77 @@ a.inflect-link:hover {
   gap: 2px;
   font-size: 11.5px;
   line-height: 1.42;
+}
+
+/* Native macOS Three-Finger Look Up frosted-glass vibrancy contrast adaptation.
+   Static dark RGB (86 / 61) loses legibility over translucent dark vibrancy glass;
+   adapt html.apple_client-panel to elevated translucent tokens + native Apple system colors. */
+html.apple_client-panel {
+  --fg-primary: rgb(18, 18, 18);
+  --fg-secondary: rgb(96, 96, 96);
+  --fg-tertiary: rgb(118, 118, 118);
+  --fg-rule: rgb(196, 196, 196);
+}
+
+@media (prefers-color-scheme: dark) {
+  html.apple_client-panel {
+    --fg-primary: rgb(255, 255, 255);
+    --fg-secondary: rgba(255, 255, 255, 0.72);
+    --fg-tertiary: rgba(255, 255, 255, 0.56);
+    --fg-rule: rgba(255, 255, 255, 0.24);
+  }
+}
+
+@supports (color: -apple-system-label) {
+  html.apple_client-panel body,
+  html.apple_client-panel .entry-root,
+  html.apple_client-panel .headword,
+  html.apple_client-panel .entry-header h1,
+  html.apple_client-panel .gloss,
+  html.apple_client-panel a.inflect-link {
+    color: -apple-system-label;
+  }
+
+  html.apple_client-panel .pronunciation,
+  html.apple_client-panel .ipa,
+  html.apple_client-panel .pos-heading,
+  html.apple_client-panel .sense-num,
+  html.apple_client-panel .domain-tag,
+  html.apple_client-panel .en-list li,
+  html.apple_client-panel .entry-footer,
+  html.apple_client-panel .footer-v,
+  html.apple_client-panel .lemma-banner {
+    color: -apple-system-secondary-label;
+  }
+
+  html.apple_client-panel .ipa-pipe,
+  html.apple_client-panel .ipa-sep,
+  html.apple_client-panel .gloss .sep {
+    color: -apple-system-secondary-label;
+    opacity: 0.74;
+  }
+
+  html.apple_client-panel .footer-k,
+  html.apple_client-panel .inflect-role,
+  html.apple_client-panel .lemma-arrow,
+  html.apple_client-panel .lemma-label,
+  html.apple_client-panel .lemma-relation,
+  html.apple_client-panel .en-heading,
+  html.apple_client-panel .en-pos {
+    color: -apple-system-secondary-label;
+    opacity: 0.85;
+  }
+
+  html.apple_client-panel .dot-sep {
+    color: -apple-system-secondary-label;
+    opacity: 0.60;
+  }
+
+  html.apple_client-panel .pos-section + .loose-section,
+  html.apple_client-panel .en-block,
+  html.apple_client-panel .entry-footer {
+    border-top-color: -apple-system-tertiary-label;
+  }
 }
 
 /* =========================================================================
