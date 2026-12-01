@@ -874,7 +874,7 @@ def render_front_matter_body(version: str, source_label: str) -> str:
         "<h2>词典偏好设置</h2>"
         "<p>在「词典」→「设置…」（Command-,）中选中本词典，即可按个人阅读习惯实时调整：</p>"
         "<ul>"
-        "<li><strong>排版风格与密度</strong>：支持「英衬线 + 中文无衬线（默认）」与「全衬线书卷风（宋体正文）」，以及「标准 / 紧凑」两档行距密度。</li>"
+        "<li><strong>排版风格与密度</strong>：支持「全衬线辞书风（Songti SC 宋体正文，默认）」与「现代无衬线正文（PingFang SC）」，以及「标准 / 紧凑」两档行距密度。</li>"
         "<li><strong>音标与释义层次</strong>：可开关国际音标（IPA）、次要「网络」释义（仅含网络释义的词条始终保留，避免空白）及 WordNet 原文英文释义。</li>"
         "<li><strong>学习元数据底栏</strong>：可分别控制词形变化与原型跳转、考试大纲标签、词汇评级与语料库词频；全部关闭时自动省略底栏。</li>"
         "</ul>"

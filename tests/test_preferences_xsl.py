@@ -127,11 +127,10 @@ class PreferenceContractTests(unittest.TestCase):
 
     def test_production_css_enforces_v2_oxford_and_edge_case_constraints(self):
         css = CSS_FILE.read_text(encoding="utf-8")
-        # System dark mode media query, zero data-theme dependence, zero hardcoded bg.
+        # System dark mode media query, zero data-theme dependence, zero hardcoded page bg.
         self.assertIn("@media (prefers-color-scheme: dark)", css)
         self.assertNotIn("data-theme", css)
-        self.assertNotIn("background:", css)
-        self.assertNotIn("background-color:", css)
+        self.assertNotRegex(css, r"(?:html|body|\.entry-root)\s*\{[^}]*background(?:-color)?\s*:")
         # No legacy .pos-continuation or Flex order hack.
         self.assertNotIn(".pos-continuation", css)
         self.assertNotRegex(css, r"(?<![A-Za-z-])order\s*:")
@@ -142,10 +141,12 @@ class PreferenceContractTests(unittest.TestCase):
         self.assertRegex(css, r"\.domain-tag\s*\{[^}]*margin-right:\s*6px;")
         # Production .en-block must stay visible when XSLT emits it.
         self.assertRegex(css, r"\.en-block\s*\{[^}]*display:\s*block;")
-        # Look Up frosted-glass vibrancy readability & two-column footer alignment.
-        self.assertIn("color: -apple-system-secondary-label;", css)
-        self.assertIn("border-top-color: -apple-system-tertiary-label;", css)
-        self.assertRegex(css, r"\.footer-row\s*\{[^}]*grid-template-columns:\s*28px minmax\(0, 1fr\);")
+        # Oxford full-window margins, Songti default, Style C footer key tag, and Look Up dark contrast.
+        self.assertIn("padding: 26px 32px 28px;", css)
+        self.assertRegex(css, r"\.footer-row\s*\{[^}]*grid-template-columns:\s*max-content minmax\(0, 1fr\);")
+        self.assertRegex(css, r"\.footer-k\s*\{[^}]*background:\s*var\(--tag-bg\);")
+        self.assertIn("--tag-bg: rgba(255, 255, 255, 0.11);", css)
+        self.assertIn("html.apple_client-panel", css)
 
 
 @unittest.skipUnless(shutil.which("xsltproc"), "xsltproc is required for XSLT transformation tests")
@@ -172,7 +173,7 @@ class PreferenceXsltTransformTests(unittest.TestCase):
             with self.subTest(has_ns="xhtml" in xml_input):
                 out = run_xslt(xml_input)
                 self.assertIn(
-                    'class="entry-root entry-style-editorial-sans entry-density-standard"',
+                    'class="entry-root entry-style-editorial-serif entry-density-standard"',
                     out,
                 )
                 self.assertIn("rɪˈliːs", out)
@@ -187,7 +188,7 @@ class PreferenceXsltTransformTests(unittest.TestCase):
     def test_typography_and_density_radios_inject_expected_classes(self):
         out = run_xslt(self.entry_with_ns, {"typography": "1", "density": "1"})
         self.assertIn(
-            'class="entry-root entry-style-editorial-serif entry-density-compact"',
+            'class="entry-root entry-style-editorial-sans entry-density-compact"',
             out,
         )
 

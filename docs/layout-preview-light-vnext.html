@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN"
   data-preview-theme="light"
-  data-body-font="sans"
+  data-body-font="serif"
   data-density="standard"
   data-view="dual"
   data-word="all"
@@ -21,7 +21,7 @@
 
 /* =========================================================================
    ECDICT macOS Dictionary v2.0 — Apple Native Oxford Monochrome Hardcover
-   4-level grayscale hierarchy (no hardcoded background; driven by macOS
+   4-level grayscale hierarchy (no hardcoded page background; driven by macOS
    Dictionary.app & Look Up native surface + prefers-color-scheme: dark).
    ========================================================================= */
 
@@ -35,13 +35,18 @@ html {
   --fg-secondary: rgb(102, 102, 102);
   --fg-tertiary: rgb(152, 152, 152);
   --fg-rule: rgb(222, 222, 222);
+  --fg-dot: rgb(204, 204, 204);
 
-  /* Typography tokens */
-  --font-headword: Georgia, "Times New Roman", "Songti SC", "STSong", serif;
+  /* Style C subtle tint tag for footer field keys (词形 / 大纲 / 索引) */
+  --tag-bg: rgba(0, 0, 0, 0.065);
+  --tag-fg: rgb(78, 78, 78);
+
+  /* Typography tokens (matches macOS built-in Oxford English-Chinese style) */
+  --font-headword: ui-serif, Georgia, "Times New Roman", "Songti SC", "STSong", serif;
   --font-ipa: "Lucida Grande", "Helvetica Neue", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-ui: "Helvetica Neue", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", sans-serif;
+  --font-gloss-serif: "Songti SC", "STSong", ui-serif, Georgia, serif;
   --font-gloss-sans: "PingFang SC", "Hiragino Sans GB", -apple-system, "Helvetica Neue", sans-serif;
-  --font-gloss-serif: "Songti SC", "STSong", Georgia, serif;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -49,8 +54,12 @@ html {
     /* Dark mode 4-level Oxford monochrome tokens */
     --fg-primary: rgb(255, 255, 255);
     --fg-secondary: rgb(154, 154, 154);
-    --fg-tertiary: rgb(86, 86, 86);
+    --fg-tertiary: rgb(104, 104, 104);
     --fg-rule: rgb(61, 61, 61);
+    --fg-dot: rgb(88, 88, 88);
+
+    --tag-bg: rgba(255, 255, 255, 0.11);
+    --tag-fg: rgba(255, 255, 255, 0.80);
   }
 }
 
@@ -76,23 +85,30 @@ d|entry + d|entry {
 
 /* =========================================================================
    1. Entry Container, Style Variants & Density Modes
+      Page inset (26px 32px 28px) aligns with macOS built-in Oxford dictionary.
    ========================================================================= */
 
 .entry-root,
 .dict-entry {
   display: block;
   box-sizing: border-box;
-  /* Default: editorial-sans (Georgia headword + PingFang SC Chinese gloss) */
-  --font-gloss: var(--font-gloss-sans);
-  --gloss-weight: 500;
+  /* Default: editorial-serif (ui-serif/Georgia headword + Songti SC bold gloss) */
+  --font-gloss: var(--font-gloss-serif);
+  --gloss-weight: 700;
   --num-font: var(--font-ui);
 
-  padding: 16px 22px 18px;
+  padding: 26px 32px 28px;
   color: var(--fg-primary);
   font-family: var(--font-ui);
-  font-size: 14px;
-  line-height: 1.48;
+  font-size: 14.5px;
+  line-height: 1.54;
   text-rendering: optimizeLegibility;
+}
+
+.entry-style-editorial-serif {
+  --font-gloss: var(--font-gloss-serif);
+  --gloss-weight: 700;
+  --num-font: var(--font-ui);
 }
 
 .entry-style-editorial-sans {
@@ -101,53 +117,57 @@ d|entry + d|entry {
   --num-font: var(--font-ui);
 }
 
-.entry-style-editorial-serif {
-  --font-gloss: var(--font-gloss-serif);
-  --gloss-weight: 700;
-  --num-font: var(--font-gloss-serif);
-}
-
 /* Compact density preference (full window; Look Up panel rules below stay tighter) */
 .entry-density-compact {
-  padding: 12px 16px 14px;
-  line-height: 1.42;
+  padding: 18px 24px 20px;
+  font-size: 14px;
+  line-height: 1.44;
 }
 
 .entry-density-compact .entry-header {
-  margin-bottom: 7px;
+  margin-bottom: 9px;
+}
+
+.entry-density-compact .headword,
+.entry-density-compact .entry-header h1 {
+  font-size: 21px;
+}
+
+.entry-density-compact .gloss {
+  font-size: 14.5px;
 }
 
 .entry-density-compact .lemma-banner {
-  margin: -3px 0 7px;
+  margin: -4px 0 8px;
 }
 
 .entry-density-compact .pos-section + .pos-section {
-  margin-top: 8px;
+  margin-top: 10px;
 }
 
 .entry-density-compact .pos-heading {
-  margin-bottom: 2px;
+  margin-bottom: 3px;
 }
 
 .entry-density-compact .sense-item + .sense-item,
 .entry-density-compact .loose-item + .loose-item {
-  margin-top: 2px;
+  margin-top: 3px;
 }
 
 .entry-density-compact .pos-section + .loose-section {
-  margin-top: 10px;
-  padding-top: 6px;
+  margin-top: 12px;
+  padding-top: 7px;
 }
 
 .entry-density-compact .en-block {
-  margin-top: 10px;
-  padding-top: 7px;
+  margin-top: 12px;
+  padding-top: 8px;
 }
 
 .entry-density-compact .entry-footer {
-  margin-top: 10px;
-  padding-top: 7px;
-  gap: 2px;
+  margin-top: 12px;
+  padding-top: 8px;
+  gap: 4px;
 }
 
 /* =========================================================================
@@ -158,16 +178,16 @@ d|entry + d|entry {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  column-gap: 11px;
-  row-gap: 3px;
-  margin: 0 0 10px;
+  column-gap: 12px;
+  row-gap: 4px;
+  margin: 0 0 14px;
 }
 
 .headword,
 .entry-header h1 {
   margin: 0;
   font-family: var(--font-headword);
-  font-size: 21px;
+  font-size: 24px;
   font-weight: 700;
   line-height: 1.2;
   letter-spacing: 0;
@@ -181,7 +201,7 @@ d|entry + d|entry {
   flex-wrap: wrap;
   align-items: baseline;
   font-family: var(--font-ipa);
-  font-size: 13.5px;
+  font-size: 14.5px;
   font-weight: 400;
   line-height: 1.35;
   color: var(--fg-secondary);
@@ -221,10 +241,10 @@ d|entry + d|entry {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  margin: -5px 0 9px;
+  margin: -6px 0 12px;
   font-family: var(--font-ui);
-  font-size: 12px;
-  line-height: 1.4;
+  font-size: 12.5px;
+  line-height: 1.45;
   color: var(--fg-secondary);
 }
 
@@ -251,13 +271,13 @@ d|entry + d|entry {
 }
 
 .pos-section + .pos-section {
-  margin-top: 12px;
+  margin-top: 16px;
 }
 
 .pos-heading {
-  margin: 0 0 4px;
+  margin: 0 0 6px;
   font-family: var(--font-ui);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   line-height: 1.35;
   color: var(--fg-secondary);
@@ -265,31 +285,31 @@ d|entry + d|entry {
 
 .pos-letter {
   font-weight: 700;
-  margin-right: 3px;
+  margin-right: 4px;
 }
 
 .pos-cn {
   font-weight: 400;
-  font-size: 12px;
+  font-size: 12.5px;
   color: var(--fg-tertiary);
-  margin-left: 5px;
+  margin-left: 6px;
 }
 
 .sense-list {
   list-style: none;
   margin: 0;
-  padding: 0 0 0 9px;
+  padding: 0 0 0 12px;
 }
 
 .sense-item {
   display: grid;
-  grid-template-columns: 18px minmax(0, 1fr);
+  grid-template-columns: 20px minmax(0, 1fr);
   align-items: baseline;
-  column-gap: 3px;
+  column-gap: 4px;
 }
 
 .sense-item + .sense-item {
-  margin-top: 3px;
+  margin-top: 5px;
 }
 
 .sense-item.single {
@@ -299,7 +319,7 @@ d|entry + d|entry {
 
 .sense-num {
   font-family: var(--num-font);
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 400;
   color: var(--fg-secondary);
   user-select: none;
@@ -307,15 +327,16 @@ d|entry + d|entry {
 
 .gloss {
   font-family: var(--font-gloss);
-  font-size: 14.5px;
+  font-size: 15.5px;
   font-weight: var(--gloss-weight);
   color: var(--fg-primary);
   letter-spacing: 0.01em;
+  line-height: 1.56;
   line-break: strict;
   word-break: normal;
 }
 
-/* Fullwidth Chinese semicolon optical tightening (CoreText PingFang / Songti metrics) */
+/* Fullwidth Chinese semicolon optical tightening (CoreText Songti / PingFang metrics) */
 .gloss .sep {
   font-family: inherit;
   font-weight: 400;
@@ -339,16 +360,16 @@ d|entry + d|entry {
 }
 
 .pos-section + .loose-section {
-  margin-top: 15px;
-  padding-top: 8px;
+  margin-top: 18px;
+  padding-top: 11px;
   border-top: 1px dashed var(--fg-rule);
 }
 
 .loose-heading {
   display: none;
-  margin: 0 0 4px;
+  margin: 0 0 6px;
   font-family: var(--font-ui);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   line-height: 1.3;
   letter-spacing: 0.03em;
@@ -366,7 +387,7 @@ d|entry + d|entry {
 }
 
 .pos-section + .loose-section .loose-list {
-  padding-left: 9px;
+  padding-left: 12px;
 }
 
 .loose-item {
@@ -374,12 +395,12 @@ d|entry + d|entry {
 }
 
 .loose-item + .loose-item {
-  margin-top: 3px;
+  margin-top: 4px;
 }
 
 .domain-tag {
   font-family: var(--font-ui);
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 400;
   color: var(--fg-secondary);
   margin-right: 6px;
@@ -391,15 +412,15 @@ d|entry + d|entry {
 
 .en-block {
   display: block;
-  margin-top: 14px;
-  padding-top: 10px;
+  margin-top: 16px;
+  padding-top: 12px;
   border-top: 1px solid var(--fg-rule);
 }
 
 .en-heading {
-  margin: 0 0 5px;
+  margin: 0 0 6px;
   font-family: var(--font-ui);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.03em;
   color: var(--fg-tertiary);
@@ -408,18 +429,18 @@ d|entry + d|entry {
 .en-list {
   list-style: none;
   margin: 0;
-  padding: 0 0 0 9px;
+  padding: 0 0 0 12px;
 }
 
 .en-list li {
   font-family: var(--font-ui);
-  font-size: 12.5px;
-  line-height: 1.48;
+  font-size: 13px;
+  line-height: 1.52;
   color: var(--fg-secondary);
 }
 
 .en-list li + li {
-  margin-top: 3px;
+  margin-top: 4px;
 }
 
 .en-pos {
@@ -430,31 +451,42 @@ d|entry + d|entry {
 }
 
 /* =========================================================================
-   6. Quiet Metadata Footer (.entry-footer) — omitted by XSLT when all rows off
+   6. Quiet Metadata Footer (.entry-footer) — Style C subtle tint tag on keys
+      Only field keys (词形 / 大纲 / 索引) are framed; concrete values stay unboxed.
    ========================================================================= */
 
 .entry-footer {
-  margin-top: 14px;
-  padding-top: 9px;
+  margin-top: 16px;
+  padding-top: 12px;
   border-top: 1px solid var(--fg-rule);
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 6px;
   font-family: var(--font-ui);
-  font-size: 12px;
-  line-height: 1.48;
+  font-size: 12.5px;
+  line-height: 1.54;
   color: var(--fg-secondary);
 }
 
 .footer-row {
   display: grid;
-  grid-template-columns: 28px minmax(0, 1fr);
+  grid-template-columns: max-content minmax(0, 1fr);
   align-items: baseline;
   column-gap: 8px;
 }
 
 .footer-k {
-  color: var(--fg-tertiary);
+  display: inline-block;
+  padding: 1px 6px;
+  border: none;
+  border-radius: 3px;
+  background: var(--tag-bg);
+  color: var(--tag-fg);
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
 }
 
 .footer-v {
@@ -487,7 +519,7 @@ a.inflect-link:hover {
 }
 
 .dot-sep {
-  color: var(--fg-rule);
+  color: var(--fg-dot);
   margin: 0 5px;
 }
 
@@ -499,7 +531,7 @@ a.inflect-link:hover {
 
 .apple_client-panel .entry-root,
 .apple_client-panel .dict-entry {
-  padding: 12px 14px 13px;
+  padding: 10px 14px 13px;
   font-size: 13.5px;
   line-height: 1.44;
 }
@@ -568,7 +600,8 @@ a.inflect-link:hover {
 }
 
 .apple_client-panel .gloss {
-  font-size: 13.5px;
+  font-size: 14px;
+  line-height: 1.46;
 }
 
 .apple_client-panel .loose-section {
@@ -613,81 +646,41 @@ a.inflect-link:hover {
 
 .apple_client-panel .entry-footer {
   margin-top: 10px;
-  padding-top: 7px;
-  gap: 2px;
+  padding-top: 8px;
+  gap: 5px;
   font-size: 11.5px;
-  line-height: 1.42;
+  line-height: 1.44;
 }
 
-/* Native macOS Three-Finger Look Up frosted-glass vibrancy contrast adaptation.
-   Static dark RGB (86 / 61) loses legibility over translucent dark vibrancy glass;
-   adapt html.apple_client-panel to elevated translucent tokens + native Apple system colors. */
+.apple_client-panel .footer-k {
+  font-size: 10px;
+}
+
+/* Calibrated translucent contrast for macOS Three-Finger Look Up glass panel */
 html.apple_client-panel {
   --fg-primary: rgb(18, 18, 18);
-  --fg-secondary: rgb(96, 96, 96);
-  --fg-tertiary: rgb(118, 118, 118);
-  --fg-rule: rgb(196, 196, 196);
+  --fg-secondary: rgba(0, 0, 0, 0.64);
+  --fg-tertiary: rgba(0, 0, 0, 0.44);
+  --fg-rule: rgba(0, 0, 0, 0.17);
+  --fg-dot: rgba(0, 0, 0, 0.28);
+  --tag-bg: rgba(0, 0, 0, 0.07);
+  --tag-fg: rgba(0, 0, 0, 0.72);
 }
 
 @media (prefers-color-scheme: dark) {
   html.apple_client-panel {
     --fg-primary: rgb(255, 255, 255);
-    --fg-secondary: rgba(255, 255, 255, 0.72);
-    --fg-tertiary: rgba(255, 255, 255, 0.56);
-    --fg-rule: rgba(255, 255, 255, 0.24);
+    --fg-secondary: rgba(255, 255, 255, 0.66);
+    --fg-tertiary: rgba(255, 255, 255, 0.44);
+    --fg-rule: rgba(255, 255, 255, 0.20);
+    --fg-dot: rgba(255, 255, 255, 0.34);
+    --tag-bg: rgba(255, 255, 255, 0.11);
+    --tag-fg: rgba(255, 255, 255, 0.80);
   }
 }
 
-@supports (color: -apple-system-label) {
-  html.apple_client-panel body,
-  html.apple_client-panel .entry-root,
-  html.apple_client-panel .headword,
-  html.apple_client-panel .entry-header h1,
-  html.apple_client-panel .gloss,
-  html.apple_client-panel a.inflect-link {
-    color: -apple-system-label;
-  }
-
-  html.apple_client-panel .pronunciation,
-  html.apple_client-panel .ipa,
-  html.apple_client-panel .pos-heading,
-  html.apple_client-panel .sense-num,
-  html.apple_client-panel .domain-tag,
-  html.apple_client-panel .en-list li,
-  html.apple_client-panel .entry-footer,
-  html.apple_client-panel .footer-v,
-  html.apple_client-panel .lemma-banner {
-    color: -apple-system-secondary-label;
-  }
-
-  html.apple_client-panel .ipa-pipe,
-  html.apple_client-panel .ipa-sep,
-  html.apple_client-panel .gloss .sep {
-    color: -apple-system-secondary-label;
-    opacity: 0.74;
-  }
-
-  html.apple_client-panel .footer-k,
-  html.apple_client-panel .inflect-role,
-  html.apple_client-panel .lemma-arrow,
-  html.apple_client-panel .lemma-label,
-  html.apple_client-panel .lemma-relation,
-  html.apple_client-panel .en-heading,
-  html.apple_client-panel .en-pos {
-    color: -apple-system-secondary-label;
-    opacity: 0.85;
-  }
-
-  html.apple_client-panel .dot-sep {
-    color: -apple-system-secondary-label;
-    opacity: 0.60;
-  }
-
-  html.apple_client-panel .pos-section + .loose-section,
-  html.apple_client-panel .en-block,
-  html.apple_client-panel .entry-footer {
-    border-top-color: -apple-system-tertiary-label;
-  }
+html.apple_client-panel a.inflect-link {
+  color: var(--fg-primary);
 }
 
 /* =========================================================================
@@ -735,7 +728,7 @@ html.apple_client-panel {
 .front-matter h2 {
   margin: 0 0 6px;
   font-family: var(--font-headword);
-  font-size: 14.5px;
+  font-size: 15px;
   font-weight: 700;
   color: var(--fg-primary);
 }
@@ -744,7 +737,7 @@ html.apple_client-panel {
 .front-matter ul {
   margin: 4px 0;
   color: var(--fg-secondary);
-  font-size: 13px;
+  font-size: 13.5px;
 }
 
 .front-matter ul {
@@ -914,8 +907,11 @@ div.entry-header {
     color-scheme: dark;
     --fg-primary: rgb(255, 255, 255);
     --fg-secondary: rgb(154, 154, 154);
-    --fg-tertiary: rgb(86, 86, 86);
+    --fg-tertiary: rgb(104, 104, 104);
     --fg-rule: rgb(61, 61, 61);
+    --fg-dot: rgb(88, 88, 88);
+    --tag-bg: rgba(255, 255, 255, 0.11);
+    --tag-fg: rgba(255, 255, 255, 0.80);
 
     --shell-bg: #111113;
     --shell-bar: rgba(28, 28, 30, 0.92);
@@ -942,6 +938,9 @@ div.entry-header {
     --fg-secondary: rgb(102, 102, 102);
     --fg-tertiary: rgb(152, 152, 152);
     --fg-rule: rgb(222, 222, 222);
+    --fg-dot: rgb(204, 204, 204);
+    --tag-bg: rgba(0, 0, 0, 0.065);
+    --tag-fg: rgb(78, 78, 78);
 
     --shell-bg: #ededf0;
     --shell-bar: rgba(255, 255, 255, 0.92);
@@ -1299,8 +1298,8 @@ div.entry-header {
 
       <div class="ctrl-group" role="group" aria-label="排版风格">
         <span class="ctrl-label">风格</span>
-        <button type="button" data-action="font" data-val="sans" class="active">英衬线 + 中无衬线 (PingFang SC)</button>
-        <button type="button" data-action="font" data-val="serif">全衬线 (Songti SC)</button>
+        <button type="button" data-action="font" data-val="serif" class="active">全衬线辞书风 (Songti SC)</button>
+        <button type="button" data-action="font" data-val="sans">现代无衬线 (PingFang SC)</button>
         <button type="button" data-action="font" data-val="compare">并排对比</button>
       </div>
 
@@ -1366,7 +1365,7 @@ div.entry-header {
 </main>
 
 <script>
-  const CASES = [{"id": "release", "group": "release", "title": "1. release — 标准多义 + 同词性归组 + 领域补充 + 完整元数据", "note": "核查：纯牛津竖线音标 | rɪˈliːs |、语义嵌套词性归组（n. ①②）、紧缩分号 ；、.pos-section + .loose-section 虚线区隔、底栏与索引单边开关", "html": "<div class=\"entry-root\"><header class=\"entry-header\"><h1 class=\"headword\">release<\/h1><h3 class=\"pronunciation\"><span class=\"ipa-unit\"><span class=\"ipa-pipe ipa-pipe-open\">|<\/span><span class=\"ipa\">rɪˈliːs<\/span><span class=\"ipa-pipe ipa-pipe-close\">|<\/span><\/span><\/h3><\/header><section class=\"pos-section\"><h2 class=\"pos-heading\"><span class=\"pos-letter\">A.<\/span>n.<span class=\"pos-cn\">名词<\/span><\/h2><ol class=\"sense-list\"><li class=\"sense-item\"><span class=\"sense-num\">①<\/span><span class=\"gloss\">释放<span class=\"sep\">；<\/span>发泄<span class=\"sep\">；<\/span>豁免<span class=\"sep\">；<\/span>发行<span class=\"sep\">；<\/span>释放证书<\/span><\/li><li class=\"sense-item\"><span class=\"sense-num\">②<\/span><span class=\"gloss\">发布<\/span><\/li><\/ol><\/section><section class=\"pos-section\"><h2 class=\"pos-heading\"><span class=\"pos-letter\">B.<\/span>vt.<span class=\"pos-cn\">及物动词<\/span><\/h2><ol class=\"sense-list\"><li class=\"sense-item single\"><span class=\"gloss\">释放<span class=\"sep\">；<\/span>解除<span class=\"sep\">；<\/span>放松<span class=\"sep\">；<\/span>豁免<span class=\"sep\">；<\/span>免除<span class=\"sep\">；<\/span>发布<span class=\"sep\">；<\/span>放弃<span class=\"sep\">；<\/span>让与<\/span><\/li><\/ol><\/section><section class=\"loose-section\"><h2 class=\"loose-heading\">领域补充<\/h2><ul class=\"loose-list\"><li class=\"loose-item\"><span class=\"domain-tag\">(计算机)<\/span><span class=\"gloss\">版本<span class=\"sep\">；<\/span>发布<\/span><\/li><\/ul><\/section><section class=\"en-block\"><h3 class=\"en-heading\">英文释义<\/h3><ul class=\"en-list\"><li><span class=\"en-pos\">n.<\/span>merchandise issued for sale or public showing (especially a record or film)<\/li><li><span class=\"en-pos\">n.<\/span>a process that liberates or discharges something<\/li><li><span class=\"en-pos\">n.<\/span>a device that when pressed will release part of a mechanism<\/li><li><span class=\"en-pos\">n.<\/span>activity that frees or expresses creative energy or emotion<\/li><\/ul><\/section><footer class=\"entry-footer\"><div class=\"footer-row footer-row-inflections\"><span class=\"footer-k\">词形<\/span><span class=\"footer-v\"><span class=\"inflect-role\">过去式/分词<\/span><a class=\"inflect-link\" href=\"x-dictionary:d:released\">released<\/a><span class=\"dot-sep\">·<\/span><span class=\"inflect-role\">现在分词<\/span><a class=\"inflect-link\" href=\"x-dictionary:d:releasing\">releasing<\/a><span class=\"dot-sep\">·<\/span><span class=\"inflect-role\">三单/复数<\/span><a class=\"inflect-link\" href=\"x-dictionary:d:releases\">releases<\/a><\/span><\/div><div class=\"footer-row footer-row-exams\"><span class=\"footer-k\">大纲<\/span><span class=\"footer-v\">考研 · CET4 · CET6 · TOEFL · IELTS · GRE<\/span><\/div><div class=\"footer-row footer-row-index\"><span class=\"footer-k\">索引<\/span><span class=\"footer-v\"><span class=\"index-ranks\">Oxford 3000<span class=\"dot-sep\">·<\/span>Collins 5★<\/span><span class=\"dot-sep index-join\">·<\/span><span class=\"index-frequency\">BNC #1232<span class=\"dot-sep\">·<\/span>当代语料 #1120<\/span><\/span><\/div><\/footer><\/div>", "popover": true}, {"id": "take", "group": "take", "title": "2. take — 超长 13 义项 + 3 词性压力测试", "note": "核查：长串分号扫读节奏、多行自然折行、窄浮窗首屏露出度与多词性纵线对齐", "html": "<div class=\"entry-root\"><header class=\"entry-header\"><h1 class=\"headword\">take<\/h1><h3 class=\"pronunciation\"><span class=\"ipa-unit\"><span class=\"ipa-pipe ipa-pipe-open\">|<\/span><span class=\"ipa\">teɪk<\/span><span class=\"ipa-pipe ipa-pipe-close\">|<\/span><\/span><\/h3><\/header><section class=\"pos-section\"><h2 class=\"pos-heading\"><span class=\"pos-letter\">A.<\/span>vt.<span class=\"pos-cn\">及物动词<\/span><\/h2><ol class=\"sense-list\"><li class=\"sense-item single\"><span class=\"gloss\">拿<span class=\"sep\">；<\/span>取<span class=\"sep\">；<\/span>抓<span class=\"sep\">；<\/span>带领<span class=\"sep\">；<\/span>获得<span class=\"sep\">；<\/span>就座<span class=\"sep\">；<\/span>接受<span class=\"sep\">；<\/span>吃<span class=\"sep\">；<\/span>吸引<span class=\"sep\">；<\/span>采取<span class=\"sep\">；<\/span>乘<span class=\"sep\">；<\/span>需要<span class=\"sep\">；<\/span>花费<\/span><\/li><\/ol><\/section><section class=\"pos-section\"><h2 class=\"pos-heading\"><span class=\"pos-letter\">B.<\/span>vi.<span class=\"pos-cn\">不及物动词<\/span><\/h2><ol class=\"sense-list\"><li class=\"sense-item single\"><span class=\"gloss\">吃掉对方棋子<span class=\"sep\">；<\/span>抓住<span class=\"sep\">；<\/span>起作用<span class=\"sep\">；<\/span>依法获得财产<\/span><\/li><\/ol><\/section><section class=\"pos-section\"><h2 class=\"pos-heading\"><span class=\"pos-letter\">C.<\/span>n.<span class=\"pos-cn\">名词<\/span><\/h2><ol class=\"sense-list\"><li class=\"sense-item single\"><span class=\"gloss\">拿<span class=\"sep\">；<\/span>取<span class=\"sep\">；<\/span>收成<span class=\"sep\">；<\/span>奏效<\/span><\/li><\/ol><\/section><section class=\"en-block\"><h3 class=\"en-heading\">英文释义<\/h3><ul class=\"en-list\"><li><span class=\"en-pos\">n.<\/span>the act of photographing a scene or part of a scene without interruption<\/li><li><span class=\"en-pos\">v.<\/span>carry out<\/li><li><span class=\"en-pos\">v.<\/span>require (time or space)<\/li><li><span class=\"en-pos\">v.<\/span>get into one's hands, take physically<\/li><\/ul><\/section><footer class=\"entry-footer\"><div class=\"footer-row footer-row-inflections\"><span class=\"footer-k\">词形<\/span><span class=\"footer-v\"><span class=\"inflect-role\">过去式<\/span><a class=\"inflect-link\" href=\"x-dictionary:d:took\">took<\/a><span class=\"dot-sep\">·<\/span><span class=\"inflect-role\">过去分词<\/span><a class=\"inflect-link\" href=\"x-dictionary:d:taken\">taken<\/a><span class=\"dot-sep\">·<\/span><span class=\"inflect-role\">现在分词<\/span><a class=\"inflect-link\" href=\"x-dictionary:d:taking\">taking<\/a><span class=\"dot-sep\">·<\/span><span class=\"inflect-role\">三单/复数<\/span><a class=\"inflect-link\" href=\"x-dictionary:d:takes\">takes<\/a><\/span><\/div><div class=\"footer-row footer-row-exams\"><span class=\"footer-k\">大纲<\/span><span class=\"footer-v\">中考 · 高考 · IELTS<\/span><\/div><div class=\"footer-row footer-row-index\"><span class=\"footer-k\">索引<\/span><span class=\"footer-v\"><span class=\"index-ranks\">Oxford 3000<span class=\"dot-sep\">·<\/span>Collins 1★<\/span><span class=\"dot-sep index-join\">·<\/span><span class=\"index-frequency\">BNC #51<span class=\"dot-sep\">·<\/span>当代语料 #63<\/span><\/span><\/div><\/footer><\/div>", "popover": true}, {"id": "alphabetical", "group": "alphabetical", "title": "3. alphabetical, alphabetic — 24 字符长词头 + 双音标变体", "note": "核查：长词头与双变体音标 | ˌælfəˈbetɪkəl; ˌælfəˈbetɪk | 折行不拆散竖线、单词性省略 A.、不臆造英/美标注", "html": "<div class=\"entry-root\"><header class=\"entry-header\"><h1 class=\"headword\">alphabetical, alphabetic<\/h1><h3 class=\"pronunciation\"><span class=\"ipa-unit\"><span class=\"ipa-pipe ipa-pipe-open\">|<\/span><span class=\"ipa\">ˌælfəˈbetɪkəl<\/span><span class=\"ipa-sep\">;<\/span><\/span><span class=\"ipa-unit\"><span class=\"ipa\">ˌælfəˈbetɪk<\/span><span class=\"ipa-pipe ipa-pipe-close\">|<\/span><\/span><\/h3><\/header><section class=\"pos-section\"><h2 class=\"pos-heading\">adj.<span class=\"pos-cn\">形容词<\/span><\/h2><ol class=\"sense-list\"><li class=\"sense-item single\"><span class=\"gloss\">字母(表)的<span class=\"sep\">；<\/span>用字母(表示)的<span class=\"sep\">；<\/span>按字母顺序<\/span><\/li><\/ol><\/section><\/div>", "popover": true}, {"id": "welcome", "group": "welcome", "title": "4. welcome — 长词性 interj. 与短词性混排回归验证", "note": "核查：窄浮窗 minmax(32px, max-content)——n. / a. / vt. 保持 32px 齐整，interj. 自动撑开绝不撞字", "html": "<div class=\"entry-root\"><header class=\"entry-header\"><h1 class=\"headword\">welcome<\/h1><h3 class=\"pronunciation\"><span class=\"ipa-unit\"><span class=\"ipa-pipe ipa-pipe-open\">|<\/span><span class=\"ipa\">ˈwelkəm<\/span><span class=\"ipa-pipe ipa-pipe-close\">|<\/span><\/span><\/h3><\/header><section class=\"pos-section\"><h2 class=\"pos-heading\"><span class=\"pos-letter\">A.<\/span>n.<span class=\"pos-cn\">名词<\/span><\/h2><ol class=\"sense-list\"><li class=\"sense-item single\"><span class=\"gloss\">欢迎<span class=\"sep\">；<\/span>欢迎词<\/span><\/li><\/ol><\/section><section class=\"pos-section\"><h2 class=\"pos-heading\"><span class=\"pos-letter\">B.<\/span>a.<span class=\"pos-cn\">形容词<\/span><\/h2><ol class=\"sense-list\"><li class=\"sense-item single\"><span class=\"gloss\">受欢迎的<span class=\"sep\">；<\/span>可随意的<span class=\"sep\">；<\/span>可喜的<\/span><\/li><\/ol><\/section><section class=\"pos-section\"><h2 class=\"pos-heading\"><span class=\"pos-letter\">C.<\/span>vt.<span class=\"pos-cn\">及物动词<\/span><\/h2><ol class=\"sense-list\"><li class=\"sense-item single\"><span class=\"gloss\">欢迎<span class=\"sep\">；<\/span>接待<\/span><\/li><\/ol><\/section><section class=\"pos-section\"><h2 class=\"pos-heading\"><span class=\"pos-letter\">D.<\/span>interj.<span class=\"pos-cn\">感叹词<\/span><\/h2><ol class=\"sense-list\"><li class=\"sense-item single\"><span class=\"gloss\">欢迎<\/span><\/li><\/ol><\/section><section class=\"en-block\"><h3 class=\"en-heading\">英文释义<\/h3><ul class=\"en-list\"><li><span class=\"en-pos\">n.<\/span>the state of being welcome<\/li><li><span class=\"en-pos\">n.<\/span>a greeting or reception<\/li><li><span class=\"en-pos\">v.<\/span>accept gladly<\/li><li><span class=\"en-pos\">v.<\/span>bid welcome to; greet upon arrival<\/li><\/ul><\/section><footer class=\"entry-footer\"><div class=\"footer-row footer-row-inflections\"><span class=\"footer-k\">词形<\/span><span class=\"footer-v\"><span class=\"inflect-role\">过去式/分词<\/span><a class=\"inflect-link\" href=\"x-dictionary:d:welcomed\">welcomed<\/a><span class=\"dot-sep\">·<\/span><span class=\"inflect-role\">现在分词<\/span><a class=\"inflect-link\" href=\"x-dictionary:d:welcoming\">welcoming<\/a><span class=\"dot-sep\">·<\/span><span class=\"inflect-role\">三单/复数<\/span><a class=\"inflect-link\" href=\"x-dictionary:d:welcomes\">welcomes<\/a><\/span><\/div><div class=\"footer-row footer-row-exams\"><span class=\"footer-k\">大纲<\/span><span class=\"footer-v\">中考 · 高考<\/span><\/div><div class=\"footer-row footer-row-index\"><span class=\"footer-k\">索引<\/span><span class=\"footer-v\"><span class=\"index-ranks\">Oxford 3000<span class=\"dot-sep\">·<\/span>Collins 4★<\/span><span class=\"dot-sep index-join\">·<\/span><span class=\"index-frequency\">BNC #1647<span class=\"dot-sep\">·<\/span>当代语料 #1545<\/span><\/span><\/div><\/footer><\/div>", "popover": true}, {"id": "pro-bono", "group": "pro-bono", "title": "5. pro bono — 纯无词性领域词条（[法]）回归验证", "note": "核查：无前置 .pos-section 时，绝不画孤立虚线、绝不显示“领域补充”小标题，自然左对齐展示", "html": "<div class=\"entry-root\"><header class=\"entry-header\"><h1 class=\"headword\">pro bono<\/h1><\/header><section class=\"loose-section\"><h2 class=\"loose-heading\">领域补充<\/h2><ul class=\"loose-list\"><li class=\"loose-item\"><span class=\"domain-tag\">(法律)<\/span><span class=\"gloss\">为了利益<span class=\"sep\">；<\/span>慈善的<\/span><\/li><\/ul><\/section><\/div>", "popover": true}, {"id": "absolutization", "group": "absolutization", "title": "6. absolutization — 极简无元数据长尾词", "note": "核查：无音标、无英文释义、无底栏元数据，底部干干净净无多余空白与孤立分割线", "html": "<div class=\"entry-root\"><header class=\"entry-header\"><h1 class=\"headword\">absolutization<\/h1><\/header><section class=\"pos-section\"><h2 class=\"pos-heading\">n.<span class=\"pos-cn\">名词<\/span><\/h2><ol class=\"sense-list\"><li class=\"sense-item single\"><span class=\"gloss\">绝对化<\/span><\/li><\/ol><\/section><\/div>", "popover": true}, {"id": "ace", "group": "long-domain", "title": "7. ace — 长领域释义折行验证（[计] 超单行长度）", "note": "核查：.loose-item { display: block; } + .domain-tag { margin-right: 6px; }，375px 窄浮窗下长中文释义紧跟 (计算机) 自然流式折行，不孤立标签", "html": "<div class=\"entry-root\"><header class=\"entry-header\"><h1 class=\"headword\">ace<\/h1><h3 class=\"pronunciation\"><span class=\"ipa-unit\"><span class=\"ipa-pipe ipa-pipe-open\">|<\/span><span class=\"ipa\">eɪs<\/span><span class=\"ipa-pipe ipa-pipe-close\">|<\/span><\/span><\/h3><\/header><section class=\"pos-section\"><h2 class=\"pos-heading\"><span class=\"pos-letter\">A.<\/span>n.<span class=\"pos-cn\">名词<\/span><\/h2><ol class=\"sense-list\"><li class=\"sense-item single\"><span class=\"gloss\">幺点<span class=\"sep\">；<\/span>好手<span class=\"sep\">；<\/span>少许<span class=\"sep\">；<\/span>发球得分<\/span><\/li><\/ol><\/section><section class=\"pos-section\"><h2 class=\"pos-heading\"><span class=\"pos-letter\">B.<\/span>a.<span class=\"pos-cn\">形容词<\/span><\/h2><ol class=\"sense-list\"><li class=\"sense-item single\"><span class=\"gloss\">一流的<span class=\"sep\">；<\/span>杰出的<\/span><\/li><\/ol><\/section><section class=\"loose-section\"><h2 class=\"loose-heading\">领域补充<\/h2><ul class=\"loose-list\"><li class=\"loose-item\"><span class=\"domain-tag\">(计算机)<\/span><span class=\"gloss\">应答允许<span class=\"sep\">；<\/span>自适应计算机试验<span class=\"sep\">；<\/span>自动呼叫设备<span class=\"sep\">；<\/span>自动执行控制<\/span><\/li><\/ul><\/section><section class=\"en-block\"><h3 class=\"en-heading\">英文释义<\/h3><ul class=\"en-list\"><li><span class=\"en-pos\">n.<\/span>one of four playing cards in a deck having a single pip on its face<\/li><li><span class=\"en-pos\">n.<\/span>someone who is dazzlingly skilled in any field<\/li><li><span class=\"en-pos\">n.<\/span>a serve that the receiver is unable to reach<\/li><li><span class=\"en-pos\">v.<\/span>score an ace against<\/li><\/ul><\/section><footer class=\"entry-footer\"><div class=\"footer-row footer-row-inflections\"><span class=\"footer-k\">词形<\/span><span class=\"footer-v\"><span class=\"inflect-role\">过去式/分词<\/span><a class=\"inflect-link\" href=\"x-dictionary:d:aced\">aced<\/a><span class=\"dot-sep\">·<\/span><span class=\"inflect-role\">现在分词<\/span><a class=\"inflect-link\" href=\"x-dictionary:d:acing\">acing<\/a><span class=\"dot-sep\">·<\/span><span class=\"inflect-role\">三单/复数<\/span><a class=\"inflect-link\" href=\"x-dictionary:d:aces\">aces<\/a><\/span><\/div><div class=\"footer-row footer-row-index\"><span class=\"footer-k\">索引<\/span><span class=\"footer-v\"><span class=\"index-ranks\">Collins 2★<\/span><span class=\"dot-sep index-join\">·<\/span><span class=\"index-frequency\">BNC #4892<span class=\"dot-sep\">·<\/span>当代语料 #13343<\/span><\/span><\/div><\/footer><\/div>", "popover": true}, {"id": "took", "group": "special", "title": "8a. took — 变形词原型快捷条（.lemma-banner）", "note": "核查：词头下方轻灰展示 → 原型 take · 过去式，可点击跳转且受「词形」开关控制，无冗余空底栏", "html": "<div class=\"entry-root\"><header class=\"entry-header\"><h1 class=\"headword\">took<\/h1><h3 class=\"pronunciation\"><span class=\"ipa-unit\"><span class=\"ipa-pipe ipa-pipe-open\">|<\/span><span class=\"ipa\">tʊk<\/span><span class=\"ipa-pipe ipa-pipe-close\">|<\/span><\/span><\/h3><\/header><div class=\"lemma-banner\"><span class=\"lemma-arrow\">→<\/span><span class=\"lemma-label\">原型<\/span><a class=\"inflect-link\" href=\"x-dictionary:d:take\">take<\/a><span class=\"dot-sep\">·<\/span><span class=\"lemma-relation\">过去式<\/span><\/div><section class=\"loose-section\"><h2 class=\"loose-heading\">领域补充<\/h2><ul class=\"loose-list\"><li class=\"loose-item\"><span class=\"gloss\">take的过去式<\/span><\/li><\/ul><\/section><section class=\"en-block\"><h3 class=\"en-heading\">英文释义<\/h3><ul class=\"en-list\"><li>v carry out<\/li><li>v require (time or space)<\/li><li>v take somebody somewhere<\/li><\/ul><\/section><\/div>", "popover": true}, {"id": "cardstock", "group": "special", "title": "8b. cardstock — 新增高频词性 un. + 次要 [网络] 释义", "note": "核查：un. 识别为「不可数名词」；关闭顶部「次要 [网络]」开关后，整块 .loose-section 与虚线同步消失", "html": "<div class=\"entry-root\"><header class=\"entry-header\"><h1 class=\"headword\">cardstock<\/h1><h3 class=\"pronunciation\"><span class=\"ipa-unit\"><span class=\"ipa-pipe ipa-pipe-open\">|<\/span><span class=\"ipa\">kɑːd stɔk<\/span><span class=\"ipa-pipe ipa-pipe-close\">|<\/span><\/span><\/h3><\/header><section class=\"pos-section\"><h2 class=\"pos-heading\">un.<span class=\"pos-cn\">不可数名词<\/span><\/h2><ol class=\"sense-list\"><li class=\"sense-item single\"><span class=\"gloss\">卡片材料<\/span><\/li><\/ol><\/section><section class=\"loose-section\"><h2 class=\"loose-heading\">领域补充<\/h2><ul class=\"loose-list\"><li class=\"loose-item sense-web-secondary\"><span class=\"domain-tag\">(网络)<\/span><span class=\"gloss\">卡片纸<span class=\"sep\">；<\/span>标准卡片<span class=\"sep\">；<\/span>卡纸<\/span><\/li><\/ul><\/section><\/div>", "popover": true}, {"id": "blockchain", "group": "special", "title": "8c. blockchain — 新增高频词性 na. + 次要 [网络] 释义", "note": "核查：na. 识别为「名词 / 形容词」；次要 [网络] 可随开关隐藏", "html": "<div class=\"entry-root\"><header class=\"entry-header\"><h1 class=\"headword\">blockchain<\/h1><h3 class=\"pronunciation\"><span class=\"ipa-unit\"><span class=\"ipa-pipe ipa-pipe-open\">|<\/span><span class=\"ipa\">blɒktˈʃeɪn<\/span><span class=\"ipa-pipe ipa-pipe-close\">|<\/span><\/span><\/h3><\/header><section class=\"pos-section\"><h2 class=\"pos-heading\">na.<span class=\"pos-cn\">名词 / 形容词<\/span><\/h2><ol class=\"sense-list\"><li class=\"sense-item single\"><span class=\"gloss\">(脚踏车等的)车链<\/span><\/li><\/ol><\/section><section class=\"loose-section\"><h2 class=\"loose-heading\">领域补充<\/h2><ul class=\"loose-list\"><li class=\"loose-item sense-web-secondary\"><span class=\"domain-tag\">(网络)<\/span><span class=\"gloss\">块环链<span class=\"sep\">；<\/span>数据块链<span class=\"sep\">；<\/span>资料块链<\/span><\/li><\/ul><\/section><\/div>", "popover": true}, {"id": "github", "group": "special", "title": "8d. GitHub — 仅有 [网络] 释义保护（.sense-web-only）", "note": "核查：关闭顶部「次要 [网络]」开关时依然完整保留，确保不出现空白词条，且无前置词性不画虚线", "html": "<div class=\"entry-root\"><header class=\"entry-header\"><h1 class=\"headword\">GitHub<\/h1><\/header><section class=\"loose-section\"><h2 class=\"loose-heading\">领域补充<\/h2><ul class=\"loose-list\"><li class=\"loose-item sense-web-only\"><span class=\"domain-tag\">(网络)<\/span><span class=\"gloss\">源码托管<span class=\"sep\">；<\/span>开源项目<span class=\"sep\">；<\/span>控制工具<\/span><\/li><\/ul><\/section><\/div>", "popover": true}, {"id": "front-matter", "group": "front-matter", "title": "9. front_back_matter — 内置前言页精装排版", "note": "核查：关于页在亮/暗色、标准/紧凑、无衬线/全衬线模式下的牛津黑白灰层级与阅读舒适度", "html": "<div class=\"entry-root front-matter\"><header class=\"front-header\"><h1 class=\"headword\">ECDICT 简明英汉字典<\/h1><span class=\"front-version\">v2.0.0<\/span><\/header><p class=\"front-lead\">基于开源项目 skywind3000/ECDICT（CSV + 2026-10 社区修订补丁）构建的 macOS 原生离线英汉词典，支持 Dictionary.app 与系统三指查询。<\/p><section class=\"front-section\"><h2>词典偏好设置<\/h2><p>在「词典」→「设置…」（Command-,）中选中本词典，即可按个人阅读习惯实时调整：<\/p><ul><li><strong>排版风格与密度<\/strong>：支持「英衬线 + 中文无衬线（默认）」与「全衬线书卷风（宋体正文）」，以及「标准 / 紧凑」两档行距密度。<\/li><li><strong>音标与释义层次<\/strong>：可开关国际音标（IPA）、次要「网络」释义（仅含网络释义的词条始终保留，避免空白）及 WordNet 原文英文释义。<\/li><li><strong>学习元数据底栏<\/strong>：可分别控制词形变化与原型跳转、考试大纲标签、词汇评级与语料库词频；全部关闭时自动省略底栏。<\/li><\/ul><\/section><section class=\"front-section\"><h2>索引与词频口径<\/h2><ul><li><strong>Oxford 3000<\/strong>：牛津 3000 核心词汇标记。<\/li><li><strong>Collins 1★–5★<\/strong>：柯林斯词频星级，星数越高越常用。<\/li><li><strong>BNC<\/strong>：英国国家语料库（British National Corpus）词频排名，数字越小越常见。<\/li><li><strong>当代语料<\/strong>：ECDICT 收录的当代语料库（frq）词频排名，数字越小越常见。<\/li><\/ul><\/section><section class=\"front-section\"><h2>来源与许可证<\/h2><p>上游词典数据来自 skywind3000/ECDICT（Copyright © 2017 Linwei 及社区贡献者），本仓库保留 MIT License 许可声明。本项目为非官方 macOS 转换版本，与 Apple Inc. 及原作者无隶属关系。<\/p><\/section><\/div>", "popover": false}];
+  const CASES = [{"id": "release", "group": "release", "title": "1. release — 标准多义 + 同词性归组 + 领域补充 + 完整元数据", "note": "核查：纯牛津竖线音标 | rɪˈliːs |、语义嵌套词性归组（n. ①②）、紧缩分号 ；、.pos-section + .loose-section 虚线区隔、底栏与索引单边开关", "html": "<div class=\"entry-root\"><header class=\"entry-header\"><h1 class=\"headword\">release<\/h1><h3 class=\"pronunciation\"><span class=\"ipa-unit\"><span class=\"ipa-pipe ipa-pipe-open\">|<\/span><span class=\"ipa\">rɪˈliːs<\/span><span class=\"ipa-pipe ipa-pipe-close\">|<\/span><\/span><\/h3><\/header><section class=\"pos-section\"><h2 class=\"pos-heading\"><span class=\"pos-letter\">A.<\/span>n.<span class=\"pos-cn\">名词<\/span><\/h2><ol class=\"sense-list\"><li class=\"sense-item\"><span class=\"sense-num\">①<\/span><span class=\"gloss\">释放<span class=\"sep\">；<\/span>发泄<span class=\"sep\">；<\/span>豁免<span class=\"sep\">；<\/span>发行<span class=\"sep\">；<\/span>释放证书<\/span><\/li><li class=\"sense-item\"><span class=\"sense-num\">②<\/span><span class=\"gloss\">发布<\/span><\/li><\/ol><\/section><section class=\"pos-section\"><h2 class=\"pos-heading\"><span class=\"pos-letter\">B.<\/span>vt.<span class=\"pos-cn\">及物动词<\/span><\/h2><ol class=\"sense-list\"><li class=\"sense-item single\"><span class=\"gloss\">释放<span class=\"sep\">；<\/span>解除<span class=\"sep\">；<\/span>放松<span class=\"sep\">；<\/span>豁免<span class=\"sep\">；<\/span>免除<span class=\"sep\">；<\/span>发布<span class=\"sep\">；<\/span>放弃<span class=\"sep\">；<\/span>让与<\/span><\/li><\/ol><\/section><section class=\"loose-section\"><h2 class=\"loose-heading\">领域补充<\/h2><ul class=\"loose-list\"><li class=\"loose-item\"><span class=\"domain-tag\">(计算机)<\/span><span class=\"gloss\">版本<span class=\"sep\">；<\/span>发布<\/span><\/li><\/ul><\/section><section class=\"en-block\"><h3 class=\"en-heading\">英文释义<\/h3><ul class=\"en-list\"><li><span class=\"en-pos\">n.<\/span>merchandise issued for sale or public showing (especially a record or film)<\/li><li><span class=\"en-pos\">n.<\/span>a process that liberates or discharges something<\/li><li><span class=\"en-pos\">n.<\/span>a device that when pressed will release part of a mechanism<\/li><li><span class=\"en-pos\">n.<\/span>activity that frees or expresses creative energy or emotion<\/li><\/ul><\/section><footer class=\"entry-footer\"><div class=\"footer-row footer-row-inflections\"><span class=\"footer-k\">词形<\/span><span class=\"footer-v\"><span class=\"inflect-role\">过去式/分词<\/span><a class=\"inflect-link\" href=\"x-dictionary:d:released\">released<\/a><span class=\"dot-sep\">·<\/span><span class=\"inflect-role\">现在分词<\/span><a class=\"inflect-link\" href=\"x-dictionary:d:releasing\">releasing<\/a><span class=\"dot-sep\">·<\/span><span class=\"inflect-role\">三单/复数<\/span><a class=\"inflect-link\" href=\"x-dictionary:d:releases\">releases<\/a><\/span><\/div><div class=\"footer-row footer-row-exams\"><span class=\"footer-k\">大纲<\/span><span class=\"footer-v\">考研 · CET4 · CET6 · TOEFL · IELTS · GRE<\/span><\/div><div class=\"footer-row footer-row-index\"><span class=\"footer-k\">索引<\/span><span class=\"footer-v\"><span class=\"index-ranks\">Oxford 3000<span class=\"dot-sep\">·<\/span>Collins 5★<\/span><span class=\"dot-sep index-join\">·<\/span><span class=\"index-frequency\">BNC #1232<span class=\"dot-sep\">·<\/span>当代语料 #1120<\/span><\/span><\/div><\/footer><\/div>", "popover": true}, {"id": "take", "group": "take", "title": "2. take — 超长 13 义项 + 3 词性压力测试", "note": "核查：长串分号扫读节奏、多行自然折行、窄浮窗首屏露出度与多词性纵线对齐", "html": "<div class=\"entry-root\"><header class=\"entry-header\"><h1 class=\"headword\">take<\/h1><h3 class=\"pronunciation\"><span class=\"ipa-unit\"><span class=\"ipa-pipe ipa-pipe-open\">|<\/span><span class=\"ipa\">teɪk<\/span><span class=\"ipa-pipe ipa-pipe-close\">|<\/span><\/span><\/h3><\/header><section class=\"pos-section\"><h2 class=\"pos-heading\"><span class=\"pos-letter\">A.<\/span>vt.<span class=\"pos-cn\">及物动词<\/span><\/h2><ol class=\"sense-list\"><li class=\"sense-item single\"><span class=\"gloss\">拿<span class=\"sep\">；<\/span>取<span class=\"sep\">；<\/span>抓<span class=\"sep\">；<\/span>带领<span class=\"sep\">；<\/span>获得<span class=\"sep\">；<\/span>就座<span class=\"sep\">；<\/span>接受<span class=\"sep\">；<\/span>吃<span class=\"sep\">；<\/span>吸引<span class=\"sep\">；<\/span>采取<span class=\"sep\">；<\/span>乘<span class=\"sep\">；<\/span>需要<span class=\"sep\">；<\/span>花费<\/span><\/li><\/ol><\/section><section class=\"pos-section\"><h2 class=\"pos-heading\"><span class=\"pos-letter\">B.<\/span>vi.<span class=\"pos-cn\">不及物动词<\/span><\/h2><ol class=\"sense-list\"><li class=\"sense-item single\"><span class=\"gloss\">吃掉对方棋子<span class=\"sep\">；<\/span>抓住<span class=\"sep\">；<\/span>起作用<span class=\"sep\">；<\/span>依法获得财产<\/span><\/li><\/ol><\/section><section class=\"pos-section\"><h2 class=\"pos-heading\"><span class=\"pos-letter\">C.<\/span>n.<span class=\"pos-cn\">名词<\/span><\/h2><ol class=\"sense-list\"><li class=\"sense-item single\"><span class=\"gloss\">拿<span class=\"sep\">；<\/span>取<span class=\"sep\">；<\/span>收成<span class=\"sep\">；<\/span>奏效<\/span><\/li><\/ol><\/section><section class=\"en-block\"><h3 class=\"en-heading\">英文释义<\/h3><ul class=\"en-list\"><li><span class=\"en-pos\">n.<\/span>the act of photographing a scene or part of a scene without interruption<\/li><li><span class=\"en-pos\">v.<\/span>carry out<\/li><li><span class=\"en-pos\">v.<\/span>require (time or space)<\/li><li><span class=\"en-pos\">v.<\/span>get into one's hands, take physically<\/li><\/ul><\/section><footer class=\"entry-footer\"><div class=\"footer-row footer-row-inflections\"><span class=\"footer-k\">词形<\/span><span class=\"footer-v\"><span class=\"inflect-role\">过去式<\/span><a class=\"inflect-link\" href=\"x-dictionary:d:took\">took<\/a><span class=\"dot-sep\">·<\/span><span class=\"inflect-role\">过去分词<\/span><a class=\"inflect-link\" href=\"x-dictionary:d:taken\">taken<\/a><span class=\"dot-sep\">·<\/span><span class=\"inflect-role\">现在分词<\/span><a class=\"inflect-link\" href=\"x-dictionary:d:taking\">taking<\/a><span class=\"dot-sep\">·<\/span><span class=\"inflect-role\">三单/复数<\/span><a class=\"inflect-link\" href=\"x-dictionary:d:takes\">takes<\/a><\/span><\/div><div class=\"footer-row footer-row-exams\"><span class=\"footer-k\">大纲<\/span><span class=\"footer-v\">中考 · 高考 · IELTS<\/span><\/div><div class=\"footer-row footer-row-index\"><span class=\"footer-k\">索引<\/span><span class=\"footer-v\"><span class=\"index-ranks\">Oxford 3000<span class=\"dot-sep\">·<\/span>Collins 1★<\/span><span class=\"dot-sep index-join\">·<\/span><span class=\"index-frequency\">BNC #51<span class=\"dot-sep\">·<\/span>当代语料 #63<\/span><\/span><\/div><\/footer><\/div>", "popover": true}, {"id": "alphabetical", "group": "alphabetical", "title": "3. alphabetical, alphabetic — 24 字符长词头 + 双音标变体", "note": "核查：长词头与双变体音标 | ˌælfəˈbetɪkəl; ˌælfəˈbetɪk | 折行不拆散竖线、单词性省略 A.、不臆造英/美标注", "html": "<div class=\"entry-root\"><header class=\"entry-header\"><h1 class=\"headword\">alphabetical, alphabetic<\/h1><h3 class=\"pronunciation\"><span class=\"ipa-unit\"><span class=\"ipa-pipe ipa-pipe-open\">|<\/span><span class=\"ipa\">ˌælfəˈbetɪkəl<\/span><span class=\"ipa-sep\">;<\/span><\/span><span class=\"ipa-unit\"><span class=\"ipa\">ˌælfəˈbetɪk<\/span><span class=\"ipa-pipe ipa-pipe-close\">|<\/span><\/span><\/h3><\/header><section class=\"pos-section\"><h2 class=\"pos-heading\">adj.<span class=\"pos-cn\">形容词<\/span><\/h2><ol class=\"sense-list\"><li class=\"sense-item single\"><span class=\"gloss\">字母(表)的<span class=\"sep\">；<\/span>用字母(表示)的<span class=\"sep\">；<\/span>按字母顺序<\/span><\/li><\/ol><\/section><\/div>", "popover": true}, {"id": "welcome", "group": "welcome", "title": "4. welcome — 长词性 interj. 与短词性混排回归验证", "note": "核查：窄浮窗 minmax(32px, max-content)——n. / a. / vt. 保持 32px 齐整，interj. 自动撑开绝不撞字", "html": "<div class=\"entry-root\"><header class=\"entry-header\"><h1 class=\"headword\">welcome<\/h1><h3 class=\"pronunciation\"><span class=\"ipa-unit\"><span class=\"ipa-pipe ipa-pipe-open\">|<\/span><span class=\"ipa\">ˈwelkəm<\/span><span class=\"ipa-pipe ipa-pipe-close\">|<\/span><\/span><\/h3><\/header><section class=\"pos-section\"><h2 class=\"pos-heading\"><span class=\"pos-letter\">A.<\/span>n.<span class=\"pos-cn\">名词<\/span><\/h2><ol class=\"sense-list\"><li class=\"sense-item single\"><span class=\"gloss\">欢迎<span class=\"sep\">；<\/span>欢迎词<\/span><\/li><\/ol><\/section><section class=\"pos-section\"><h2 class=\"pos-heading\"><span class=\"pos-letter\">B.<\/span>a.<span class=\"pos-cn\">形容词<\/span><\/h2><ol class=\"sense-list\"><li class=\"sense-item single\"><span class=\"gloss\">受欢迎的<span class=\"sep\">；<\/span>可随意的<span class=\"sep\">；<\/span>可喜的<\/span><\/li><\/ol><\/section><section class=\"pos-section\"><h2 class=\"pos-heading\"><span class=\"pos-letter\">C.<\/span>vt.<span class=\"pos-cn\">及物动词<\/span><\/h2><ol class=\"sense-list\"><li class=\"sense-item single\"><span class=\"gloss\">欢迎<span class=\"sep\">；<\/span>接待<\/span><\/li><\/ol><\/section><section class=\"pos-section\"><h2 class=\"pos-heading\"><span class=\"pos-letter\">D.<\/span>interj.<span class=\"pos-cn\">感叹词<\/span><\/h2><ol class=\"sense-list\"><li class=\"sense-item single\"><span class=\"gloss\">欢迎<\/span><\/li><\/ol><\/section><section class=\"en-block\"><h3 class=\"en-heading\">英文释义<\/h3><ul class=\"en-list\"><li><span class=\"en-pos\">n.<\/span>the state of being welcome<\/li><li><span class=\"en-pos\">n.<\/span>a greeting or reception<\/li><li><span class=\"en-pos\">v.<\/span>accept gladly<\/li><li><span class=\"en-pos\">v.<\/span>bid welcome to; greet upon arrival<\/li><\/ul><\/section><footer class=\"entry-footer\"><div class=\"footer-row footer-row-inflections\"><span class=\"footer-k\">词形<\/span><span class=\"footer-v\"><span class=\"inflect-role\">过去式/分词<\/span><a class=\"inflect-link\" href=\"x-dictionary:d:welcomed\">welcomed<\/a><span class=\"dot-sep\">·<\/span><span class=\"inflect-role\">现在分词<\/span><a class=\"inflect-link\" href=\"x-dictionary:d:welcoming\">welcoming<\/a><span class=\"dot-sep\">·<\/span><span class=\"inflect-role\">三单/复数<\/span><a class=\"inflect-link\" href=\"x-dictionary:d:welcomes\">welcomes<\/a><\/span><\/div><div class=\"footer-row footer-row-exams\"><span class=\"footer-k\">大纲<\/span><span class=\"footer-v\">中考 · 高考<\/span><\/div><div class=\"footer-row footer-row-index\"><span class=\"footer-k\">索引<\/span><span class=\"footer-v\"><span class=\"index-ranks\">Oxford 3000<span class=\"dot-sep\">·<\/span>Collins 4★<\/span><span class=\"dot-sep index-join\">·<\/span><span class=\"index-frequency\">BNC #1647<span class=\"dot-sep\">·<\/span>当代语料 #1545<\/span><\/span><\/div><\/footer><\/div>", "popover": true}, {"id": "pro-bono", "group": "pro-bono", "title": "5. pro bono — 纯无词性领域词条（[法]）回归验证", "note": "核查：无前置 .pos-section 时，绝不画孤立虚线、绝不显示“领域补充”小标题，自然左对齐展示", "html": "<div class=\"entry-root\"><header class=\"entry-header\"><h1 class=\"headword\">pro bono<\/h1><\/header><section class=\"loose-section\"><h2 class=\"loose-heading\">领域补充<\/h2><ul class=\"loose-list\"><li class=\"loose-item\"><span class=\"domain-tag\">(法律)<\/span><span class=\"gloss\">为了利益<span class=\"sep\">；<\/span>慈善的<\/span><\/li><\/ul><\/section><\/div>", "popover": true}, {"id": "absolutization", "group": "absolutization", "title": "6. absolutization — 极简无元数据长尾词", "note": "核查：无音标、无英文释义、无底栏元数据，底部干干净净无多余空白与孤立分割线", "html": "<div class=\"entry-root\"><header class=\"entry-header\"><h1 class=\"headword\">absolutization<\/h1><\/header><section class=\"pos-section\"><h2 class=\"pos-heading\">n.<span class=\"pos-cn\">名词<\/span><\/h2><ol class=\"sense-list\"><li class=\"sense-item single\"><span class=\"gloss\">绝对化<\/span><\/li><\/ol><\/section><\/div>", "popover": true}, {"id": "ace", "group": "long-domain", "title": "7. ace — 长领域释义折行验证（[计] 超单行长度）", "note": "核查：.loose-item { display: block; } + .domain-tag { margin-right: 6px; }，375px 窄浮窗下长中文释义紧跟 (计算机) 自然流式折行，不孤立标签", "html": "<div class=\"entry-root\"><header class=\"entry-header\"><h1 class=\"headword\">ace<\/h1><h3 class=\"pronunciation\"><span class=\"ipa-unit\"><span class=\"ipa-pipe ipa-pipe-open\">|<\/span><span class=\"ipa\">eɪs<\/span><span class=\"ipa-pipe ipa-pipe-close\">|<\/span><\/span><\/h3><\/header><section class=\"pos-section\"><h2 class=\"pos-heading\"><span class=\"pos-letter\">A.<\/span>n.<span class=\"pos-cn\">名词<\/span><\/h2><ol class=\"sense-list\"><li class=\"sense-item single\"><span class=\"gloss\">幺点<span class=\"sep\">；<\/span>好手<span class=\"sep\">；<\/span>少许<span class=\"sep\">；<\/span>发球得分<\/span><\/li><\/ol><\/section><section class=\"pos-section\"><h2 class=\"pos-heading\"><span class=\"pos-letter\">B.<\/span>a.<span class=\"pos-cn\">形容词<\/span><\/h2><ol class=\"sense-list\"><li class=\"sense-item single\"><span class=\"gloss\">一流的<span class=\"sep\">；<\/span>杰出的<\/span><\/li><\/ol><\/section><section class=\"loose-section\"><h2 class=\"loose-heading\">领域补充<\/h2><ul class=\"loose-list\"><li class=\"loose-item\"><span class=\"domain-tag\">(计算机)<\/span><span class=\"gloss\">应答允许<span class=\"sep\">；<\/span>自适应计算机试验<span class=\"sep\">；<\/span>自动呼叫设备<span class=\"sep\">；<\/span>自动执行控制<\/span><\/li><\/ul><\/section><section class=\"en-block\"><h3 class=\"en-heading\">英文释义<\/h3><ul class=\"en-list\"><li><span class=\"en-pos\">n.<\/span>one of four playing cards in a deck having a single pip on its face<\/li><li><span class=\"en-pos\">n.<\/span>someone who is dazzlingly skilled in any field<\/li><li><span class=\"en-pos\">n.<\/span>a serve that the receiver is unable to reach<\/li><li><span class=\"en-pos\">v.<\/span>score an ace against<\/li><\/ul><\/section><footer class=\"entry-footer\"><div class=\"footer-row footer-row-inflections\"><span class=\"footer-k\">词形<\/span><span class=\"footer-v\"><span class=\"inflect-role\">过去式/分词<\/span><a class=\"inflect-link\" href=\"x-dictionary:d:aced\">aced<\/a><span class=\"dot-sep\">·<\/span><span class=\"inflect-role\">现在分词<\/span><a class=\"inflect-link\" href=\"x-dictionary:d:acing\">acing<\/a><span class=\"dot-sep\">·<\/span><span class=\"inflect-role\">三单/复数<\/span><a class=\"inflect-link\" href=\"x-dictionary:d:aces\">aces<\/a><\/span><\/div><div class=\"footer-row footer-row-index\"><span class=\"footer-k\">索引<\/span><span class=\"footer-v\"><span class=\"index-ranks\">Collins 2★<\/span><span class=\"dot-sep index-join\">·<\/span><span class=\"index-frequency\">BNC #4892<span class=\"dot-sep\">·<\/span>当代语料 #13343<\/span><\/span><\/div><\/footer><\/div>", "popover": true}, {"id": "took", "group": "special", "title": "8a. took — 变形词原型快捷条（.lemma-banner）", "note": "核查：词头下方轻灰展示 → 原型 take · 过去式，可点击跳转且受「词形」开关控制，无冗余空底栏", "html": "<div class=\"entry-root\"><header class=\"entry-header\"><h1 class=\"headword\">took<\/h1><h3 class=\"pronunciation\"><span class=\"ipa-unit\"><span class=\"ipa-pipe ipa-pipe-open\">|<\/span><span class=\"ipa\">tʊk<\/span><span class=\"ipa-pipe ipa-pipe-close\">|<\/span><\/span><\/h3><\/header><div class=\"lemma-banner\"><span class=\"lemma-arrow\">→<\/span><span class=\"lemma-label\">原型<\/span><a class=\"inflect-link\" href=\"x-dictionary:d:take\">take<\/a><span class=\"dot-sep\">·<\/span><span class=\"lemma-relation\">过去式<\/span><\/div><section class=\"loose-section\"><h2 class=\"loose-heading\">领域补充<\/h2><ul class=\"loose-list\"><li class=\"loose-item\"><span class=\"gloss\">take的过去式<\/span><\/li><\/ul><\/section><section class=\"en-block\"><h3 class=\"en-heading\">英文释义<\/h3><ul class=\"en-list\"><li>v carry out<\/li><li>v require (time or space)<\/li><li>v take somebody somewhere<\/li><\/ul><\/section><\/div>", "popover": true}, {"id": "cardstock", "group": "special", "title": "8b. cardstock — 新增高频词性 un. + 次要 [网络] 释义", "note": "核查：un. 识别为「不可数名词」；关闭顶部「次要 [网络]」开关后，整块 .loose-section 与虚线同步消失", "html": "<div class=\"entry-root\"><header class=\"entry-header\"><h1 class=\"headword\">cardstock<\/h1><h3 class=\"pronunciation\"><span class=\"ipa-unit\"><span class=\"ipa-pipe ipa-pipe-open\">|<\/span><span class=\"ipa\">kɑːd stɔk<\/span><span class=\"ipa-pipe ipa-pipe-close\">|<\/span><\/span><\/h3><\/header><section class=\"pos-section\"><h2 class=\"pos-heading\">un.<span class=\"pos-cn\">不可数名词<\/span><\/h2><ol class=\"sense-list\"><li class=\"sense-item single\"><span class=\"gloss\">卡片材料<\/span><\/li><\/ol><\/section><section class=\"loose-section\"><h2 class=\"loose-heading\">领域补充<\/h2><ul class=\"loose-list\"><li class=\"loose-item sense-web-secondary\"><span class=\"domain-tag\">(网络)<\/span><span class=\"gloss\">卡片纸<span class=\"sep\">；<\/span>标准卡片<span class=\"sep\">；<\/span>卡纸<\/span><\/li><\/ul><\/section><\/div>", "popover": true}, {"id": "blockchain", "group": "special", "title": "8c. blockchain — 新增高频词性 na. + 次要 [网络] 释义", "note": "核查：na. 识别为「名词 / 形容词」；次要 [网络] 可随开关隐藏", "html": "<div class=\"entry-root\"><header class=\"entry-header\"><h1 class=\"headword\">blockchain<\/h1><h3 class=\"pronunciation\"><span class=\"ipa-unit\"><span class=\"ipa-pipe ipa-pipe-open\">|<\/span><span class=\"ipa\">blɒktˈʃeɪn<\/span><span class=\"ipa-pipe ipa-pipe-close\">|<\/span><\/span><\/h3><\/header><section class=\"pos-section\"><h2 class=\"pos-heading\">na.<span class=\"pos-cn\">名词 / 形容词<\/span><\/h2><ol class=\"sense-list\"><li class=\"sense-item single\"><span class=\"gloss\">(脚踏车等的)车链<\/span><\/li><\/ol><\/section><section class=\"loose-section\"><h2 class=\"loose-heading\">领域补充<\/h2><ul class=\"loose-list\"><li class=\"loose-item sense-web-secondary\"><span class=\"domain-tag\">(网络)<\/span><span class=\"gloss\">块环链<span class=\"sep\">；<\/span>数据块链<span class=\"sep\">；<\/span>资料块链<\/span><\/li><\/ul><\/section><\/div>", "popover": true}, {"id": "github", "group": "special", "title": "8d. GitHub — 仅有 [网络] 释义保护（.sense-web-only）", "note": "核查：关闭顶部「次要 [网络]」开关时依然完整保留，确保不出现空白词条，且无前置词性不画虚线", "html": "<div class=\"entry-root\"><header class=\"entry-header\"><h1 class=\"headword\">GitHub<\/h1><\/header><section class=\"loose-section\"><h2 class=\"loose-heading\">领域补充<\/h2><ul class=\"loose-list\"><li class=\"loose-item sense-web-only\"><span class=\"domain-tag\">(网络)<\/span><span class=\"gloss\">源码托管<span class=\"sep\">；<\/span>开源项目<span class=\"sep\">；<\/span>控制工具<\/span><\/li><\/ul><\/section><\/div>", "popover": true}, {"id": "front-matter", "group": "front-matter", "title": "9. front_back_matter — 内置前言页精装排版", "note": "核查：关于页在亮/暗色、标准/紧凑、无衬线/全衬线模式下的牛津黑白灰层级与阅读舒适度", "html": "<div class=\"entry-root front-matter\"><header class=\"front-header\"><h1 class=\"headword\">ECDICT 简明英汉字典<\/h1><span class=\"front-version\">v2.0.0<\/span><\/header><p class=\"front-lead\">基于开源项目 skywind3000/ECDICT（CSV + 2026-10 社区修订补丁）构建的 macOS 原生离线英汉词典，支持 Dictionary.app 与系统三指查询。<\/p><section class=\"front-section\"><h2>词典偏好设置<\/h2><p>在「词典」→「设置…」（Command-,）中选中本词典，即可按个人阅读习惯实时调整：<\/p><ul><li><strong>排版风格与密度<\/strong>：支持「全衬线辞书风（Songti SC 宋体正文，默认）」与「现代无衬线正文（PingFang SC）」，以及「标准 / 紧凑」两档行距密度。<\/li><li><strong>音标与释义层次<\/strong>：可开关国际音标（IPA）、次要「网络」释义（仅含网络释义的词条始终保留，避免空白）及 WordNet 原文英文释义。<\/li><li><strong>学习元数据底栏<\/strong>：可分别控制词形变化与原型跳转、考试大纲标签、词汇评级与语料库词频；全部关闭时自动省略底栏。<\/li><\/ul><\/section><section class=\"front-section\"><h2>索引与词频口径<\/h2><ul><li><strong>Oxford 3000<\/strong>：牛津 3000 核心词汇标记。<\/li><li><strong>Collins 1★–5★<\/strong>：柯林斯词频星级，星数越高越常用。<\/li><li><strong>BNC<\/strong>：英国国家语料库（British National Corpus）词频排名，数字越小越常见。<\/li><li><strong>当代语料<\/strong>：ECDICT 收录的当代语料库（frq）词频排名，数字越小越常见。<\/li><\/ul><\/section><section class=\"front-section\"><h2>来源与许可证<\/h2><p>上游词典数据来自 skywind3000/ECDICT（Copyright © 2017 Linwei 及社区贡献者），本仓库保留 MIT License 许可声明。本项目为非官方 macOS 转换版本，与 Apple Inc. 及原作者无隶属关系。<\/p><\/section><\/div>", "popover": false}];
 
   function withClasses(html, extraClasses) {
     return html.replace('class="entry-root', 'class="entry-root ' + extraClasses);

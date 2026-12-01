@@ -5,7 +5,7 @@
 
 /* =========================================================================
    ECDICT macOS Dictionary v2.0 — Apple Native Oxford Monochrome Hardcover
-   4-level grayscale hierarchy (no hardcoded background; driven by macOS
+   4-level grayscale hierarchy (no hardcoded page background; driven by macOS
    Dictionary.app & Look Up native surface + prefers-color-scheme: dark).
    ========================================================================= */
 
@@ -19,13 +19,18 @@ html {
   --fg-secondary: rgb(102, 102, 102);
   --fg-tertiary: rgb(152, 152, 152);
   --fg-rule: rgb(222, 222, 222);
+  --fg-dot: rgb(204, 204, 204);
 
-  /* Typography tokens */
-  --font-headword: Georgia, "Times New Roman", "Songti SC", "STSong", serif;
+  /* Style C subtle tint tag for footer field keys (词形 / 大纲 / 索引) */
+  --tag-bg: rgba(0, 0, 0, 0.065);
+  --tag-fg: rgb(78, 78, 78);
+
+  /* Typography tokens (matches macOS built-in Oxford English-Chinese style) */
+  --font-headword: ui-serif, Georgia, "Times New Roman", "Songti SC", "STSong", serif;
   --font-ipa: "Lucida Grande", "Helvetica Neue", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-ui: "Helvetica Neue", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", sans-serif;
+  --font-gloss-serif: "Songti SC", "STSong", ui-serif, Georgia, serif;
   --font-gloss-sans: "PingFang SC", "Hiragino Sans GB", -apple-system, "Helvetica Neue", sans-serif;
-  --font-gloss-serif: "Songti SC", "STSong", Georgia, serif;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -33,8 +38,12 @@ html {
     /* Dark mode 4-level Oxford monochrome tokens */
     --fg-primary: rgb(255, 255, 255);
     --fg-secondary: rgb(154, 154, 154);
-    --fg-tertiary: rgb(86, 86, 86);
+    --fg-tertiary: rgb(104, 104, 104);
     --fg-rule: rgb(61, 61, 61);
+    --fg-dot: rgb(88, 88, 88);
+
+    --tag-bg: rgba(255, 255, 255, 0.11);
+    --tag-fg: rgba(255, 255, 255, 0.80);
   }
 }
 
@@ -60,23 +69,30 @@ d|entry + d|entry {
 
 /* =========================================================================
    1. Entry Container, Style Variants & Density Modes
+      Page inset (26px 32px 28px) aligns with macOS built-in Oxford dictionary.
    ========================================================================= */
 
 .entry-root,
 .dict-entry {
   display: block;
   box-sizing: border-box;
-  /* Default: editorial-sans (Georgia headword + PingFang SC Chinese gloss) */
-  --font-gloss: var(--font-gloss-sans);
-  --gloss-weight: 500;
+  /* Default: editorial-serif (ui-serif/Georgia headword + Songti SC bold gloss) */
+  --font-gloss: var(--font-gloss-serif);
+  --gloss-weight: 700;
   --num-font: var(--font-ui);
 
-  padding: 16px 22px 18px;
+  padding: 26px 32px 28px;
   color: var(--fg-primary);
   font-family: var(--font-ui);
-  font-size: 14px;
-  line-height: 1.48;
+  font-size: 14.5px;
+  line-height: 1.54;
   text-rendering: optimizeLegibility;
+}
+
+.entry-style-editorial-serif {
+  --font-gloss: var(--font-gloss-serif);
+  --gloss-weight: 700;
+  --num-font: var(--font-ui);
 }
 
 .entry-style-editorial-sans {
@@ -85,53 +101,57 @@ d|entry + d|entry {
   --num-font: var(--font-ui);
 }
 
-.entry-style-editorial-serif {
-  --font-gloss: var(--font-gloss-serif);
-  --gloss-weight: 700;
-  --num-font: var(--font-gloss-serif);
-}
-
 /* Compact density preference (full window; Look Up panel rules below stay tighter) */
 .entry-density-compact {
-  padding: 12px 16px 14px;
-  line-height: 1.42;
+  padding: 18px 24px 20px;
+  font-size: 14px;
+  line-height: 1.44;
 }
 
 .entry-density-compact .entry-header {
-  margin-bottom: 7px;
+  margin-bottom: 9px;
+}
+
+.entry-density-compact .headword,
+.entry-density-compact .entry-header h1 {
+  font-size: 21px;
+}
+
+.entry-density-compact .gloss {
+  font-size: 14.5px;
 }
 
 .entry-density-compact .lemma-banner {
-  margin: -3px 0 7px;
+  margin: -4px 0 8px;
 }
 
 .entry-density-compact .pos-section + .pos-section {
-  margin-top: 8px;
+  margin-top: 10px;
 }
 
 .entry-density-compact .pos-heading {
-  margin-bottom: 2px;
+  margin-bottom: 3px;
 }
 
 .entry-density-compact .sense-item + .sense-item,
 .entry-density-compact .loose-item + .loose-item {
-  margin-top: 2px;
+  margin-top: 3px;
 }
 
 .entry-density-compact .pos-section + .loose-section {
-  margin-top: 10px;
-  padding-top: 6px;
+  margin-top: 12px;
+  padding-top: 7px;
 }
 
 .entry-density-compact .en-block {
-  margin-top: 10px;
-  padding-top: 7px;
+  margin-top: 12px;
+  padding-top: 8px;
 }
 
 .entry-density-compact .entry-footer {
-  margin-top: 10px;
-  padding-top: 7px;
-  gap: 2px;
+  margin-top: 12px;
+  padding-top: 8px;
+  gap: 4px;
 }
 
 /* =========================================================================
@@ -142,16 +162,16 @@ d|entry + d|entry {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  column-gap: 11px;
-  row-gap: 3px;
-  margin: 0 0 10px;
+  column-gap: 12px;
+  row-gap: 4px;
+  margin: 0 0 14px;
 }
 
 .headword,
 .entry-header h1 {
   margin: 0;
   font-family: var(--font-headword);
-  font-size: 21px;
+  font-size: 24px;
   font-weight: 700;
   line-height: 1.2;
   letter-spacing: 0;
@@ -165,7 +185,7 @@ d|entry + d|entry {
   flex-wrap: wrap;
   align-items: baseline;
   font-family: var(--font-ipa);
-  font-size: 13.5px;
+  font-size: 14.5px;
   font-weight: 400;
   line-height: 1.35;
   color: var(--fg-secondary);
@@ -205,10 +225,10 @@ d|entry + d|entry {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  margin: -5px 0 9px;
+  margin: -6px 0 12px;
   font-family: var(--font-ui);
-  font-size: 12px;
-  line-height: 1.4;
+  font-size: 12.5px;
+  line-height: 1.45;
   color: var(--fg-secondary);
 }
 
@@ -235,13 +255,13 @@ d|entry + d|entry {
 }
 
 .pos-section + .pos-section {
-  margin-top: 12px;
+  margin-top: 16px;
 }
 
 .pos-heading {
-  margin: 0 0 4px;
+  margin: 0 0 6px;
   font-family: var(--font-ui);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   line-height: 1.35;
   color: var(--fg-secondary);
@@ -249,31 +269,31 @@ d|entry + d|entry {
 
 .pos-letter {
   font-weight: 700;
-  margin-right: 3px;
+  margin-right: 4px;
 }
 
 .pos-cn {
   font-weight: 400;
-  font-size: 12px;
+  font-size: 12.5px;
   color: var(--fg-tertiary);
-  margin-left: 5px;
+  margin-left: 6px;
 }
 
 .sense-list {
   list-style: none;
   margin: 0;
-  padding: 0 0 0 9px;
+  padding: 0 0 0 12px;
 }
 
 .sense-item {
   display: grid;
-  grid-template-columns: 18px minmax(0, 1fr);
+  grid-template-columns: 20px minmax(0, 1fr);
   align-items: baseline;
-  column-gap: 3px;
+  column-gap: 4px;
 }
 
 .sense-item + .sense-item {
-  margin-top: 3px;
+  margin-top: 5px;
 }
 
 .sense-item.single {
@@ -283,7 +303,7 @@ d|entry + d|entry {
 
 .sense-num {
   font-family: var(--num-font);
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 400;
   color: var(--fg-secondary);
   user-select: none;
@@ -291,15 +311,16 @@ d|entry + d|entry {
 
 .gloss {
   font-family: var(--font-gloss);
-  font-size: 14.5px;
+  font-size: 15.5px;
   font-weight: var(--gloss-weight);
   color: var(--fg-primary);
   letter-spacing: 0.01em;
+  line-height: 1.56;
   line-break: strict;
   word-break: normal;
 }
 
-/* Fullwidth Chinese semicolon optical tightening (CoreText PingFang / Songti metrics) */
+/* Fullwidth Chinese semicolon optical tightening (CoreText Songti / PingFang metrics) */
 .gloss .sep {
   font-family: inherit;
   font-weight: 400;
@@ -323,16 +344,16 @@ d|entry + d|entry {
 }
 
 .pos-section + .loose-section {
-  margin-top: 15px;
-  padding-top: 8px;
+  margin-top: 18px;
+  padding-top: 11px;
   border-top: 1px dashed var(--fg-rule);
 }
 
 .loose-heading {
   display: none;
-  margin: 0 0 4px;
+  margin: 0 0 6px;
   font-family: var(--font-ui);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   line-height: 1.3;
   letter-spacing: 0.03em;
@@ -350,7 +371,7 @@ d|entry + d|entry {
 }
 
 .pos-section + .loose-section .loose-list {
-  padding-left: 9px;
+  padding-left: 12px;
 }
 
 .loose-item {
@@ -358,12 +379,12 @@ d|entry + d|entry {
 }
 
 .loose-item + .loose-item {
-  margin-top: 3px;
+  margin-top: 4px;
 }
 
 .domain-tag {
   font-family: var(--font-ui);
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 400;
   color: var(--fg-secondary);
   margin-right: 6px;
@@ -375,15 +396,15 @@ d|entry + d|entry {
 
 .en-block {
   display: block;
-  margin-top: 14px;
-  padding-top: 10px;
+  margin-top: 16px;
+  padding-top: 12px;
   border-top: 1px solid var(--fg-rule);
 }
 
 .en-heading {
-  margin: 0 0 5px;
+  margin: 0 0 6px;
   font-family: var(--font-ui);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.03em;
   color: var(--fg-tertiary);
@@ -392,18 +413,18 @@ d|entry + d|entry {
 .en-list {
   list-style: none;
   margin: 0;
-  padding: 0 0 0 9px;
+  padding: 0 0 0 12px;
 }
 
 .en-list li {
   font-family: var(--font-ui);
-  font-size: 12.5px;
-  line-height: 1.48;
+  font-size: 13px;
+  line-height: 1.52;
   color: var(--fg-secondary);
 }
 
 .en-list li + li {
-  margin-top: 3px;
+  margin-top: 4px;
 }
 
 .en-pos {
@@ -414,31 +435,42 @@ d|entry + d|entry {
 }
 
 /* =========================================================================
-   6. Quiet Metadata Footer (.entry-footer) — omitted by XSLT when all rows off
+   6. Quiet Metadata Footer (.entry-footer) — Style C subtle tint tag on keys
+      Only field keys (词形 / 大纲 / 索引) are framed; concrete values stay unboxed.
    ========================================================================= */
 
 .entry-footer {
-  margin-top: 14px;
-  padding-top: 9px;
+  margin-top: 16px;
+  padding-top: 12px;
   border-top: 1px solid var(--fg-rule);
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 6px;
   font-family: var(--font-ui);
-  font-size: 12px;
-  line-height: 1.48;
+  font-size: 12.5px;
+  line-height: 1.54;
   color: var(--fg-secondary);
 }
 
 .footer-row {
   display: grid;
-  grid-template-columns: 28px minmax(0, 1fr);
+  grid-template-columns: max-content minmax(0, 1fr);
   align-items: baseline;
   column-gap: 8px;
 }
 
 .footer-k {
-  color: var(--fg-tertiary);
+  display: inline-block;
+  padding: 1px 6px;
+  border: none;
+  border-radius: 3px;
+  background: var(--tag-bg);
+  color: var(--tag-fg);
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
 }
 
 .footer-v {
@@ -471,7 +503,7 @@ a.inflect-link:hover {
 }
 
 .dot-sep {
-  color: var(--fg-rule);
+  color: var(--fg-dot);
   margin: 0 5px;
 }
 
@@ -483,7 +515,7 @@ a.inflect-link:hover {
 
 .apple_client-panel .entry-root,
 .apple_client-panel .dict-entry {
-  padding: 12px 14px 13px;
+  padding: 10px 14px 13px;
   font-size: 13.5px;
   line-height: 1.44;
 }
@@ -552,7 +584,8 @@ a.inflect-link:hover {
 }
 
 .apple_client-panel .gloss {
-  font-size: 13.5px;
+  font-size: 14px;
+  line-height: 1.46;
 }
 
 .apple_client-panel .loose-section {
@@ -597,81 +630,41 @@ a.inflect-link:hover {
 
 .apple_client-panel .entry-footer {
   margin-top: 10px;
-  padding-top: 7px;
-  gap: 2px;
+  padding-top: 8px;
+  gap: 5px;
   font-size: 11.5px;
-  line-height: 1.42;
+  line-height: 1.44;
 }
 
-/* Native macOS Three-Finger Look Up frosted-glass vibrancy contrast adaptation.
-   Static dark RGB (86 / 61) loses legibility over translucent dark vibrancy glass;
-   adapt html.apple_client-panel to elevated translucent tokens + native Apple system colors. */
+.apple_client-panel .footer-k {
+  font-size: 10px;
+}
+
+/* Calibrated translucent contrast for macOS Three-Finger Look Up glass panel */
 html.apple_client-panel {
   --fg-primary: rgb(18, 18, 18);
-  --fg-secondary: rgb(96, 96, 96);
-  --fg-tertiary: rgb(118, 118, 118);
-  --fg-rule: rgb(196, 196, 196);
+  --fg-secondary: rgba(0, 0, 0, 0.64);
+  --fg-tertiary: rgba(0, 0, 0, 0.44);
+  --fg-rule: rgba(0, 0, 0, 0.17);
+  --fg-dot: rgba(0, 0, 0, 0.28);
+  --tag-bg: rgba(0, 0, 0, 0.07);
+  --tag-fg: rgba(0, 0, 0, 0.72);
 }
 
 @media (prefers-color-scheme: dark) {
   html.apple_client-panel {
     --fg-primary: rgb(255, 255, 255);
-    --fg-secondary: rgba(255, 255, 255, 0.72);
-    --fg-tertiary: rgba(255, 255, 255, 0.56);
-    --fg-rule: rgba(255, 255, 255, 0.24);
+    --fg-secondary: rgba(255, 255, 255, 0.66);
+    --fg-tertiary: rgba(255, 255, 255, 0.44);
+    --fg-rule: rgba(255, 255, 255, 0.20);
+    --fg-dot: rgba(255, 255, 255, 0.34);
+    --tag-bg: rgba(255, 255, 255, 0.11);
+    --tag-fg: rgba(255, 255, 255, 0.80);
   }
 }
 
-@supports (color: -apple-system-label) {
-  html.apple_client-panel body,
-  html.apple_client-panel .entry-root,
-  html.apple_client-panel .headword,
-  html.apple_client-panel .entry-header h1,
-  html.apple_client-panel .gloss,
-  html.apple_client-panel a.inflect-link {
-    color: -apple-system-label;
-  }
-
-  html.apple_client-panel .pronunciation,
-  html.apple_client-panel .ipa,
-  html.apple_client-panel .pos-heading,
-  html.apple_client-panel .sense-num,
-  html.apple_client-panel .domain-tag,
-  html.apple_client-panel .en-list li,
-  html.apple_client-panel .entry-footer,
-  html.apple_client-panel .footer-v,
-  html.apple_client-panel .lemma-banner {
-    color: -apple-system-secondary-label;
-  }
-
-  html.apple_client-panel .ipa-pipe,
-  html.apple_client-panel .ipa-sep,
-  html.apple_client-panel .gloss .sep {
-    color: -apple-system-secondary-label;
-    opacity: 0.74;
-  }
-
-  html.apple_client-panel .footer-k,
-  html.apple_client-panel .inflect-role,
-  html.apple_client-panel .lemma-arrow,
-  html.apple_client-panel .lemma-label,
-  html.apple_client-panel .lemma-relation,
-  html.apple_client-panel .en-heading,
-  html.apple_client-panel .en-pos {
-    color: -apple-system-secondary-label;
-    opacity: 0.85;
-  }
-
-  html.apple_client-panel .dot-sep {
-    color: -apple-system-secondary-label;
-    opacity: 0.60;
-  }
-
-  html.apple_client-panel .pos-section + .loose-section,
-  html.apple_client-panel .en-block,
-  html.apple_client-panel .entry-footer {
-    border-top-color: -apple-system-tertiary-label;
-  }
+html.apple_client-panel a.inflect-link {
+  color: var(--fg-primary);
 }
 
 /* =========================================================================
@@ -719,7 +712,7 @@ html.apple_client-panel {
 .front-matter h2 {
   margin: 0 0 6px;
   font-family: var(--font-headword);
-  font-size: 14.5px;
+  font-size: 15px;
   font-weight: 700;
   color: var(--fg-primary);
 }
@@ -728,7 +721,7 @@ html.apple_client-panel {
 .front-matter ul {
   margin: 4px 0;
   color: var(--fg-secondary);
-  font-size: 13px;
+  font-size: 13.5px;
 }
 
 .front-matter ul {
@@ -889,9 +882,12 @@ div.entry-header {
 }
 :root {
   --fg-primary: rgb(255, 255, 255);
-  --fg-secondary: rgb(154, 154, 154);
-  --fg-tertiary: rgb(86, 86, 86);
-  --fg-rule: rgb(61, 61, 61);
+  --fg-secondary: rgba(255, 255, 255, 0.66);
+  --fg-tertiary: rgba(255, 255, 255, 0.44);
+  --fg-rule: rgba(255, 255, 255, 0.20);
+  --fg-dot: rgba(255, 255, 255, 0.34);
+  --tag-bg: rgba(255, 255, 255, 0.11);
+  --tag-fg: rgba(255, 255, 255, 0.80);
 }
 *{box-sizing:border-box}
 html,body{width:960px;height:800px;margin:0;padding:0!important;background:#111113;color:#d1d1d6;overflow:hidden}

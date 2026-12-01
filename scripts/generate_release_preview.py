@@ -272,7 +272,7 @@ def _render_preview_page(default_theme: str, version: str, prod_css: str) -> str
     return f"""<!doctype html>
 <html lang="zh-CN"
   data-preview-theme="{default_theme}"
-  data-body-font="sans"
+  data-body-font="serif"
   data-density="standard"
   data-view="dual"
   data-word="all"
@@ -300,8 +300,11 @@ def _render_preview_page(default_theme: str, version: str, prod_css: str) -> str
     color-scheme: dark;
     --fg-primary: rgb(255, 255, 255);
     --fg-secondary: rgb(154, 154, 154);
-    --fg-tertiary: rgb(86, 86, 86);
+    --fg-tertiary: rgb(104, 104, 104);
     --fg-rule: rgb(61, 61, 61);
+    --fg-dot: rgb(88, 88, 88);
+    --tag-bg: rgba(255, 255, 255, 0.11);
+    --tag-fg: rgba(255, 255, 255, 0.80);
 
     --shell-bg: #111113;
     --shell-bar: rgba(28, 28, 30, 0.92);
@@ -328,6 +331,9 @@ def _render_preview_page(default_theme: str, version: str, prod_css: str) -> str
     --fg-secondary: rgb(102, 102, 102);
     --fg-tertiary: rgb(152, 152, 152);
     --fg-rule: rgb(222, 222, 222);
+    --fg-dot: rgb(204, 204, 204);
+    --tag-bg: rgba(0, 0, 0, 0.065);
+    --tag-fg: rgb(78, 78, 78);
 
     --shell-bg: #ededf0;
     --shell-bar: rgba(255, 255, 255, 0.92);
@@ -685,8 +691,8 @@ def _render_preview_page(default_theme: str, version: str, prod_css: str) -> str
 
       <div class="ctrl-group" role="group" aria-label="排版风格">
         <span class="ctrl-label">风格</span>
-        <button type="button" data-action="font" data-val="sans" class="active">英衬线 + 中无衬线 (PingFang SC)</button>
-        <button type="button" data-action="font" data-val="serif">全衬线 (Songti SC)</button>
+        <button type="button" data-action="font" data-val="serif" class="active">全衬线辞书风 (Songti SC)</button>
+        <button type="button" data-action="font" data-val="sans">现代无衬线 (PingFang SC)</button>
         <button type="button" data-action="font" data-val="compare">并排对比</button>
       </div>
 
@@ -960,9 +966,12 @@ def _render_demo_page(version: str, prod_css: str) -> str:
         + """
 :root {
   --fg-primary: rgb(255, 255, 255);
-  --fg-secondary: rgb(154, 154, 154);
-  --fg-tertiary: rgb(86, 86, 86);
-  --fg-rule: rgb(61, 61, 61);
+  --fg-secondary: rgba(255, 255, 255, 0.66);
+  --fg-tertiary: rgba(255, 255, 255, 0.44);
+  --fg-rule: rgba(255, 255, 255, 0.20);
+  --fg-dot: rgba(255, 255, 255, 0.34);
+  --tag-bg: rgba(255, 255, 255, 0.11);
+  --tag-fg: rgba(255, 255, 255, 0.80);
 }
 *{box-sizing:border-box}
 html,body{width:960px;height:800px;margin:0;padding:0!important;background:#111113;color:#d1d1d6;overflow:hidden}

@@ -26,8 +26,8 @@
 <xsl:template match="*[local-name()='div' and contains(concat(' ', normalize-space(@class), ' '), ' entry-root ')]">
 	<xsl:variable name="style-class">
 		<xsl:choose>
-			<xsl:when test="$typography = '1'">entry-style-editorial-serif</xsl:when>
-			<xsl:otherwise>entry-style-editorial-sans</xsl:otherwise>
+			<xsl:when test="$typography = '1'">entry-style-editorial-sans</xsl:when>
+			<xsl:otherwise>entry-style-editorial-serif</xsl:otherwise>
 		</xsl:choose>
 	</xsl:variable>
 	<xsl:variable name="density-class">
