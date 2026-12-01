@@ -7,17 +7,18 @@
 	doctype-system="http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd" />
 
 <!--
-	ECDICT macOS Dictionary v2.0 preferences XSLT 1.0 stylesheet (version = 3).
+	ECDICT macOS Dictionary v2.0 preferences XSLT 1.0 stylesheet (version = 4).
 	DictionaryServices supplies external parameters matching DCSDictionaryDefaultPrefs
 	and MyDictionary_prefs.html (radios: $typography, $density, $pronunciation;
-	checkboxes: $display-<value>). Defaults below match MyInfo.plist.
+	checkboxes: $display-<value>, without extra hyphens in <value> due to Apple SetPrefs.js).
+	Defaults below match MyInfo.plist.
 -->
 <xsl:param name="typography" select="'0'" />
 <xsl:param name="density" select="'0'" />
 <xsl:param name="pronunciation" select="'0'" />
 <xsl:param name="display-web" select="'1'" />
 <xsl:param name="display-ranks" select="'1'" />
-<xsl:param name="display-en-def" select="'0'" />
+<xsl:param name="display-endef" select="'0'" />
 <xsl:param name="display-inflections" select="'1'" />
 <xsl:param name="display-exams" select="'1'" />
 <xsl:param name="display-frequency" select="'1'" />
@@ -91,7 +92,7 @@
 </xsl:template>
 
 <xsl:template match="*[contains(concat(' ', normalize-space(@class), ' '), ' en-block ')]">
-	<xsl:if test="$display-en-def = '1'">
+	<xsl:if test="$display-endef = '1'">
 		<xsl:copy>
 			<xsl:apply-templates select="@*|node()" />
 		</xsl:copy>

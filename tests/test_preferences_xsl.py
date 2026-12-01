@@ -65,27 +65,38 @@ class PreferenceContractTests(unittest.TestCase):
     def test_prefs_html_plist_and_xsl_keys_are_in_sync(self):
         prefs_tree = ET.parse(PREFS_HTML)
         html_keys: set[str] = set()
+        html_inputs: list[tuple[str, str, str]] = []
         html_version: str | None = None
-        # Apple Dictionary.app binds preference inputs via exact class="query" matching.
+        # Apple Dictionary.app GetPrefs.js / SetPrefs.js scans <div class="query"> descendants.
         parent_map = {child: parent for parent in prefs_tree.iter() for child in parent}
         for inp in prefs_tree.findall(".//x:input", XHTML_NS):
-            parent = parent_map.get(inp)
-            self.assertIsNotNone(parent)
-            self.assertEqual(parent.tag, "{http://www.w3.org/1999/xhtml}div")
-            self.assertEqual(
-                parent.get("class"),
-                "query",
-                "Dictionary.app requires every preference <input> to live directly inside <div class=\"query\">",
+            ancestor = parent_map.get(inp)
+            found_query_div = False
+            while ancestor is not None:
+                if ancestor.tag == "{http://www.w3.org/1999/xhtml}div":
+                    found_query_div = ancestor.get("class") == "query"
+                    break
+                ancestor = parent_map.get(ancestor)
+            self.assertTrue(
+                found_query_div,
+                "Dictionary.app requires every preference <input> to live inside <div class=\"query\">",
             )
-            input_type = inp.get("type")
-            name = inp.get("name")
-            value = inp.get("value")
+            input_type = inp.get("type") or ""
+            name = inp.get("name") or ""
+            value = inp.get("value") or ""
             if input_type == "hidden" and name == "version":
                 html_version = value
             elif input_type == "radio" and name:
+                # SetPrefs.js treats any key containing '-' as a checkbox via /(.*)-(.*)/.
+                self.assertNotIn("-", name, f"Radio name {name!r} must not contain '-'")
                 html_keys.add(name)
+                html_inputs.append((input_type, name, value))
             elif input_type == "checkbox" and name and value:
+                # Apple SetPrefs.js uses greedy /(.*)-(.*)/, so extra hyphens break checkbox hydration.
+                self.assertNotIn("-", name, f"Checkbox name {name!r} must not contain '-'")
+                self.assertNotIn("-", value, f"Checkbox value {value!r} must not contain '-'")
                 html_keys.add(f"{name}-{value}")
+                html_inputs.append((input_type, name, value))
 
         expected_keys = {
             "typography",
@@ -93,12 +104,12 @@ class PreferenceContractTests(unittest.TestCase):
             "pronunciation",
             "display-web",
             "display-ranks",
-            "display-en-def",
+            "display-endef",
             "display-inflections",
             "display-exams",
             "display-frequency",
         }
-        self.assertEqual(html_version, "3")
+        self.assertEqual(html_version, "4")
         self.assertEqual(html_keys, expected_keys)
 
         with INFO_PLIST.open("rb") as stream:
@@ -115,7 +126,22 @@ class PreferenceContractTests(unittest.TestCase):
         self.assertEqual(default_prefs["density"], "0")
         self.assertEqual(default_prefs["pronunciation"], "0")
         self.assertEqual(default_prefs["display-web"], "1")
-        self.assertEqual(default_prefs["display-en-def"], "0")
+        self.assertEqual(default_prefs["display-endef"], "0")
+
+        # Simulate Apple SetPrefs.js greedy /(.*)-(.*)/ hydration for every non-version key.
+        for pref_key, pref_val in default_prefs.items():
+            if pref_key == "version":
+                continue
+            m = re.match(r"^(.*)-(.*)$", pref_key)
+            if m:
+                target_type, target_name, target_value = "checkbox", m.group(1), m.group(2)
+            else:
+                target_type, target_name, target_value = "radio", pref_key, pref_val
+            self.assertIn(
+                (target_type, target_name, target_value),
+                html_inputs,
+                f"Apple SetPrefs.js could not hydrate preference {pref_key!r}={pref_val!r}",
+            )
 
         xsl_tree = ET.parse(XSL_FILE)
         xsl_params = {
@@ -155,6 +181,12 @@ class PreferenceContractTests(unittest.TestCase):
         self.assertIn("--fg-primary: rgba(255, 255, 255, 0.86);", css)
         self.assertIn("--tag-bg: rgba(255, 255, 255, 0.11);", css)
         self.assertIn("html.apple_client-panel", css)
+        # Compact density overrides must follow both base and .apple_client-panel defaults.
+        self.assertIn(".apple_client-panel .entry-root.entry-density-compact", css)
+        self.assertGreater(
+            css.index(".apple_client-panel .entry-root.entry-density-compact"),
+            css.index(".apple_client-panel .entry-root"),
+        )
 
 
 @unittest.skipUnless(shutil.which("xsltproc"), "xsltproc is required for XSLT transformation tests")
@@ -201,7 +233,7 @@ class PreferenceXsltTransformTests(unittest.TestCase):
         )
 
     def test_enabling_english_definitions_shows_wordnet_block(self):
-        out = run_xslt(self.entry_with_ns, {"display-en-def": "1"})
+        out = run_xslt(self.entry_with_ns, {"display-endef": "1"})
         self.assertIn('class="en-block"', out)
         self.assertIn("the act of freeing", out)
 

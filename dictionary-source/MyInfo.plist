@@ -32,7 +32,7 @@
 		<string>1</string>
 		<key>display-ranks</key>
 		<string>1</string>
-		<key>display-en-def</key>
+		<key>display-endef</key>
 		<string>0</string>
 		<key>display-inflections</key>
 		<string>1</string>
@@ -41,7 +41,7 @@
 		<key>display-frequency</key>
 		<string>1</string>
 		<key>version</key>
-		<string>3</string>
+		<string>4</string>
 	</dict>
 	<key>DCSDictionaryUseSystemAppearance</key>
 	<true/>
