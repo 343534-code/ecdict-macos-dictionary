@@ -115,11 +115,11 @@ class CsvDataTests(unittest.TestCase):
 
 
 class CsvRenderAndExportTests(unittest.TestCase):
-    def test_render_record_includes_english_definitions_and_structured_details(self):
+    def test_render_record_outputs_v2_oxford_structure(self):
         record = DictRecord(
             word="release",
             phonetic="ri'li:s",
-            translation="n. 释放, 发泄\nvt. 释放, 发布\n[计] 版本",
+            translation="n. 释放, 发泄\nvt. 释放, 发布\nn. 发布\n[计] 版本, 发布",
             definition="n. the act of freeing\nv. let go",
             collins=5,
             oxford=True,
@@ -129,37 +129,77 @@ class CsvRenderAndExportTests(unittest.TestCase):
             exchange="d:released/p:released/i:releasing/3:releases/s:releases",
         )
         rendered = render_record(record)
-        self.assertIn("<h1>release</h1>", rendered)
-        self.assertIn("/rɪˈliːs/", rendered)
+        self.assertTrue(rendered.startswith('<div class="entry-root">'))
+        self.assertIn('<h1 class="headword">release</h1>', rendered)
+        self.assertIn('<span class="ipa">rɪˈliːs</span>', rendered)
+        self.assertIn('<span class="ipa-pipe ipa-pipe-open">|</span>', rendered)
+        self.assertIn('<span class="pos-letter">A.</span>n.<span class="pos-cn">名词</span>', rendered)
+        self.assertIn('<span class="pos-letter">B.</span>vt.<span class="pos-cn">及物动词</span>', rendered)
+        self.assertIn('<span class="sense-num">①</span>', rendered)
+        self.assertIn('<span class="sense-num">②</span>', rendered)
+        self.assertIn('<span class="domain-tag">(计算机)</span>', rendered)
+        self.assertIn('<section class="en-block">', rendered)
+        self.assertIn('<span class="en-pos">n.</span>the act of freeing', rendered)
+        self.assertIn('<footer class="entry-footer">', rendered)
+        self.assertIn("过去式/分词", rendered)
+        self.assertIn("三单/复数", rendered)
+        self.assertIn("考研 · CET4", rendered)
         self.assertIn("Oxford 3000", rendered)
         self.assertIn("Collins 5★", rendered)
-        self.assertIn("[计算机] 版本", rendered)
-        self.assertIn('class="en-definitions"', rendered)
-        self.assertIn('<span class="en-pos">n.</span>', rendered)
-        self.assertIn("the act of freeing", rendered)
-        self.assertIn("过去式 / 过去分词", rendered)
-        self.assertIn("第三人称单数 / 复数", rendered)
-        self.assertIn("BNC #1232 · 当代语料 #1120", rendered)
-        self.assertIn("考研 · CET4", rendered)
+        self.assertIn("BNC #1232", rendered)
+        self.assertIn("当代语料 #1120", rendered)
+        self.assertLess(rendered.index("BNC #1232"), rendered.index("当代语料 #1120"))
+        self.assertNotIn("pos-continuation", rendered)
 
     def test_render_record_falls_back_to_english_when_chinese_missing(self):
         record = DictRecord(word="foo", definition="n. a placeholder term")
         rendered = render_record(record)
-        self.assertIn('<span class="pos">n.</span>', rendered)
+        self.assertIn('<h2 class="pos-heading">n.<span class="pos-cn">名词</span></h2>', rendered)
         self.assertIn("a placeholder term", rendered)
-        self.assertNotIn('class="en-definitions"', rendered)
+        self.assertNotIn('class="en-block"', rendered)
 
-    def test_render_record_renders_clickable_lemma_for_inflected_word(self):
+    def test_render_record_renders_lemma_banner_without_empty_footer(self):
         record = DictRecord(
             word="took",
             phonetic="tuk",
-            translation="v. 拿( take的过去式 )",
+            translation="take的过去式",
             exchange="0:take/1:p",
         )
         rendered = render_record(record)
-        self.assertIn('class="inflection inflection-lemma"', rendered)
+        self.assertIn('class="lemma-banner"', rendered)
         self.assertIn('href="x-dictionary:d:take"', rendered)
-        self.assertIn("原型（过去式）", rendered)
+        self.assertIn("过去式", rendered)
+        self.assertNotIn("<footer", rendered)
+
+    def test_render_record_handles_un_na_and_web_classification(self):
+        cardstock = render_record(
+            DictRecord(
+                word="cardstock",
+                phonetic="kɑ:d stɔk",
+                translation="un. 卡片材料\n[网络] 卡片纸；标准卡片",
+            )
+        )
+        self.assertIn('<h2 class="pos-heading">un.<span class="pos-cn">不可数名词</span></h2>', cardstock)
+        self.assertIn('class="loose-item sense-web-secondary"', cardstock)
+
+        blockchain = render_record(
+            DictRecord(
+                word="blockchain",
+                phonetic="blɒkt'ʃeɪn",
+                translation="na. (脚踏车等的)车链\n[网络] 块环链",
+            )
+        )
+        self.assertIn('<h2 class="pos-heading">na.<span class="pos-cn">名词 / 形容词</span></h2>', blockchain)
+        self.assertIn('class="loose-item sense-web-secondary"', blockchain)
+
+        github = render_record(
+            DictRecord(
+                word="GitHub",
+                translation="[网络] 源码托管；开源项目",
+            )
+        )
+        self.assertIn('class="loose-item sense-web-only"', github)
+        self.assertNotIn('class="pos-section"', github)
 
     def test_end_to_end_csv_export_writes_valid_xml_with_front_matter(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -202,8 +242,9 @@ class CsvRenderAndExportTests(unittest.TestCase):
             self.assertEqual(front.get("id"), "front_back_matter")
             self.assertEqual(front.findall("d:index", ns), [])
             xml_text = xml_file.read_text(encoding="utf-8")
-            self.assertIn("[医学] 补全释义", xml_text)
-            self.assertIn("[化学] 新词条", xml_text)
+            self.assertIn('<span class="domain-tag">(医学)</span>', xml_text)
+            self.assertIn('<span class="domain-tag">(化学)</span>', xml_text)
+            self.assertIn('class="entry-root front-matter"', xml_text)
 
     def test_patch_flags_rejected_for_mdx_source(self):
         with tempfile.TemporaryDirectory() as tmp:

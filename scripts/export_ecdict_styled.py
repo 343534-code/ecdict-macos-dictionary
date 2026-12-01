@@ -36,11 +36,16 @@ marker = re.compile(r"`([1-4])`")
 breaks = re.compile(r"<\s*/?br\s*/?\s*>", re.I)
 spaces = re.compile(r"[ \t\f\v]+")
 xml_illegal_chars = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]")
-cjk_comma = re.compile(r"(?<=[\u3400-\u9fff]),\s*(?=[\u3400-\u9fff])")
+cjk_comma = re.compile(
+    r"(?:(?<=[\u3400-\u9fff）])|(?<=[\u3400-\u9fff]\))),\s*(?=[\u3400-\u9fff])"
+)
+# Recognize standard English POS markers, including high-frequency un. / na.
+# Guard with (?![A-Za-z]) so abbreviations like a.m. or comb.form are not split.
+# Deliberately exclude st. (Saint/statement) and pr. (proverb) to avoid false hits.
 part_of_speech = re.compile(
     r"^(?P<pos>n|v[ti]?|a(?:dj)?|ad(?:v)?|prep|conj|pron|aux|num|"
-    r"int(?:erj)?|art|abbr|det|modal|phr|pref(?:ix)?|suf(?:fix)?|"
-    r"comb|pl)\.",
+    r"int(?:erj)?|art|abbr|det|modal|phr|ph|pref(?:ix)?|suf(?:f|fix)?|"
+    r"comb|pl|un|na|vbl)\.(?![A-Za-z])",
     re.I,
 )
 mdx_lemma_pattern = re.compile(
@@ -50,7 +55,40 @@ mdx_lemma_pattern = re.compile(
 # Kept exported for backwards compatibility with existing callers/tests.
 exam_labels = MDX_EXAM_LABELS
 
-SUBJECT_LABELS = {
+# Faithful Chinese auxiliary annotations for common POS tags (omitted when absent).
+POS_CN_LABELS: dict[str, str] = {
+    "n.": "名词",
+    "vt.": "及物动词",
+    "vi.": "不及物动词",
+    "v.": "动词",
+    "a.": "形容词",
+    "adj.": "形容词",
+    "ad.": "副词",
+    "adv.": "副词",
+    "prep.": "介词",
+    "conj.": "连词",
+    "pron.": "代词",
+    "interj.": "感叹词",
+    "int.": "感叹词",
+    "abbr.": "缩写",
+    "num.": "数词",
+    "art.": "冠词",
+    "aux.": "助动词",
+    "un.": "不可数名词",
+    "na.": "名词 / 形容词",
+    "det.": "限定词",
+    "modal.": "情态动词",
+    "phr.": "短语",
+    "ph.": "短语",
+    "pref.": "前缀",
+    "prefix.": "前缀",
+    "suf.": "后缀",
+    "suff.": "后缀",
+    "suffix.": "后缀",
+    "pl.": "复数",
+}
+
+SUBJECT_LABELS: dict[str, str] = {
     "[计]": "[计算机]",
     "[医]": "[医学]",
     "[法]": "[法律]",
@@ -61,10 +99,77 @@ SUBJECT_LABELS = {
     "[机]": "[机械]",
     "[建]": "[建筑]",
     "[生]": "[生物]",
+    "[数]": "[数学]",
+    "[财]": "[财经]",
+    "[植]": "[植物]",
+    "[动]": "[动物]",
+    "[昆]": "[昆虫]",
 }
+
+# Anchor subject expansion at boundaries so inline CJK alternations such as
+# "五十个人[物]", "交流[电]放大器", or "风速表[计]" are never corrupted.
 subject_label_pattern = re.compile(
-    "|".join(re.escape(label) for label in SUBJECT_LABELS)
+    r"(?:^|(?<=[\s；;，,。(（)）\]]))"
+    + "(?:"
+    + "|".join(re.escape(label) for label in SUBJECT_LABELS)
+    + ")"
 )
+
+KNOWN_DOMAIN_TAGS: frozenset[str] = frozenset(
+    {
+        # Expanded subject labels
+        "计算机",
+        "医学",
+        "法律",
+        "经济",
+        "化学",
+        "物理",
+        "电工",
+        "机械",
+        "建筑",
+        "生物",
+        "数学",
+        "财经",
+        "植物",
+        "动物",
+        "昆虫",
+        # High-frequency native ECDICT domain / source / register labels
+        "网络",
+        "地名",
+        "人名",
+        "口语",
+        "俚语",
+        "电子",
+        "生化",
+        "通信",
+        "金融",
+        "地质",
+        "中医",
+        "古语",
+        "贸易",
+        "统计",
+        "电影",
+        "矿业",
+        "油气",
+        "解剖",
+        "税收",
+        "会计",
+        "矿物",
+        "美国英语",
+        "英国英语",
+        "主英国英语",
+        "美国俚语",
+        "美国口语",
+        "谚语",
+    }
+)
+leading_bracket_tag = re.compile(r"^\[([^\[\]]{1,12})\]\s*")
+
+COMPACT_INFLECTION_LABELS: dict[str, str] = {
+    "过去式 / 过去分词": "过去式/分词",
+    "第三人称单数 / 复数": "三单/复数",
+    "第三人称单数": "三单",
+}
 
 
 def strip_xml_illegal_chars(value: str) -> str:
@@ -83,9 +188,38 @@ def normalize_definition_punctuation(value: str) -> str:
     return subject_label_pattern.sub(lambda m: SUBJECT_LABELS[m.group(0)], value)
 
 
+def extract_leading_domain_tags(text: str) -> tuple[list[str], str]:
+    """Extract known structured leading [domain] tags without swallowing gloss text."""
+    tags: list[str] = []
+    rest = text
+    while True:
+        match = leading_bracket_tag.match(rest)
+        if not match:
+            break
+        tag = match.group(1)
+        remainder = rest[match.end():]
+        if tag not in KNOWN_DOMAIN_TAGS or not remainder.strip():
+            break
+        tags.append(tag)
+        rest = remainder
+    return tags, rest
+
+
+def render_domain_tags_html(tags: list[str]) -> str:
+    """Render structured domain/source tags with soft Oxford parentheses."""
+    return "".join(f'<span class="domain-tag">({escape(tag)})</span>' for tag in tags)
+
+
+def render_gloss_html(text: str) -> str:
+    """Escape gloss text and wrap fullwidth Chinese semicolons for optical tightening."""
+    return escape(text).replace("；", '<span class="sep">；</span>')
+
+
 def normalize_ipa_symbols(value: str) -> str:
     """Modernize ECDICT's compact phonetic notation into IPA code points."""
     value = value.replace("ә", "ə").replace("'", "ˈ").replace(":", "ː")
+    # ECDICT encodes secondary stress with an inline comma before a non-space char.
+    value = re.sub(r",(?=\S)", "ˌ", value)
     # ECDICT's legacy spelling uses ae/i/u for æ/ɪ/ʊ. Long vowels retain ː.
     value = value.replace("ae", "æ")
     value = re.sub(r"(?<![ɪ])i(?!ː)", "ɪ", value)
@@ -94,65 +228,81 @@ def normalize_ipa_symbols(value: str) -> str:
 
 
 def normalize_pronunciation_variants(value: str) -> list[str]:
-    """Normalize safe legacy symbols and split alternate pronunciations."""
+    """Normalize safe legacy IPA symbols and split alternate pronunciations."""
     value = value.strip()
-    if value.startswith("[") and value.endswith("]"):
-        value = value[1:-1].strip()
-    if value.startswith("/") and value.endswith("/"):
+    if len(value) >= 2 and (
+        (value[0] == "[" and value[-1] == "]")
+        or (value[0] == "/" and value[-1] == "/")
+        or (value[0] == "|" and value[-1] == "|")
+    ):
         value = value[1:-1].strip()
     value = normalize_ipa_symbols(value)
-    value = re.sub(r"\.\s+(?=ˈ)", "; ", value)
-    return [
-        f"/{variant.strip().strip('/')}/"
-        for variant in value.split(";")
-        if variant.strip()
-    ]
+    # Split ". " variant boundaries (e.g. "li:d. led") while keeping syllable dots ("'sel.fi").
+    value = re.sub(r"\.\s+", "; ", value)
+    variants: list[str] = []
+    for raw_variant in value.split(";"):
+        cleaned = raw_variant.strip().strip("/|").strip()
+        if cleaned:
+            variants.append(cleaned)
+    return variants
 
 
 def normalize_pronunciation(value: str) -> str:
-    """Return normalized variants as compact display text."""
-    return "  ".join(normalize_pronunciation_variants(value))
+    """Return normalized variants formatted in pure Oxford vertical-bar style."""
+    variants = normalize_pronunciation_variants(value)
+    if not variants:
+        return ""
+    return f"| {'; '.join(variants)} |"
 
 
 def render_pronunciation_html(value: str) -> str:
-    """Render normalized phonetic variants with optional UK/US labels."""
-    normalized = normalize_pronunciation_variants(value)
-    if not normalized:
+    """Render pure Oxford vertical-bar IPA without fabricating regional labels."""
+    variants = normalize_pronunciation_variants(value)
+    if not variants:
         return ""
-    labels = ("英", "美") if len(normalized) == 2 else (None,) * len(normalized)
-    variants = "".join(
-        '<span class="pronunciation-variant">'
-        + (f'<span class="pronunciation-label">{label}</span>' if label else "")
-        + f'<span class="ipa">{escape(variant)}</span></span>'
-        for label, variant in zip(labels, normalized)
-    )
-    return f'<h3 class="pronunciation">{variants}</h3>' if variants else ""
+    if len(variants) == 1:
+        inner = (
+            '<span class="ipa-unit">'
+            '<span class="ipa-pipe ipa-pipe-open">|</span>'
+            f'<span class="ipa">{escape(variants[0])}</span>'
+            '<span class="ipa-pipe ipa-pipe-close">|</span>'
+            "</span>"
+        )
+        return f'<h3 class="pronunciation">{inner}</h3>'
+
+    units: list[str] = []
+    last_index = len(variants) - 1
+    for idx, variant in enumerate(variants):
+        prefix = '<span class="ipa-pipe ipa-pipe-open">|</span>' if idx == 0 else ""
+        suffix = (
+            '<span class="ipa-pipe ipa-pipe-close">|</span>'
+            if idx == last_index
+            else '<span class="ipa-sep">;</span>'
+        )
+        units.append(
+            f'<span class="ipa-unit">{prefix}<span class="ipa">{escape(variant)}</span>{suffix}</span>'
+        )
+    return f'<h3 class="pronunciation">{"".join(units)}</h3>'
 
 
-def render_rank_badges_from_values(oxford: bool, collins: int | None) -> str:
-    """Render Oxford 3000 and Collins star rating badges."""
+def format_rank_items(oxford: bool, collins: int | None) -> list[str]:
+    """Return ordered Oxford 3000 and Collins star rating text fragments."""
     labels: list[str] = []
     if oxford:
         labels.append("Oxford 3000")
     if isinstance(collins, int) and 1 <= collins <= 5:
         labels.append(f"Collins {collins}★")
-    if not labels:
-        return ""
-    badges = "".join(
-        f'<span class="badge badge-rank">{label}</span>' for label in labels
-    )
-    return f'<span class="badges study-ranks">{badges}</span>'
+    return labels
 
 
-def render_rank_badges(value: str) -> str | None:
-    """Expand the MDX's compact Oxford/Collins marker into study badges."""
+def parse_mdx_rank_marker(value: str) -> tuple[bool, int | None] | None:
+    """Parse the MDX's compact Oxford/Collins marker ('-K3', '-5', etc.)."""
     match = re.fullmatch(r"-?(K)?([1-5])?", value)
     if not match or not any(match.groups()):
         return None
     oxford = bool(match.group(1))
     collins = int(match.group(2)) if match.group(2) else None
-    rendered = render_rank_badges_from_values(oxford, collins)
-    return rendered or None
+    return oxford, collins
 
 
 def format_frequency_parts(bnc: int | None, frq: int | None) -> list[str]:
@@ -165,126 +315,211 @@ def format_frequency_parts(bnc: int | None, frq: int | None) -> list[str]:
     return parts
 
 
-def render_metadata_badges(value: str) -> str | None:
-    """Expand exam tags and BNC/contemporary ranks from an MDX metadata line."""
-    parsed = parse_mdx_metadata(value)
-    if parsed is None:
-        return None
-    tags, bnc, frq = parsed
-    badges = [
-        f'<span class="badge badge-exam">{escape(label)}</span>' for label in tags
-    ]
-    for label in format_frequency_parts(bnc, frq):
-        badges.append(
-            f'<span class="badge badge-frequency">{escape(label)}</span>'
-        )
-    return f'<div class="badges meta-badges">{"".join(badges)}</div>'
-
-
-def render_metadata_sections(
-    tags: tuple[str, ...],
-    bnc: int | None,
-    frq: int | None,
-) -> tuple[str | None, str | None]:
-    """Render corpus frequency text and exam outline section from parsed fields."""
-    frequency_parts = format_frequency_parts(bnc, frq)
-    frequency_text = " · ".join(frequency_parts)
-    exam_labels_text = " · ".join(escape(label) for label in tags)
-
-    study = (
-        f'<span class="frequency-text">{escape(frequency_text)}</span>'
-        if frequency_text
-        else None
-    )
-    footer = (
-        '<div class="exam-outline"><span class="exam-title">考试：</span>'
-        f'<span class="exam-list">{exam_labels_text}</span></div>'
-        if exam_labels_text
-        else None
-    )
-    return study, footer
-
-
-def render_metadata_groups(value: str) -> tuple[str | None, str | None] | None:
-    """Render corpus ranks as secondary text and exams as subdued labels."""
-    parsed = parse_mdx_metadata(value)
-    if parsed is None:
-        return None
-    tags, bnc, frq = parsed
-    return render_metadata_sections(tags, bnc, frq)
-
-
 def circled_number(index: int) -> str:
     """Return a compact dictionary sense number for grouped definitions."""
     symbols = "①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳"
     return symbols[index - 1] if index <= len(symbols) else f"{index}."
 
 
+def pos_letter_label(index: int) -> str:
+    """Return uppercase Oxford section lettering (A., B., ...) for multi-POS entries."""
+    if index < 26:
+        return f"{chr(ord('A') + index)}."
+    return f"{index + 1}."
+
+
 def render_pos_groups(groups: dict[str, list[str]], plain_senses: list[str]) -> str:
-    """Render each part of speech once, numbering only distinct source lines."""
-    rendered_groups, continuations = [], []
-    sequence = 0
-    for pos, definitions in groups.items():
-        numbered = len(definitions) > 1
-        for index, definition in enumerate(definitions, 1):
-            continuation = index > 1
-            group_class = "pos-group pos-continuation" if continuation else "pos-group"
-            pos_class = "pos continuation-pos" if continuation else "pos"
-            sense = (
-                '<div class="sense">'
-                + (
-                    f'<span class="sense-number">{circled_number(index)}</span>'
-                    if numbered
-                    else ""
-                )
-                + f'<span class="definition">{escape(definition)}</span></div>'
-            )
-            group = (
-                f'<div class="{group_class}" style="order:{sequence}">'
-                f'<span class="{pos_class}">{escape(pos)}</span>'
-                f'<div class="pos-definitions">{sense}</div></div>'
-            )
-            (continuations if continuation else rendered_groups).append(group)
-            sequence += 1
-    rendered_groups.extend(continuations)
-    rendered_groups.extend(
-        f'<div class="sense loose-sense" style="order:{sequence}">{escape(definition)}</div>'
-        for definition in plain_senses
-    )
-    return "".join(rendered_groups)
-
-
-def _render_inflection_chips(
-    forms: list[tuple[str, str]] | tuple[tuple[str, str], ...],
-    *,
-    lemma: str | None = None,
-    lemma_relation: str | None = None,
-) -> str:
-    chips: list[str] = []
-    if lemma:
-        target = f"x-dictionary:d:{quote(lemma, safe='')}"
-        kind = f"原型（{lemma_relation}）" if lemma_relation else "原型"
-        chips.append(
-            f'<a class="inflection inflection-lemma" href={quoteattr(target)}>'
-            f'<span class="inflection-kind">{escape(kind)}</span>'
-            f'<span class="inflection-word">{escape(lemma)}</span></a>'
+    """Render semantically nested POS sections and optional loose domain section."""
+    sections: list[str] = []
+    multi_pos = len(groups) >= 2
+    for pos_index, (pos, definitions) in enumerate(groups.items()):
+        letter_html = (
+            f'<span class="pos-letter">{pos_letter_label(pos_index)}</span>'
+            if multi_pos
+            else ""
         )
+        pos_cn = POS_CN_LABELS.get(pos.lower())
+        pos_cn_html = f'<span class="pos-cn">{escape(pos_cn)}</span>' if pos_cn else ""
+        heading = f'<h2 class="pos-heading">{letter_html}{escape(pos)}{pos_cn_html}</h2>'
+
+        single_sense = len(definitions) == 1
+        items: list[str] = []
+        for sense_index, definition in enumerate(definitions, 1):
+            tags, body = extract_leading_domain_tags(definition)
+            gloss_inner = f"{render_domain_tags_html(tags)}{render_gloss_html(body)}"
+            if single_sense:
+                items.append(
+                    f'<li class="sense-item single"><span class="gloss">{gloss_inner}</span></li>'
+                )
+            else:
+                items.append(
+                    '<li class="sense-item">'
+                    f'<span class="sense-num">{circled_number(sense_index)}</span>'
+                    f'<span class="gloss">{gloss_inner}</span></li>'
+                )
+        sections.append(
+            f'<section class="pos-section">{heading}'
+            f'<ol class="sense-list">{"".join(items)}</ol></section>'
+        )
+
+    if plain_senses:
+        parsed_loose: list[tuple[list[str], str, bool]] = []
+        for definition in plain_senses:
+            tags, body = extract_leading_domain_tags(definition)
+            is_web = bool(tags and tags[0] == "网络")
+            parsed_loose.append((tags, body, is_web))
+
+        has_standard_senses = bool(groups) or any(
+            not is_web for _, _, is_web in parsed_loose
+        )
+        loose_items: list[str] = []
+        for tags, body, is_web in parsed_loose:
+            if is_web:
+                item_class = (
+                    "loose-item sense-web-secondary"
+                    if has_standard_senses
+                    else "loose-item sense-web-only"
+                )
+            else:
+                item_class = "loose-item"
+            tags_html = render_domain_tags_html(tags)
+            loose_items.append(
+                f'<li class="{item_class}">{tags_html}'
+                f'<span class="gloss">{render_gloss_html(body)}</span></li>'
+            )
+        sections.append(
+            '<section class="loose-section">'
+            '<h2 class="loose-heading">领域补充</h2>'
+            f'<ul class="loose-list">{"".join(loose_items)}</ul></section>'
+        )
+
+    return "".join(sections)
+
+
+def _compact_inflection_label(label: str) -> str:
+    return COMPACT_INFLECTION_LABELS.get(label, label)
+
+
+def render_lemma_banner(lemma: str | None, lemma_relation: str | None = None) -> str:
+    """Render a light single-line lemma shortcut banner beneath the headword."""
+    if not lemma:
+        return ""
+    target = f"x-dictionary:d:{quote(lemma, safe='')}"
+    relation_html = (
+        f'<span class="dot-sep">·</span>'
+        f'<span class="lemma-relation">{escape(_compact_inflection_label(lemma_relation))}</span>'
+        if lemma_relation
+        else ""
+    )
+    return (
+        '<div class="lemma-banner">'
+        '<span class="lemma-arrow">→</span>'
+        '<span class="lemma-label">原型</span>'
+        f'<a class="inflect-link" href={quoteattr(target)}>{escape(lemma)}</a>'
+        f"{relation_html}</div>"
+    )
+
+
+def render_inflections_row(
+    forms: list[tuple[str, str]] | tuple[tuple[str, str], ...],
+) -> str:
+    """Render clickable inflection links as a quiet footer row."""
+    if not forms:
+        return ""
+    parts: list[str] = []
     for label, form in forms:
         target = f"x-dictionary:d:{quote(form, safe='')}"
-        chips.append(
-            f'<a class="inflection" href={quoteattr(target)}>'
-            f'<span class="inflection-kind">{escape(label)}</span>'
-            f'<span class="inflection-word">{escape(form)}</span></a>'
+        compact_label = _compact_inflection_label(label)
+        parts.append(
+            f'<span class="inflect-role">{escape(compact_label)}</span>'
+            f'<a class="inflect-link" href={quoteattr(target)}>{escape(form)}</a>'
         )
-    if not chips:
-        return ""
+    joined = '<span class="dot-sep">·</span>'.join(parts)
     return (
-        '<div class="inflections"><span class="inflections-title">词形变化</span>'
-        f'{"".join(chips)}</div>'
+        '<div class="footer-row footer-row-inflections">'
+        '<span class="footer-k">词形</span>'
+        f'<span class="footer-v">{joined}</span></div>'
     )
 
 
-def _parse_mdx_inflection_line(value: str) -> tuple[list[tuple[str, str]], str | None, str | None] | None:
+def render_exams_row(tags: tuple[str, ...] | list[str]) -> str:
+    """Render exam outline tags as a quiet dot-separated footer row."""
+    if not tags:
+        return ""
+    text = " · ".join(escape(label) for label in tags)
+    return (
+        '<div class="footer-row footer-row-exams">'
+        '<span class="footer-k">大纲</span>'
+        f'<span class="footer-v">{text}</span></div>'
+    )
+
+
+def render_index_row(
+    *,
+    oxford: bool = False,
+    collins: int | None = None,
+    bnc: int | None = None,
+    frq: int | None = None,
+) -> str:
+    """Render combined ranks + corpus frequency index row with clean XSLT hooks."""
+    rank_items = format_rank_items(oxford, collins)
+    freq_items = format_frequency_parts(bnc, frq)
+    if not rank_items and not freq_items:
+        return ""
+    segments: list[str] = []
+    if rank_items:
+        ranks_inner = '<span class="dot-sep">·</span>'.join(
+            escape(item) for item in rank_items
+        )
+        segments.append(f'<span class="index-ranks">{ranks_inner}</span>')
+    if rank_items and freq_items:
+        segments.append('<span class="dot-sep index-join">·</span>')
+    if freq_items:
+        freq_inner = '<span class="dot-sep">·</span>'.join(
+            escape(item) for item in freq_items
+        )
+        segments.append(f'<span class="index-frequency">{freq_inner}</span>')
+    return (
+        '<div class="footer-row footer-row-index">'
+        '<span class="footer-k">索引</span>'
+        f'<span class="footer-v">{"".join(segments)}</span></div>'
+    )
+
+
+def render_entry_footer(
+    *,
+    forms: list[tuple[str, str]] | tuple[tuple[str, str], ...] = (),
+    exam_tags: tuple[str, ...] | list[str] = (),
+    oxford: bool = False,
+    collins: int | None = None,
+    bnc: int | None = None,
+    frq: int | None = None,
+    extra_meta: list[str] | tuple[str, ...] = (),
+) -> str:
+    """Render the quiet monochrome footer; omit completely when no rows exist."""
+    rows: list[str] = []
+    if inflections_row := render_inflections_row(forms):
+        rows.append(inflections_row)
+    if exams_row := render_exams_row(exam_tags):
+        rows.append(exams_row)
+    if index_row := render_index_row(
+        oxford=oxford, collins=collins, bnc=bnc, frq=frq
+    ):
+        rows.append(index_row)
+    for meta_text in extra_meta:
+        rows.append(
+            '<div class="footer-row footer-row-meta">'
+            '<span class="footer-k">备注</span>'
+            f'<span class="footer-v">{escape(meta_text)}</span></div>'
+        )
+    if not rows:
+        return ""
+    return f'<footer class="entry-footer">{"".join(rows)}</footer>'
+
+
+def _parse_mdx_inflection_line(
+    value: str,
+) -> tuple[list[tuple[str, str]], str | None, str | None] | None:
     """Parse MDX '时态:', '级别:', or '原型:' line into labeled forms / lemma."""
     if value.startswith("时态:"):
         forms = [form.strip() for form in value.removeprefix("时态:").split(",")]
@@ -326,21 +561,24 @@ def _parse_mdx_inflection_line(value: str) -> tuple[list[tuple[str, str]], str |
 
 
 def render_inflections(value: str) -> str | None:
-    """Render the MDX's flattened verb/degree/lemma forms as labelled chips."""
+    """Render an MDX tense/degree/lemma line into v2.0 inflection or lemma markup."""
     parsed = _parse_mdx_inflection_line(value)
     if parsed is None:
         return None
     forms, lemma, relation = parsed
-    rendered = _render_inflection_chips(forms, lemma=lemma, lemma_relation=relation)
-    return rendered or None
+    parts = [
+        part
+        for part in (render_lemma_banner(lemma, relation), render_inflections_row(forms))
+        if part
+    ]
+    return "".join(parts) or None
 
 
-def render_exchange_inflections(exchange: ExchangeInfo) -> str:
-    """Render structured CSV exchange info as clickable inflection & lemma chips."""
-    return _render_inflection_chips(
-        exchange.forms,
-        lemma=exchange.lemma,
-        lemma_relation=exchange.lemma_relation,
+def render_exchange_inflections(exchange: ExchangeInfo) -> tuple[str, str]:
+    """Render structured CSV exchange info into (lemma_banner_html, footer_row_html)."""
+    return (
+        render_lemma_banner(exchange.lemma, exchange.lemma_relation),
+        render_inflections_row(exchange.forms),
     )
 
 
@@ -353,20 +591,17 @@ def render_english_definitions(definition_text: str) -> str:
     items: list[str] = []
     for line in lines:
         if match := part_of_speech.match(line):
-            pos = match.group("pos") + "."
+            pos = match.group("pos").lower() + "."
             body = line[match.end():].strip()
             items.append(
-                f'<div class="en-definition"><span class="en-pos">{escape(pos)}</span> '
-                f'<span class="en-text">{escape(body)}</span></div>'
+                f'<li><span class="en-pos">{escape(pos)}</span>{escape(body)}</li>'
             )
         else:
-            items.append(
-                f'<div class="en-definition"><span class="en-text">{escape(line)}</span></div>'
-            )
+            items.append(f"<li>{escape(line)}</li>")
     return (
-        '<div class="en-definitions">'
-        '<div class="en-definitions-title">英文释义</div>'
-        f'{"".join(items)}</div>'
+        '<section class="en-block">'
+        '<h3 class="en-heading">英文释义</h3>'
+        f'<ul class="en-list">{"".join(items)}</ul></section>'
     )
 
 
@@ -379,7 +614,7 @@ def _split_definition_lines(text: str) -> tuple[dict[str, list[str]], list[str]]
         if not line:
             continue
         if match := part_of_speech.match(line):
-            pos = match.group("pos") + "."
+            pos = match.group("pos").lower() + "."
             definition = normalize_definition_punctuation(line[match.end():].strip())
             pos_groups.setdefault(pos, []).append(definition)
         else:
@@ -418,7 +653,7 @@ def render_semantic_inflections(forms: list[dict[str, str]]) -> str:
 
 
 def render_semantic_entry(entry: dict[str, object]) -> str:
-    """Render a validated semantic overlay in the compact learner layout."""
+    """Render a validated semantic overlay in the experimental learner layout."""
     word = str(entry["word"])
     pronunciation = entry["pronunciation"]
     variants = []
@@ -489,41 +724,38 @@ def render_record(record: DictRecord) -> str:
     """Render a normalized ECDICT CSV record to styled Apple Dictionary XHTML."""
     word = clean(record.word)
     pronunciation_html = render_pronunciation_html(clean(record.phonetic)) if record.phonetic else ""
-    rank_badges_html = render_rank_badges_from_values(record.oxford, record.collins)
     header = (
-        f'<div class="entry-header"><h1>{escape(word)}</h1>'
-        f"{pronunciation_html}{rank_badges_html}</div>"
+        '<header class="entry-header">'
+        f'<h1 class="headword">{escape(word)}</h1>'
+        f"{pronunciation_html}</header>"
     )
+
+    exchange = parse_exchange(record.exchange, word)
+    lemma_banner = render_lemma_banner(exchange.lemma, exchange.lemma_relation)
 
     has_chinese = bool(record.translation.strip())
     primary_text = record.translation if has_chinese else record.definition
     pos_groups, plain_senses = _split_definition_lines(primary_text)
 
-    en_def_html = (
+    en_block = (
         render_english_definitions(record.definition)
         if has_chinese and record.definition.strip()
         else ""
     )
-    inflection_html = render_exchange_inflections(parse_exchange(record.exchange, word))
-    study_span, exam_html = render_metadata_sections(record.exam_tags, record.bnc, record.frq)
-    study_html = (
-        f'<div class="study-meta"><span class="frequency-label">词频：</span>{study_span}</div>'
-        if study_span
-        else ""
+    footer = render_entry_footer(
+        forms=exchange.forms,
+        exam_tags=record.exam_tags,
+        oxford=record.oxford,
+        collins=record.collins,
+        bnc=record.bnc,
+        frq=record.frq,
     )
 
-    details_parts = [part for part in (en_def_html, inflection_html, exam_html, study_html) if part]
-    if not any((pos_groups, plain_senses, details_parts)):
+    if not any((pos_groups, plain_senses, lemma_banner, en_block, footer)):
         plain_senses.append("（无释义）")
 
-    core_content = render_pos_groups(pos_groups, plain_senses)
-    core = f'<div class="core-senses">{core_content}</div>' if core_content else ""
-    details = (
-        f'<div class="entry-details">{"".join(details_parts)}</div>'
-        if details_parts
-        else ""
-    )
-    return header + core + details
+    core = render_pos_groups(pos_groups, plain_senses)
+    return f'<div class="entry-root">{header}{lemma_banner}{core}{en_block}{footer}</div>'
 
 
 def render(key: str, raw: bytes) -> str:
@@ -534,9 +766,15 @@ def render(key: str, raw: bytes) -> str:
     text = marker.sub(lambda m: f"\u0001{m.group(1)}\u0001", text)
     chunks = re.split(r"(\u0001[1-4]\u0001)", text)
     style = "0"
-    pronunciations, rank_badges, frequency_parts = [], [], []
+    pronunciations: list[str] = []
     pos_groups: dict[str, list[str]] = {}
-    plain_senses, metadata_parts, exam_parts = [], [], []
+    plain_senses: list[str] = []
+    extra_meta: list[str] = []
+    exam_tags: list[str] = []
+    oxford = False
+    collins: int | None = None
+    bnc: int | None = None
+    frq: int | None = None
     inflection_forms: list[tuple[str, str]] = []
     inflection_lemma: str | None = None
     inflection_lemma_relation: str | None = None
@@ -555,14 +793,20 @@ def render(key: str, raw: bytes) -> str:
             if style == "3":
                 if rendered_pr := render_pronunciation_html(line):
                     pronunciations.append(rendered_pr)
-            elif style == "4" and (badges := render_rank_badges(line)):
-                rank_badges.append(badges)
-            elif style == "4" and (groups := render_metadata_groups(line)):
-                study, footer = groups
-                if study:
-                    frequency_parts.append(study)
-                if footer:
-                    exam_parts.append(footer)
+            elif style == "4" and (parsed_rank := parse_mdx_rank_marker(line)):
+                rank_oxford, rank_collins = parsed_rank
+                oxford = oxford or rank_oxford
+                if rank_collins is not None:
+                    collins = rank_collins
+            elif style == "4" and (parsed_meta := parse_mdx_metadata(line)):
+                tags, parsed_bnc, parsed_frq = parsed_meta
+                for tag in tags:
+                    if tag not in exam_tags:
+                        exam_tags.append(tag)
+                if parsed_bnc is not None:
+                    bnc = parsed_bnc
+                if parsed_frq is not None:
+                    frq = parsed_frq
             elif (
                 style == "4"
                 or line.startswith(("时态:", "级别:", "原型:"))
@@ -573,40 +817,36 @@ def render(key: str, raw: bytes) -> str:
                     inflection_lemma = lemma
                     inflection_lemma_relation = relation
             elif style == "4":
-                metadata_parts.append(f'<div class="meta">{escape(line)}</div>')
+                extra_meta.append(line)
             elif match := part_of_speech.match(line):
-                pos = match.group("pos") + "."
+                pos = match.group("pos").lower() + "."
                 definition = normalize_definition_punctuation(line[match.end():].strip())
                 pos_groups.setdefault(pos, []).append(definition)
             else:
                 definition = normalize_definition_punctuation(line)
                 plain_senses.append(definition)
 
-    inflection_html = _render_inflection_chips(
-        inflection_forms,
-        lemma=inflection_lemma,
-        lemma_relation=inflection_lemma_relation,
+    lemma_banner = render_lemma_banner(inflection_lemma, inflection_lemma_relation)
+    footer = render_entry_footer(
+        forms=inflection_forms,
+        exam_tags=exam_tags,
+        oxford=oxford,
+        collins=collins,
+        bnc=bnc,
+        frq=frq,
+        extra_meta=extra_meta,
     )
-    inflection_parts = [inflection_html] if inflection_html else []
 
-    if not any((pos_groups, plain_senses, inflection_parts, metadata_parts, exam_parts, frequency_parts)):
+    if not any((pos_groups, plain_senses, lemma_banner, footer)):
         plain_senses.append("（无释义）")
 
     header = (
-        f'<div class="entry-header"><h1>{escape(key)}</h1>'
-        f'{"".join(pronunciations)}{"".join(rank_badges)}</div>'
+        '<header class="entry-header">'
+        f'<h1 class="headword">{escape(key)}</h1>'
+        f'{"".join(pronunciations)}</header>'
     )
-    study_meta = "".join(frequency_parts)
-    study = (
-        f'<div class="study-meta"><span class="frequency-label">词频：</span>{study_meta}</div>'
-        if study_meta
-        else ""
-    )
-    core_content = render_pos_groups(pos_groups, plain_senses)
-    core = f'<div class="core-senses">{core_content}</div>' if core_content else ""
-    details_list = inflection_parts + exam_parts + ([study] if study else []) + metadata_parts
-    details = "".join(details_list)
-    return header + core + (f'<div class="entry-details">{details}</div>' if details else "")
+    core = render_pos_groups(pos_groups, plain_senses)
+    return f'<div class="entry-root">{header}{lemma_banner}{core}{footer}</div>'
 
 
 def read_bundle_version() -> str:
@@ -618,28 +858,50 @@ def read_bundle_version() -> str:
         version = str(data.get("CFBundleShortVersionString") or "").strip()
         if version:
             return version
-    return "1.3.0"
+    return "2.0.0"
 
 
-def render_front_matter(version: str, source_label: str) -> str:
-    """Render the Dictionary.app Front/Back Matter informational entry."""
+def render_front_matter_body(version: str, source_label: str) -> str:
+    """Render inner XHTML for the Front/Back Matter informational page."""
     return (
-        '<d:entry id="front_back_matter" d:title="关于 ECDICT 简明英汉字典">'
-        '<div class="front-matter">'
-        f"<h1>ECDICT 简明英汉字典 v{escape(version)}</h1>"
-        f'<p class="front-lead">基于开源项目 skywind3000/ECDICT（{escape(source_label)}）转换而成的 macOS 离线英汉词典。</p>'
+        '<div class="entry-root front-matter">'
+        '<header class="front-header">'
+        f'<h1 class="headword">ECDICT 简明英汉字典</h1>'
+        f'<span class="front-version">v{escape(version)}</span>'
+        "</header>"
+        f'<p class="front-lead">基于开源项目 skywind3000/ECDICT（{escape(source_label)}）构建的 macOS 原生离线英汉词典，支持 Dictionary.app 与系统三指查询。</p>'
+        '<section class="front-section">'
         "<h2>词典偏好设置</h2>"
-        "<p>可在「词典」→「设置…」（Command-,）中选中本词典，按个人习惯自由显示或隐藏音标、评级徽章、英文释义（WordNet 原文）、词形变化与原型跳转、考试大纲标签以及语料库词频。</p>"
-        "<h2>徽章与词频说明</h2>"
+        "<p>在「词典」→「设置…」（Command-,）中选中本词典，即可按个人阅读习惯实时调整：</p>"
+        "<ul>"
+        "<li><strong>排版风格与密度</strong>：支持「英衬线 + 中文无衬线（默认）」与「全衬线书卷风（宋体正文）」，以及「标准 / 紧凑」两档行距密度。</li>"
+        "<li><strong>音标与释义层次</strong>：可开关国际音标（IPA）、次要「网络」释义（仅含网络释义的词条始终保留，避免空白）及 WordNet 原文英文释义。</li>"
+        "<li><strong>学习元数据底栏</strong>：可分别控制词形变化与原型跳转、考试大纲标签、词汇评级与语料库词频；全部关闭时自动省略底栏。</li>"
+        "</ul>"
+        "</section>"
+        '<section class="front-section">'
+        "<h2>索引与词频口径</h2>"
         "<ul>"
         "<li><strong>Oxford 3000</strong>：牛津 3000 核心词汇标记。</li>"
         "<li><strong>Collins 1★–5★</strong>：柯林斯词频星级，星数越高越常用。</li>"
         "<li><strong>BNC</strong>：英国国家语料库（British National Corpus）词频排名，数字越小越常见。</li>"
         "<li><strong>当代语料</strong>：ECDICT 收录的当代语料库（frq）词频排名，数字越小越常见。</li>"
         "</ul>"
+        "</section>"
+        '<section class="front-section">'
         "<h2>来源与许可证</h2>"
         "<p>上游词典数据来自 skywind3000/ECDICT（Copyright © 2017 Linwei 及社区贡献者），本仓库保留 MIT License 许可声明。本项目为非官方 macOS 转换版本，与 Apple Inc. 及原作者无隶属关系。</p>"
-        "</div></d:entry>\n"
+        "</section>"
+        "</div>"
+    )
+
+
+def render_front_matter(version: str, source_label: str) -> str:
+    """Render the Dictionary.app Front/Back Matter informational entry."""
+    return (
+        '<d:entry id="front_back_matter" d:title="关于 ECDICT 简明英汉字典">'
+        f"{render_front_matter_body(version, source_label)}"
+        "</d:entry>\n"
     )
 
 

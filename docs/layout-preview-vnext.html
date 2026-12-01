@@ -1,4 +1,1490 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ECDICT v1.3.0 · dark 查询布局示意</title><link rel="stylesheet" href="../dictionary-source/MyDictionary.css">
-<style>html{color-scheme:dark}body{max-width:960px;margin:auto;background:#202124;color:#f2f2f7}.notice{font:14px -apple-system,sans-serif;margin:20px 0 35px}</style>
-<body><p class="notice">v1.3.0 布局示意（展示开启“英文释义”偏好后的完整视图）· 非系统录屏，浏览器不模拟 macOS 原生“更多”机制。<a href="lookup-preview.md">说明</a></p><div class="entry-header"><h1>release</h1><h3 class="pronunciation"><span class="pronunciation-variant"><span class="ipa">/rɪˈliːs/</span></span></h3><span class="badges study-ranks"><span class="badge badge-rank">Oxford 3000</span><span class="badge badge-rank">Collins 5★</span></span></div><div class="core-senses"><div class="pos-group" style="order:0"><span class="pos">n.</span><div class="pos-definitions"><div class="sense"><span class="sense-number">①</span><span class="definition">释放；发泄；豁免；发行；释放证书</span></div></div></div><div class="pos-group" style="order:2"><span class="pos">vt.</span><div class="pos-definitions"><div class="sense"><span class="definition">释放；解除；放松；豁免；免除；发布；放弃；让与</span></div></div></div><div class="pos-group pos-continuation" style="order:1"><span class="pos continuation-pos">n.</span><div class="pos-definitions"><div class="sense"><span class="sense-number">②</span><span class="definition">发布</span></div></div></div><div class="sense loose-sense" style="order:3">[计算机] 版本；发布</div></div><div class="entry-details"><div class="en-definitions"><div class="en-definitions-title">英文释义</div><div class="en-definition"><span class="en-pos">n.</span> <span class="en-text">merchandise issued for sale or public showing (especially a record or film)</span></div><div class="en-definition"><span class="en-pos">n.</span> <span class="en-text">a process that liberates or discharges something</span></div><div class="en-definition"><span class="en-pos">v.</span> <span class="en-text">grant freedom to; free from confinement</span></div></div><div class="inflections"><span class="inflections-title">词形变化</span><a class="inflection" href="x-dictionary:d:released"><span class="inflection-kind">过去式 / 过去分词</span><span class="inflection-word">released</span></a><a class="inflection" href="x-dictionary:d:releasing"><span class="inflection-kind">现在分词</span><span class="inflection-word">releasing</span></a><a class="inflection" href="x-dictionary:d:releases"><span class="inflection-kind">第三人称单数 / 复数</span><span class="inflection-word">releases</span></a></div><div class="exam-outline"><span class="exam-title">考试：</span><span class="exam-list">考研 · CET4 · CET6 · TOEFL · IELTS · GRE</span></div><div class="study-meta"><span class="frequency-label">词频：</span><span class="frequency-text">BNC #1232 · 当代语料 #1120</span></div></div></body></html>
+<!doctype html>
+<html lang="zh-CN"
+  data-preview-theme="dark"
+  data-body-font="sans"
+  data-density="standard"
+  data-view="dual"
+  data-word="all"
+  data-en="off"
+  data-web="on"
+  data-pr="on"
+  data-infl="on"
+  data-exams="on"
+  data-ranks="on"
+  data-freq="on">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ECDICT v2.0.0 · 暗色 Dark 多词条排版预览</title>
+<style id="production-css">
+@namespace d url(http://www.apple.com/DTDs/DictionaryService-1.0.rng);
+
+/* =========================================================================
+   ECDICT macOS Dictionary v2.0 — Apple Native Oxford Monochrome Hardcover
+   4-level grayscale hierarchy (no hardcoded background; driven by macOS
+   Dictionary.app & Look Up native surface + prefers-color-scheme: dark).
+   ========================================================================= */
+
+html {
+  color-scheme: light dark;
+}
+
+:root {
+  /* Light mode 4-level Oxford monochrome tokens */
+  --fg-primary: rgb(18, 18, 18);
+  --fg-secondary: rgb(102, 102, 102);
+  --fg-tertiary: rgb(152, 152, 152);
+  --fg-rule: rgb(222, 222, 222);
+
+  /* Typography tokens */
+  --font-headword: Georgia, "Times New Roman", "Songti SC", "STSong", serif;
+  --font-ipa: "Lucida Grande", "Helvetica Neue", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-ui: "Helvetica Neue", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", sans-serif;
+  --font-gloss-sans: "PingFang SC", "Hiragino Sans GB", -apple-system, "Helvetica Neue", sans-serif;
+  --font-gloss-serif: "Songti SC", "STSong", Georgia, serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    /* Dark mode 4-level Oxford monochrome tokens */
+    --fg-primary: rgb(255, 255, 255);
+    --fg-secondary: rgb(154, 154, 154);
+    --fg-tertiary: rgb(86, 86, 86);
+    --fg-rule: rgb(61, 61, 61);
+  }
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  color: var(--fg-primary);
+  font-family: var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+d|entry {
+  display: block;
+  padding: 0;
+}
+
+d|entry + d|entry {
+  margin-top: 8px;
+  border-top: 1px solid var(--fg-rule);
+}
+
+/* =========================================================================
+   1. Entry Container, Style Variants & Density Modes
+   ========================================================================= */
+
+.entry-root,
+.dict-entry {
+  display: block;
+  box-sizing: border-box;
+  /* Default: editorial-sans (Georgia headword + PingFang SC Chinese gloss) */
+  --font-gloss: var(--font-gloss-sans);
+  --gloss-weight: 500;
+  --num-font: var(--font-ui);
+
+  padding: 16px 22px 18px;
+  color: var(--fg-primary);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 1.48;
+  text-rendering: optimizeLegibility;
+}
+
+.entry-style-editorial-sans {
+  --font-gloss: var(--font-gloss-sans);
+  --gloss-weight: 500;
+  --num-font: var(--font-ui);
+}
+
+.entry-style-editorial-serif {
+  --font-gloss: var(--font-gloss-serif);
+  --gloss-weight: 700;
+  --num-font: var(--font-gloss-serif);
+}
+
+/* Compact density preference (full window; Look Up panel rules below stay tighter) */
+.entry-density-compact {
+  padding: 12px 16px 14px;
+  line-height: 1.42;
+}
+
+.entry-density-compact .entry-header {
+  margin-bottom: 7px;
+}
+
+.entry-density-compact .lemma-banner {
+  margin: -3px 0 7px;
+}
+
+.entry-density-compact .pos-section + .pos-section {
+  margin-top: 8px;
+}
+
+.entry-density-compact .pos-heading {
+  margin-bottom: 2px;
+}
+
+.entry-density-compact .sense-item + .sense-item,
+.entry-density-compact .loose-item + .loose-item {
+  margin-top: 2px;
+}
+
+.entry-density-compact .pos-section + .loose-section {
+  margin-top: 10px;
+  padding-top: 6px;
+}
+
+.entry-density-compact .en-block {
+  margin-top: 10px;
+  padding-top: 7px;
+}
+
+.entry-density-compact .entry-footer {
+  margin-top: 10px;
+  padding-top: 7px;
+  gap: 2px;
+}
+
+/* =========================================================================
+   2. Headword, Pure Oxford Vertical-Bar Phonetics & Lemma Banner
+   ========================================================================= */
+
+.entry-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 11px;
+  row-gap: 3px;
+  margin: 0 0 10px;
+}
+
+.headword,
+.entry-header h1 {
+  margin: 0;
+  font-family: var(--font-headword);
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0;
+  color: var(--fg-primary);
+  overflow-wrap: anywhere;
+}
+
+.pronunciation {
+  margin: 0;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  font-family: var(--font-ipa);
+  font-size: 13.5px;
+  font-weight: 400;
+  line-height: 1.35;
+  color: var(--fg-secondary);
+  font-variant-ligatures: none;
+  font-synthesis: none;
+}
+
+.ipa {
+  font-family: var(--font-ipa);
+  color: var(--fg-secondary);
+  letter-spacing: 0.01em;
+}
+
+.ipa-unit {
+  white-space: nowrap;
+}
+
+.ipa-pipe {
+  color: var(--fg-tertiary);
+  user-select: none;
+}
+
+.ipa-pipe-open {
+  margin-right: 5px;
+}
+
+.ipa-pipe-close {
+  margin-left: 5px;
+}
+
+.ipa-sep {
+  color: var(--fg-tertiary);
+  margin: 0 6px 0 1px;
+}
+
+.lemma-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  margin: -5px 0 9px;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--fg-secondary);
+}
+
+.lemma-arrow {
+  color: var(--fg-tertiary);
+  margin-right: 4px;
+}
+
+.lemma-label {
+  color: var(--fg-tertiary);
+  margin-right: 5px;
+}
+
+.lemma-relation {
+  color: var(--fg-tertiary);
+}
+
+/* =========================================================================
+   3. Semantically Nested POS Sections & Numbered Glosses
+   ========================================================================= */
+
+.pos-section {
+  display: block;
+}
+
+.pos-section + .pos-section {
+  margin-top: 12px;
+}
+
+.pos-heading {
+  margin: 0 0 4px;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--fg-secondary);
+}
+
+.pos-letter {
+  font-weight: 700;
+  margin-right: 3px;
+}
+
+.pos-cn {
+  font-weight: 400;
+  font-size: 12px;
+  color: var(--fg-tertiary);
+  margin-left: 5px;
+}
+
+.sense-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 9px;
+}
+
+.sense-item {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  align-items: baseline;
+  column-gap: 3px;
+}
+
+.sense-item + .sense-item {
+  margin-top: 3px;
+}
+
+.sense-item.single {
+  display: block;
+  padding-left: 0;
+}
+
+.sense-num {
+  font-family: var(--num-font);
+  font-size: 13.5px;
+  font-weight: 400;
+  color: var(--fg-secondary);
+  user-select: none;
+}
+
+.gloss {
+  font-family: var(--font-gloss);
+  font-size: 14.5px;
+  font-weight: var(--gloss-weight);
+  color: var(--fg-primary);
+  letter-spacing: 0.01em;
+  line-break: strict;
+  word-break: normal;
+}
+
+/* Fullwidth Chinese semicolon optical tightening (CoreText PingFang / Songti metrics) */
+.gloss .sep {
+  font-family: inherit;
+  font-weight: 400;
+  color: var(--fg-tertiary);
+  margin-left: -0.10em;
+  margin-right: -0.40em;
+}
+
+/* =========================================================================
+   4. Unlabelled / Domain Supplemental Senses (.loose-section)
+      - Dashed rule and "领域补充" heading ONLY appear after a .pos-section.
+      - .loose-item is strictly display: block so long domain glosses wrap
+        naturally inline right after .domain-tag (margin-right: 6px).
+   ========================================================================= */
+
+.loose-section {
+  display: block;
+  margin-top: 0;
+  padding-top: 0;
+  border-top: none;
+}
+
+.pos-section + .loose-section {
+  margin-top: 15px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--fg-rule);
+}
+
+.loose-heading {
+  display: none;
+  margin: 0 0 4px;
+  font-family: var(--font-ui);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.03em;
+  color: var(--fg-tertiary);
+}
+
+.pos-section + .loose-section .loose-heading {
+  display: block;
+}
+
+.loose-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.pos-section + .loose-section .loose-list {
+  padding-left: 9px;
+}
+
+.loose-item {
+  display: block;
+}
+
+.loose-item + .loose-item {
+  margin-top: 3px;
+}
+
+.domain-tag {
+  font-family: var(--font-ui);
+  font-size: 12.5px;
+  font-weight: 400;
+  color: var(--fg-secondary);
+  margin-right: 6px;
+}
+
+/* =========================================================================
+   5. WordNet English Definitions (.en-block) — toggled via XSLT $display-en-def
+   ========================================================================= */
+
+.en-block {
+  display: block;
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--fg-rule);
+}
+
+.en-heading {
+  margin: 0 0 5px;
+  font-family: var(--font-ui);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--fg-tertiary);
+}
+
+.en-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 9px;
+}
+
+.en-list li {
+  font-family: var(--font-ui);
+  font-size: 12.5px;
+  line-height: 1.48;
+  color: var(--fg-secondary);
+}
+
+.en-list li + li {
+  margin-top: 3px;
+}
+
+.en-pos {
+  font-family: var(--font-headword);
+  font-style: italic;
+  color: var(--fg-tertiary);
+  margin-right: 6px;
+}
+
+/* =========================================================================
+   6. Quiet Metadata Footer (.entry-footer) — omitted by XSLT when all rows off
+   ========================================================================= */
+
+.entry-footer {
+  margin-top: 14px;
+  padding-top: 9px;
+  border-top: 1px solid var(--fg-rule);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  line-height: 1.48;
+  color: var(--fg-secondary);
+}
+
+.footer-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 1px 8px;
+}
+
+.footer-k {
+  color: var(--fg-tertiary);
+  min-width: 28px;
+  flex-shrink: 0;
+}
+
+.footer-v {
+  color: var(--fg-secondary);
+}
+
+.index-frequency {
+  font-variant-numeric: tabular-nums;
+}
+
+.inflect-role {
+  color: var(--fg-tertiary);
+  margin-right: 4px;
+}
+
+.inflect-link,
+a.inflect-link {
+  color: var(--fg-secondary);
+  text-decoration: none;
+  font-weight: 600;
+  border-bottom: 1px dotted transparent;
+  transition: color 0.12s ease, border-color 0.12s ease;
+}
+
+.inflect-link:hover,
+a.inflect-link:hover {
+  color: var(--fg-primary);
+  border-bottom-color: var(--fg-secondary);
+}
+
+.dot-sep {
+  color: var(--fg-rule);
+  margin: 0 5px;
+}
+
+/* =========================================================================
+   7. Three-Finger Look Up Compact Popover Mode (.apple_client-panel)
+      Matches both <html class="apple_client-panel"> in macOS Look Up and
+      embedded preview containers.
+   ========================================================================= */
+
+.apple_client-panel .entry-root,
+.apple_client-panel .dict-entry {
+  padding: 12px 14px 13px;
+  font-size: 13.5px;
+  line-height: 1.44;
+}
+
+.apple_client-panel .entry-header {
+  column-gap: 10px;
+  row-gap: 2px;
+  margin-bottom: 8px;
+}
+
+.apple_client-panel .headword,
+.apple_client-panel .entry-header h1 {
+  font-size: 18.5px;
+}
+
+.apple_client-panel .pronunciation {
+  font-size: 12.5px;
+}
+
+.apple_client-panel .lemma-banner {
+  margin: -3px 0 7px;
+  font-size: 11.5px;
+}
+
+/* Short POS stays aligned at 32px; long POS (conj./prep./interj.) expands cleanly */
+.apple_client-panel .pos-section {
+  display: grid;
+  grid-template-columns: minmax(32px, max-content) minmax(0, 1fr);
+  column-gap: 6px;
+  align-items: baseline;
+}
+
+.apple_client-panel .pos-section + .pos-section {
+  margin-top: 6px;
+}
+
+.apple_client-panel .pos-heading {
+  margin: 0;
+  font-family: var(--font-headword);
+  font-style: italic;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--fg-secondary);
+}
+
+.apple_client-panel .pos-letter,
+.apple_client-panel .pos-cn {
+  display: none;
+}
+
+.apple_client-panel .sense-list {
+  padding-left: 0;
+}
+
+.apple_client-panel .sense-item {
+  grid-template-columns: 16px minmax(0, 1fr);
+  column-gap: 2px;
+}
+
+.apple_client-panel .sense-item + .sense-item {
+  margin-top: 2px;
+}
+
+.apple_client-panel .sense-num {
+  font-size: 12.5px;
+}
+
+.apple_client-panel .gloss {
+  font-size: 13.5px;
+}
+
+.apple_client-panel .loose-section {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: none;
+}
+
+.apple_client-panel .pos-section + .loose-section {
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--fg-rule);
+}
+
+.apple_client-panel .pos-section + .loose-section .loose-heading,
+.apple_client-panel .loose-heading {
+  display: none;
+}
+
+.apple_client-panel .pos-section + .loose-section .loose-list,
+.apple_client-panel .loose-list {
+  padding-left: 0;
+}
+
+.apple_client-panel .domain-tag {
+  font-size: 12px;
+}
+
+.apple_client-panel .en-block {
+  margin-top: 10px;
+  padding-top: 7px;
+}
+
+.apple_client-panel .en-list {
+  padding-left: 0;
+}
+
+.apple_client-panel .en-list li {
+  font-size: 12px;
+  line-height: 1.42;
+}
+
+.apple_client-panel .entry-footer {
+  margin-top: 10px;
+  padding-top: 7px;
+  gap: 2px;
+  font-size: 11.5px;
+  line-height: 1.42;
+}
+
+/* =========================================================================
+   8. Front / Back Matter Page (Hardcover Oxford Monochrome)
+   ========================================================================= */
+
+.front-matter {
+  max-width: 46em;
+  line-height: 1.65;
+}
+
+.front-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--fg-rule);
+  margin-bottom: 12px;
+}
+
+.front-version {
+  font-family: var(--font-ui);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--fg-tertiary);
+}
+
+.front-lead {
+  margin: 0 0 14px;
+  color: var(--fg-secondary);
+  font-size: 13.5px;
+}
+
+.front-section {
+  display: block;
+}
+
+.front-section + .front-section {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--fg-rule);
+}
+
+.front-matter h2 {
+  margin: 0 0 6px;
+  font-family: var(--font-headword);
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--fg-primary);
+}
+
+.front-matter p,
+.front-matter ul {
+  margin: 4px 0;
+  color: var(--fg-secondary);
+  font-size: 13px;
+}
+
+.front-matter ul {
+  padding-left: 1.3em;
+}
+
+.front-matter li {
+  margin: 4px 0;
+}
+
+.front-matter strong {
+  color: var(--fg-primary);
+  font-weight: 600;
+}
+
+/* =========================================================================
+   9. Legacy Compatibility for Experimental docs/semantic-preview.html
+   ========================================================================= */
+
+div.entry-header,
+.core-senses-divided,
+.inflections,
+.exam-outline,
+.study-meta {
+  margin-left: 22px;
+  margin-right: 22px;
+}
+
+div.entry-header {
+  margin-top: 16px;
+}
+
+.core-senses-divided {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--fg-rule);
+}
+
+.pos-group {
+  display: flex;
+  align-items: flex-start;
+  margin: 5px 0;
+}
+
+.pos {
+  flex: 0 0 2.6em;
+  margin-right: 6px;
+  color: var(--fg-secondary);
+  font-family: var(--font-headword);
+  font-style: italic;
+  font-weight: 600;
+}
+
+.pos-definitions {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.sense.semantic-sense {
+  margin: 4px 0;
+  color: var(--fg-primary);
+  line-height: 1.48;
+}
+
+.sense-number {
+  display: inline-block;
+  margin-right: 0.35em;
+  color: var(--fg-secondary);
+}
+
+.semantic-content {
+  display: inline;
+}
+
+.english-definition {
+  display: block;
+  margin: 0 0 1px;
+  color: var(--fg-secondary);
+  font-size: 12.5px;
+  line-height: 1.42;
+}
+
+.semantic-domain {
+  display: inline-block;
+  margin-right: 0.42em;
+  color: var(--fg-tertiary);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.usage-note {
+  display: block;
+  margin-top: 2px;
+  color: var(--fg-tertiary);
+  font-size: 12px;
+}
+
+.semantic-example {
+  display: block;
+  margin: 5px 0 2px;
+  padding-left: 0.7em;
+  border-left: 2px solid var(--fg-rule);
+  color: var(--fg-secondary);
+  font-size: 12.5px;
+  line-height: 1.44;
+}
+
+.example-english,
+.example-chinese {
+  display: block;
+}
+
+.badges {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.badge {
+  display: inline-block;
+  padding: 1px 7px;
+  border: 1px solid var(--fg-rule);
+  border-radius: 999px;
+  color: var(--fg-secondary);
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+.inflections,
+.exam-outline,
+.study-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  margin-top: 7px;
+  font-size: 12px;
+  color: var(--fg-secondary);
+}
+
+.inflections-title,
+.exam-title,
+.frequency-label,
+.inflection-kind {
+  color: var(--fg-tertiary);
+}
+
+.inflection {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  color: var(--fg-secondary);
+  text-decoration: none;
+}
+
+.inflection-word {
+  color: var(--fg-primary);
+  font-weight: 600;
+}
+</style>
+<style id="preview-shell-css">
+  /* =====================================================================
+     Preview Shell Only (NOT part of production MyDictionary.css)
+     Explicitly simulates Light/Dark tokens so both preview files render
+     accurately regardless of the viewer's macOS system appearance.
+     ===================================================================== */
+  html[data-preview-theme="dark"] {
+    color-scheme: dark;
+    --fg-primary: rgb(255, 255, 255);
+    --fg-secondary: rgb(154, 154, 154);
+    --fg-tertiary: rgb(86, 86, 86);
+    --fg-rule: rgb(61, 61, 61);
+
+    --shell-bg: #111113;
+    --shell-bar: rgba(28, 28, 30, 0.92);
+    --shell-border: rgba(255, 255, 255, 0.10);
+    --shell-text: #d1d1d6;
+    --shell-muted: #8e8e93;
+    --shell-chip-bg: rgba(255, 255, 255, 0.06);
+    --shell-active-bg: rgba(255, 255, 255, 0.16);
+    --shell-active-text: #ffffff;
+
+    --win-bg: rgb(26, 26, 26);
+    --win-border: rgba(255, 255, 255, 0.10);
+    --win-shadow: 0 18px 48px rgba(0, 0, 0, 0.50);
+    --win-bar: #232325;
+    --win-bar-border: rgba(255, 255, 255, 0.08);
+    --popover-bg: rgba(34, 34, 36, 0.98);
+    --popover-border: rgba(255, 255, 255, 0.14);
+    --popover-shadow: 0 20px 52px rgba(0, 0, 0, 0.62);
+  }
+
+  html[data-preview-theme="light"] {
+    color-scheme: light;
+    --fg-primary: rgb(18, 18, 18);
+    --fg-secondary: rgb(102, 102, 102);
+    --fg-tertiary: rgb(152, 152, 152);
+    --fg-rule: rgb(222, 222, 222);
+
+    --shell-bg: #ededf0;
+    --shell-bar: rgba(255, 255, 255, 0.92);
+    --shell-border: rgba(0, 0, 0, 0.09);
+    --shell-text: #3a3a3c;
+    --shell-muted: #6e6e73;
+    --shell-chip-bg: rgba(0, 0, 0, 0.04);
+    --shell-active-bg: rgba(0, 0, 0, 0.10);
+    --shell-active-text: #111113;
+
+    --win-bg: #ffffff;
+    --win-border: rgba(0, 0, 0, 0.10);
+    --win-shadow: 0 14px 36px rgba(0, 0, 0, 0.08);
+    --win-bar: #f6f6f8;
+    --win-bar-border: rgba(0, 0, 0, 0.07);
+    --popover-bg: #ffffff;
+    --popover-border: rgba(0, 0, 0, 0.12);
+    --popover-shadow: 0 18px 44px rgba(0, 0, 0, 0.14);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--shell-bg);
+    color: var(--shell-text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
+    padding: 0 20px 64px;
+  }
+
+  .toolbar-wrap {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    margin: 0 -20px 20px;
+    padding: 10px 20px;
+    background: var(--shell-bar);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--shell-border);
+  }
+
+  .toolbar {
+    max-width: 1140px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .toolbar-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
+    font-size: 12px;
+  }
+
+  .ctrl-group {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 8px;
+    background: var(--shell-chip-bg);
+    border: 1px solid var(--shell-border);
+  }
+
+  .ctrl-label {
+    font-size: 11px;
+    color: var(--shell-muted);
+    padding: 0 5px 0 4px;
+    user-select: none;
+  }
+
+  .toolbar button {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--shell-muted);
+    padding: 4px 8px;
+    border-radius: 6px;
+    font: inherit;
+    cursor: pointer;
+    transition: background 0.14s ease, color 0.14s ease;
+    white-space: nowrap;
+  }
+
+  .toolbar button:hover {
+    color: var(--shell-active-text);
+    background: var(--shell-chip-bg);
+  }
+
+  .toolbar button.active,
+  .toolbar button.toggle-on {
+    background: var(--shell-active-bg);
+    color: var(--shell-active-text);
+    font-weight: 500;
+  }
+
+  .page {
+    max-width: 1140px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  .spec-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--shell-border);
+    background: var(--shell-chip-bg);
+    font-size: 12px;
+    color: var(--shell-muted);
+    line-height: 1.55;
+  }
+
+  .spec-banner strong {
+    color: var(--shell-active-text);
+    font-weight: 600;
+  }
+
+  .spec-banner a {
+    color: var(--shell-active-text);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .swatches {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-family: "SFMono-Regular", ui-monospace, Menlo, monospace;
+    font-size: 11px;
+  }
+
+  .swatch {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .swatch i {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    border: 1px solid rgba(128, 128, 128, 0.35);
+    display: inline-block;
+  }
+
+  .case-section {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .case-section.is-hidden {
+    display: none;
+  }
+
+  .case-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 14px;
+    padding: 0 2px;
+  }
+
+  .case-title {
+    margin: 0;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--shell-active-text);
+  }
+
+  .case-note {
+    font-size: 12px;
+    color: var(--shell-muted);
+  }
+
+  .view-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 375px;
+    gap: 20px;
+    align-items: start;
+  }
+
+  .view-grid.single-pane {
+    grid-template-columns: minmax(0, 740px);
+  }
+
+  html[data-view="app"] .view-grid {
+    grid-template-columns: minmax(0, 700px);
+  }
+
+  html[data-view="app"] .pane-popover {
+    display: none;
+  }
+
+  html[data-view="popover"] .view-grid:not(.single-pane) {
+    grid-template-columns: 375px;
+  }
+
+  html[data-view="popover"] .view-grid:not(.single-pane) .pane-app {
+    display: none;
+  }
+
+  .font-compare-grid {
+    display: none;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    align-items: start;
+  }
+
+  html[data-body-font="compare"] .view-grid {
+    display: none;
+  }
+
+  html[data-body-font="compare"] .font-compare-grid {
+    display: grid;
+  }
+
+  html[data-body-font="compare"][data-view="popover"] .font-compare-grid {
+    grid-template-columns: repeat(2, minmax(0, 375px));
+  }
+
+  .compare-popover-card {
+    display: none;
+  }
+
+  html[data-body-font="compare"][data-view="popover"] .compare-app-card {
+    display: none;
+  }
+
+  html[data-body-font="compare"][data-view="popover"] .compare-popover-card {
+    display: block;
+  }
+
+  @media (max-width: 980px) {
+    .view-grid,
+    .font-compare-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .pane-popover .popover-frame {
+      max-width: 375px;
+    }
+  }
+
+  .pane-caption {
+    font-size: 11.5px;
+    color: var(--shell-muted);
+    margin: 0 0 7px 2px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .pane-caption code {
+    font-family: "SFMono-Regular", ui-monospace, Menlo, monospace;
+    font-size: 11px;
+    color: var(--shell-muted);
+  }
+
+  .app-frame {
+    background: var(--win-bg);
+    border: 1px solid var(--win-border);
+    border-radius: 12px;
+    box-shadow: var(--win-shadow);
+    overflow: hidden;
+  }
+
+  .app-bar {
+    height: 30px;
+    background: var(--win-bar);
+    border-bottom: 1px solid var(--win-bar-border);
+    padding: 0 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11.5px;
+    color: var(--shell-muted);
+    user-select: none;
+  }
+
+  .traffic {
+    display: flex;
+    gap: 6px;
+  }
+
+  .traffic span {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: rgba(142, 142, 147, 0.30);
+  }
+
+  .popover-frame {
+    width: 100%;
+    max-width: 375px;
+    background: var(--popover-bg);
+    border: 1px solid var(--popover-border);
+    border-radius: 14px;
+    box-shadow: var(--popover-shadow);
+    overflow: hidden;
+  }
+
+  .popover-bar {
+    padding: 8px 14px 6px;
+    border-bottom: 1px solid var(--win-bar-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--shell-muted);
+    user-select: none;
+  }
+
+  .popover-brand {
+    font-weight: 600;
+    color: var(--shell-text);
+  }
+
+  /* Preview-only XSLT preference simulation */
+  html[data-en="off"] .en-block { display: none; }
+  html[data-pr="off"] .pronunciation { display: none; }
+  html[data-web="off"] .sense-web-secondary { display: none; }
+  html[data-infl="off"] .lemma-banner,
+  html[data-infl="off"] .footer-row-inflections { display: none; }
+  html[data-exams="off"] .footer-row-exams { display: none; }
+  html[data-ranks="off"] .index-ranks { display: none; }
+  html[data-freq="off"] .index-frequency { display: none; }
+  .pref-omitted { display: none !important; }
+</style>
+</head>
+<body>
+
+<div class="toolbar-wrap">
+  <div class="toolbar">
+    <div class="toolbar-row">
+      <div class="ctrl-group" role="group" aria-label="外观主题">
+        <span class="ctrl-label">主题</span>
+        <button type="button" data-action="theme" data-val="dark" class="active">暗色 Dark</button>
+        <button type="button" data-action="theme" data-val="light">亮色 Light</button>
+      </div>
+
+      <div class="ctrl-group" role="group" aria-label="排版风格">
+        <span class="ctrl-label">风格</span>
+        <button type="button" data-action="font" data-val="sans" class="active">英衬线 + 中无衬线 (PingFang SC)</button>
+        <button type="button" data-action="font" data-val="serif">全衬线 (Songti SC)</button>
+        <button type="button" data-action="font" data-val="compare">并排对比</button>
+      </div>
+
+      <div class="ctrl-group" role="group" aria-label="排版密度">
+        <span class="ctrl-label">密度</span>
+        <button type="button" data-action="density" data-val="standard" class="active">标准</button>
+        <button type="button" data-action="density" data-val="compact">紧凑</button>
+      </div>
+
+      <div class="ctrl-group" role="group" aria-label="窗口形态">
+        <span class="ctrl-label">视图</span>
+        <button type="button" data-action="view" data-val="dual" class="active">完整 + 375px 双视图</button>
+        <button type="button" data-action="view" data-val="app">仅完整窗口</button>
+        <button type="button" data-action="view" data-val="popover">仅窄浮窗</button>
+      </div>
+    </div>
+
+    <div class="toolbar-row">
+      <div class="ctrl-group" role="group" aria-label="偏好开关模拟">
+        <span class="ctrl-label">偏好</span>
+        <button type="button" data-toggle="en">英文释义：关</button>
+        <button type="button" data-toggle="web" class="toggle-on">次要 [网络]：开</button>
+        <button type="button" data-toggle="pr" class="toggle-on">音标：开</button>
+        <button type="button" data-toggle="infl" class="toggle-on">词形：开</button>
+        <button type="button" data-toggle="exams" class="toggle-on">大纲：开</button>
+        <button type="button" data-toggle="ranks" class="toggle-on">评级：开</button>
+        <button type="button" data-toggle="freq" class="toggle-on">词频：开</button>
+      </div>
+    </div>
+
+    <div class="toolbar-row">
+      <div class="ctrl-group" role="group" aria-label="词条场景筛选">
+        <span class="ctrl-label">样本</span>
+        <button type="button" data-action="word" data-val="all" class="active">全部 9 类</button>
+        <button type="button" data-action="word" data-val="release">1. release</button>
+        <button type="button" data-action="word" data-val="take">2. take</button>
+        <button type="button" data-action="word" data-val="alphabetical">3. alphabetical</button>
+        <button type="button" data-action="word" data-val="welcome">4. welcome</button>
+        <button type="button" data-action="word" data-val="pro-bono">5. pro bono</button>
+        <button type="button" data-action="word" data-val="absolutization">6. absolutization</button>
+        <button type="button" data-action="word" data-val="long-domain">7. ace (长领域)</button>
+        <button type="button" data-action="word" data-val="special">8. 原型 / un. / na. / 网络</button>
+        <button type="button" data-action="word" data-val="front-matter">9. 前言页</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="page">
+  <div class="spec-banner">
+    <div>
+      <strong>ECDICT v2.0.0 · Apple 原生牛津黑白灰精装风多词条预览</strong>（由生产渲染器 <code>render_record</code> + 生产 <code>MyDictionary.css</code> 生成，100% 使用 <code>stardict.csv</code> 原数据；非系统实机录屏。<a href="lookup-preview.md">说明</a>）
+    </div>
+    <div class="swatches" id="swatches">
+      <span class="swatch"><i style="background:var(--fg-primary)"></i>Primary</span>
+      <span class="swatch"><i style="background:var(--fg-secondary)"></i>Secondary</span>
+      <span class="swatch"><i style="background:var(--fg-tertiary)"></i>Tertiary</span>
+      <span class="swatch"><i style="background:var(--fg-rule)"></i>Rule</span>
+    </div>
+  </div>
+
+  <div id="cases-root"></div>
+</main>
+
+<script>
+  const CASES = [{"id": "release", "group": "release", "title": "1. release — 标准多义 + 同词性归组 + 领域补充 + 完整元数据", "note": "核查：纯牛津竖线音标 | rɪˈliːs |、语义嵌套词性归组（n. ①②）、紧缩分号 ；、.pos-section + .loose-section 虚线区隔、底栏与索引单边开关", "html": "<div class=\"entry-root\"><header class=\"entry-header\"><h1 class=\"headword\">release<\/h1><h3 class=\"pronunciation\"><span class=\"ipa-unit\"><span class=\"ipa-pipe ipa-pipe-open\">|<\/span><span class=\"ipa\">rɪˈliːs<\/span><span class=\"ipa-pipe ipa-pipe-close\">|<\/span><\/span><\/h3><\/header><section class=\"pos-section\"><h2 class=\"pos-heading\"><span class=\"pos-letter\">A.<\/span>n.<span class=\"pos-cn\">名词<\/span><\/h2><ol class=\"sense-list\"><li class=\"sense-item\"><span class=\"sense-num\">①<\/span><span class=\"gloss\">释放<span class=\"sep\">；<\/span>发泄<span class=\"sep\">；<\/span>豁免<span class=\"sep\">；<\/span>发行<span class=\"sep\">；<\/span>释放证书<\/span><\/li><li class=\"sense-item\"><span class=\"sense-num\">②<\/span><span class=\"gloss\">发布<\/span><\/li><\/ol><\/section><section class=\"pos-section\"><h2 class=\"pos-heading\"><span class=\"pos-letter\">B.<\/span>vt.<span class=\"pos-cn\">及物动词<\/span><\/h2><ol class=\"sense-list\"><li class=\"sense-item single\"><span class=\"gloss\">释放<span class=\"sep\">；<\/span>解除<span class=\"sep\">；<\/span>放松<span class=\"sep\">；<\/span>豁免<span class=\"sep\">；<\/span>免除<span class=\"sep\">；<\/span>发布<span class=\"sep\">；<\/span>放弃<span class=\"sep\">；<\/span>让与<\/span><\/li><\/ol><\/section><section class=\"loose-section\"><h2 class=\"loose-heading\">领域补充<\/h2><ul class=\"loose-list\"><li class=\"loose-item\"><span class=\"domain-tag\">(计算机)<\/span><span class=\"gloss\">版本<span class=\"sep\">；<\/span>发布<\/span><\/li><\/ul><\/section><section class=\"en-block\"><h3 class=\"en-heading\">英文释义<\/h3><ul class=\"en-list\"><li><span class=\"en-pos\">n.<\/span>merchandise issued for sale or public showing (especially a record or film)<\/li><li><span class=\"en-pos\">n.<\/span>a process that liberates or discharges something<\/li><li><span class=\"en-pos\">n.<\/span>a device that when pressed will release part of a mechanism<\/li><li><span class=\"en-pos\">n.<\/span>activity that frees or expresses creative energy or emotion<\/li><\/ul><\/section><footer class=\"entry-footer\"><div class=\"footer-row footer-row-inflections\"><span class=\"footer-k\">词形<\/span><span class=\"footer-v\"><span class=\"inflect-role\">过去式/分词<\/span><a class=\"inflect-link\" href=\"x-dictionary:d:released\">released<\/a><span class=\"dot-sep\">·<\/span><span class=\"inflect-role\">现在分词<\/span><a class=\"inflect-link\" href=\"x-dictionary:d:releasing\">releasing<\/a><span class=\"dot-sep\">·<\/span><span class=\"inflect-role\">三单/复数<\/span><a class=\"inflect-link\" href=\"x-dictionary:d:releases\">releases<\/a><\/span><\/div><div class=\"footer-row footer-row-exams\"><span class=\"footer-k\">大纲<\/span><span class=\"footer-v\">考研 · CET4 · CET6 · TOEFL · IELTS · GRE<\/span><\/div><div class=\"footer-row footer-row-index\"><span class=\"footer-k\">索引<\/span><span class=\"footer-v\"><span class=\"index-ranks\">Oxford 3000<span class=\"dot-sep\">·<\/span>Collins 5★<\/span><span class=\"dot-sep index-join\">·<\/span><span class=\"index-frequency\">BNC #1232<span class=\"dot-sep\">·<\/span>当代语料 #1120<\/span><\/span><\/div><\/footer><\/div>", "popover": true}, {"id": "take", "group": "take", "title": "2. take — 超长 13 义项 + 3 词性压力测试", "note": "核查：长串分号扫读节奏、多行自然折行、窄浮窗首屏露出度与多词性纵线对齐", "html": "<div class=\"entry-root\"><header class=\"entry-header\"><h1 class=\"headword\">take<\/h1><h3 class=\"pronunciation\"><span class=\"ipa-unit\"><span class=\"ipa-pipe ipa-pipe-open\">|<\/span><span class=\"ipa\">teɪk<\/span><span class=\"ipa-pipe ipa-pipe-close\">|<\/span><\/span><\/h3><\/header><section class=\"pos-section\"><h2 class=\"pos-heading\"><span class=\"pos-letter\">A.<\/span>vt.<span class=\"pos-cn\">及物动词<\/span><\/h2><ol class=\"sense-list\"><li class=\"sense-item single\"><span class=\"gloss\">拿<span class=\"sep\">；<\/span>取<span class=\"sep\">；<\/span>抓<span class=\"sep\">；<\/span>带领<span class=\"sep\">；<\/span>获得<span class=\"sep\">；<\/span>就座<span class=\"sep\">；<\/span>接受<span class=\"sep\">；<\/span>吃<span class=\"sep\">；<\/span>吸引<span class=\"sep\">；<\/span>采取<span class=\"sep\">；<\/span>乘<span class=\"sep\">；<\/span>需要<span class=\"sep\">；<\/span>花费<\/span><\/li><\/ol><\/section><section class=\"pos-section\"><h2 class=\"pos-heading\"><span class=\"pos-letter\">B.<\/span>vi.<span class=\"pos-cn\">不及物动词<\/span><\/h2><ol class=\"sense-list\"><li class=\"sense-item single\"><span class=\"gloss\">吃掉对方棋子<span class=\"sep\">；<\/span>抓住<span class=\"sep\">；<\/span>起作用<span class=\"sep\">；<\/span>依法获得财产<\/span><\/li><\/ol><\/section><section class=\"pos-section\"><h2 class=\"pos-heading\"><span class=\"pos-letter\">C.<\/span>n.<span class=\"pos-cn\">名词<\/span><\/h2><ol class=\"sense-list\"><li class=\"sense-item single\"><span class=\"gloss\">拿<span class=\"sep\">；<\/span>取<span class=\"sep\">；<\/span>收成<span class=\"sep\">；<\/span>奏效<\/span><\/li><\/ol><\/section><section class=\"en-block\"><h3 class=\"en-heading\">英文释义<\/h3><ul class=\"en-list\"><li><span class=\"en-pos\">n.<\/span>the act of photographing a scene or part of a scene without interruption<\/li><li><span class=\"en-pos\">v.<\/span>carry out<\/li><li><span class=\"en-pos\">v.<\/span>require (time or space)<\/li><li><span class=\"en-pos\">v.<\/span>get into one's hands, take physically<\/li><\/ul><\/section><footer class=\"entry-footer\"><div class=\"footer-row footer-row-inflections\"><span class=\"footer-k\">词形<\/span><span class=\"footer-v\"><span class=\"inflect-role\">过去式<\/span><a class=\"inflect-link\" href=\"x-dictionary:d:took\">took<\/a><span class=\"dot-sep\">·<\/span><span class=\"inflect-role\">过去分词<\/span><a class=\"inflect-link\" href=\"x-dictionary:d:taken\">taken<\/a><span class=\"dot-sep\">·<\/span><span class=\"inflect-role\">现在分词<\/span><a class=\"inflect-link\" href=\"x-dictionary:d:taking\">taking<\/a><span class=\"dot-sep\">·<\/span><span class=\"inflect-role\">三单/复数<\/span><a class=\"inflect-link\" href=\"x-dictionary:d:takes\">takes<\/a><\/span><\/div><div class=\"footer-row footer-row-exams\"><span class=\"footer-k\">大纲<\/span><span class=\"footer-v\">中考 · 高考 · IELTS<\/span><\/div><div class=\"footer-row footer-row-index\"><span class=\"footer-k\">索引<\/span><span class=\"footer-v\"><span class=\"index-ranks\">Oxford 3000<span class=\"dot-sep\">·<\/span>Collins 1★<\/span><span class=\"dot-sep index-join\">·<\/span><span class=\"index-frequency\">BNC #51<span class=\"dot-sep\">·<\/span>当代语料 #63<\/span><\/span><\/div><\/footer><\/div>", "popover": true}, {"id": "alphabetical", "group": "alphabetical", "title": "3. alphabetical, alphabetic — 24 字符长词头 + 双音标变体", "note": "核查：长词头与双变体音标 | ˌælfəˈbetɪkəl; ˌælfəˈbetɪk | 折行不拆散竖线、单词性省略 A.、不臆造英/美标注", "html": "<div class=\"entry-root\"><header class=\"entry-header\"><h1 class=\"headword\">alphabetical, alphabetic<\/h1><h3 class=\"pronunciation\"><span class=\"ipa-unit\"><span class=\"ipa-pipe ipa-pipe-open\">|<\/span><span class=\"ipa\">ˌælfəˈbetɪkəl<\/span><span class=\"ipa-sep\">;<\/span><\/span><span class=\"ipa-unit\"><span class=\"ipa\">ˌælfəˈbetɪk<\/span><span class=\"ipa-pipe ipa-pipe-close\">|<\/span><\/span><\/h3><\/header><section class=\"pos-section\"><h2 class=\"pos-heading\">adj.<span class=\"pos-cn\">形容词<\/span><\/h2><ol class=\"sense-list\"><li class=\"sense-item single\"><span class=\"gloss\">字母(表)的<span class=\"sep\">；<\/span>用字母(表示)的<span class=\"sep\">；<\/span>按字母顺序<\/span><\/li><\/ol><\/section><\/div>", "popover": true}, {"id": "welcome", "group": "welcome", "title": "4. welcome — 长词性 interj. 与短词性混排回归验证", "note": "核查：窄浮窗 minmax(32px, max-content)——n. / a. / vt. 保持 32px 齐整，interj. 自动撑开绝不撞字", "html": "<div class=\"entry-root\"><header class=\"entry-header\"><h1 class=\"headword\">welcome<\/h1><h3 class=\"pronunciation\"><span class=\"ipa-unit\"><span class=\"ipa-pipe ipa-pipe-open\">|<\/span><span class=\"ipa\">ˈwelkəm<\/span><span class=\"ipa-pipe ipa-pipe-close\">|<\/span><\/span><\/h3><\/header><section class=\"pos-section\"><h2 class=\"pos-heading\"><span class=\"pos-letter\">A.<\/span>n.<span class=\"pos-cn\">名词<\/span><\/h2><ol class=\"sense-list\"><li class=\"sense-item single\"><span class=\"gloss\">欢迎<span class=\"sep\">；<\/span>欢迎词<\/span><\/li><\/ol><\/section><section class=\"pos-section\"><h2 class=\"pos-heading\"><span class=\"pos-letter\">B.<\/span>a.<span class=\"pos-cn\">形容词<\/span><\/h2><ol class=\"sense-list\"><li class=\"sense-item single\"><span class=\"gloss\">受欢迎的<span class=\"sep\">；<\/span>可随意的<span class=\"sep\">；<\/span>可喜的<\/span><\/li><\/ol><\/section><section class=\"pos-section\"><h2 class=\"pos-heading\"><span class=\"pos-letter\">C.<\/span>vt.<span class=\"pos-cn\">及物动词<\/span><\/h2><ol class=\"sense-list\"><li class=\"sense-item single\"><span class=\"gloss\">欢迎<span class=\"sep\">；<\/span>接待<\/span><\/li><\/ol><\/section><section class=\"pos-section\"><h2 class=\"pos-heading\"><span class=\"pos-letter\">D.<\/span>interj.<span class=\"pos-cn\">感叹词<\/span><\/h2><ol class=\"sense-list\"><li class=\"sense-item single\"><span class=\"gloss\">欢迎<\/span><\/li><\/ol><\/section><section class=\"en-block\"><h3 class=\"en-heading\">英文释义<\/h3><ul class=\"en-list\"><li><span class=\"en-pos\">n.<\/span>the state of being welcome<\/li><li><span class=\"en-pos\">n.<\/span>a greeting or reception<\/li><li><span class=\"en-pos\">v.<\/span>accept gladly<\/li><li><span class=\"en-pos\">v.<\/span>bid welcome to; greet upon arrival<\/li><\/ul><\/section><footer class=\"entry-footer\"><div class=\"footer-row footer-row-inflections\"><span class=\"footer-k\">词形<\/span><span class=\"footer-v\"><span class=\"inflect-role\">过去式/分词<\/span><a class=\"inflect-link\" href=\"x-dictionary:d:welcomed\">welcomed<\/a><span class=\"dot-sep\">·<\/span><span class=\"inflect-role\">现在分词<\/span><a class=\"inflect-link\" href=\"x-dictionary:d:welcoming\">welcoming<\/a><span class=\"dot-sep\">·<\/span><span class=\"inflect-role\">三单/复数<\/span><a class=\"inflect-link\" href=\"x-dictionary:d:welcomes\">welcomes<\/a><\/span><\/div><div class=\"footer-row footer-row-exams\"><span class=\"footer-k\">大纲<\/span><span class=\"footer-v\">中考 · 高考<\/span><\/div><div class=\"footer-row footer-row-index\"><span class=\"footer-k\">索引<\/span><span class=\"footer-v\"><span class=\"index-ranks\">Oxford 3000<span class=\"dot-sep\">·<\/span>Collins 4★<\/span><span class=\"dot-sep index-join\">·<\/span><span class=\"index-frequency\">BNC #1647<span class=\"dot-sep\">·<\/span>当代语料 #1545<\/span><\/span><\/div><\/footer><\/div>", "popover": true}, {"id": "pro-bono", "group": "pro-bono", "title": "5. pro bono — 纯无词性领域词条（[法]）回归验证", "note": "核查：无前置 .pos-section 时，绝不画孤立虚线、绝不显示“领域补充”小标题，自然左对齐展示", "html": "<div class=\"entry-root\"><header class=\"entry-header\"><h1 class=\"headword\">pro bono<\/h1><\/header><section class=\"loose-section\"><h2 class=\"loose-heading\">领域补充<\/h2><ul class=\"loose-list\"><li class=\"loose-item\"><span class=\"domain-tag\">(法律)<\/span><span class=\"gloss\">为了利益<span class=\"sep\">；<\/span>慈善的<\/span><\/li><\/ul><\/section><\/div>", "popover": true}, {"id": "absolutization", "group": "absolutization", "title": "6. absolutization — 极简无元数据长尾词", "note": "核查：无音标、无英文释义、无底栏元数据，底部干干净净无多余空白与孤立分割线", "html": "<div class=\"entry-root\"><header class=\"entry-header\"><h1 class=\"headword\">absolutization<\/h1><\/header><section class=\"pos-section\"><h2 class=\"pos-heading\">n.<span class=\"pos-cn\">名词<\/span><\/h2><ol class=\"sense-list\"><li class=\"sense-item single\"><span class=\"gloss\">绝对化<\/span><\/li><\/ol><\/section><\/div>", "popover": true}, {"id": "ace", "group": "long-domain", "title": "7. ace — 长领域释义折行验证（[计] 超单行长度）", "note": "核查：.loose-item { display: block; } + .domain-tag { margin-right: 6px; }，375px 窄浮窗下长中文释义紧跟 (计算机) 自然流式折行，不孤立标签", "html": "<div class=\"entry-root\"><header class=\"entry-header\"><h1 class=\"headword\">ace<\/h1><h3 class=\"pronunciation\"><span class=\"ipa-unit\"><span class=\"ipa-pipe ipa-pipe-open\">|<\/span><span class=\"ipa\">eɪs<\/span><span class=\"ipa-pipe ipa-pipe-close\">|<\/span><\/span><\/h3><\/header><section class=\"pos-section\"><h2 class=\"pos-heading\"><span class=\"pos-letter\">A.<\/span>n.<span class=\"pos-cn\">名词<\/span><\/h2><ol class=\"sense-list\"><li class=\"sense-item single\"><span class=\"gloss\">幺点<span class=\"sep\">；<\/span>好手<span class=\"sep\">；<\/span>少许<span class=\"sep\">；<\/span>发球得分<\/span><\/li><\/ol><\/section><section class=\"pos-section\"><h2 class=\"pos-heading\"><span class=\"pos-letter\">B.<\/span>a.<span class=\"pos-cn\">形容词<\/span><\/h2><ol class=\"sense-list\"><li class=\"sense-item single\"><span class=\"gloss\">一流的<span class=\"sep\">；<\/span>杰出的<\/span><\/li><\/ol><\/section><section class=\"loose-section\"><h2 class=\"loose-heading\">领域补充<\/h2><ul class=\"loose-list\"><li class=\"loose-item\"><span class=\"domain-tag\">(计算机)<\/span><span class=\"gloss\">应答允许<span class=\"sep\">；<\/span>自适应计算机试验<span class=\"sep\">；<\/span>自动呼叫设备<span class=\"sep\">；<\/span>自动执行控制<\/span><\/li><\/ul><\/section><section class=\"en-block\"><h3 class=\"en-heading\">英文释义<\/h3><ul class=\"en-list\"><li><span class=\"en-pos\">n.<\/span>one of four playing cards in a deck having a single pip on its face<\/li><li><span class=\"en-pos\">n.<\/span>someone who is dazzlingly skilled in any field<\/li><li><span class=\"en-pos\">n.<\/span>a serve that the receiver is unable to reach<\/li><li><span class=\"en-pos\">v.<\/span>score an ace against<\/li><\/ul><\/section><footer class=\"entry-footer\"><div class=\"footer-row footer-row-inflections\"><span class=\"footer-k\">词形<\/span><span class=\"footer-v\"><span class=\"inflect-role\">过去式/分词<\/span><a class=\"inflect-link\" href=\"x-dictionary:d:aced\">aced<\/a><span class=\"dot-sep\">·<\/span><span class=\"inflect-role\">现在分词<\/span><a class=\"inflect-link\" href=\"x-dictionary:d:acing\">acing<\/a><span class=\"dot-sep\">·<\/span><span class=\"inflect-role\">三单/复数<\/span><a class=\"inflect-link\" href=\"x-dictionary:d:aces\">aces<\/a><\/span><\/div><div class=\"footer-row footer-row-index\"><span class=\"footer-k\">索引<\/span><span class=\"footer-v\"><span class=\"index-ranks\">Collins 2★<\/span><span class=\"dot-sep index-join\">·<\/span><span class=\"index-frequency\">BNC #4892<span class=\"dot-sep\">·<\/span>当代语料 #13343<\/span><\/span><\/div><\/footer><\/div>", "popover": true}, {"id": "took", "group": "special", "title": "8a. took — 变形词原型快捷条（.lemma-banner）", "note": "核查：词头下方轻灰展示 → 原型 take · 过去式，可点击跳转且受「词形」开关控制，无冗余空底栏", "html": "<div class=\"entry-root\"><header class=\"entry-header\"><h1 class=\"headword\">took<\/h1><h3 class=\"pronunciation\"><span class=\"ipa-unit\"><span class=\"ipa-pipe ipa-pipe-open\">|<\/span><span class=\"ipa\">tʊk<\/span><span class=\"ipa-pipe ipa-pipe-close\">|<\/span><\/span><\/h3><\/header><div class=\"lemma-banner\"><span class=\"lemma-arrow\">→<\/span><span class=\"lemma-label\">原型<\/span><a class=\"inflect-link\" href=\"x-dictionary:d:take\">take<\/a><span class=\"dot-sep\">·<\/span><span class=\"lemma-relation\">过去式<\/span><\/div><section class=\"loose-section\"><h2 class=\"loose-heading\">领域补充<\/h2><ul class=\"loose-list\"><li class=\"loose-item\"><span class=\"gloss\">take的过去式<\/span><\/li><\/ul><\/section><section class=\"en-block\"><h3 class=\"en-heading\">英文释义<\/h3><ul class=\"en-list\"><li>v carry out<\/li><li>v require (time or space)<\/li><li>v take somebody somewhere<\/li><\/ul><\/section><\/div>", "popover": true}, {"id": "cardstock", "group": "special", "title": "8b. cardstock — 新增高频词性 un. + 次要 [网络] 释义", "note": "核查：un. 识别为「不可数名词」；关闭顶部「次要 [网络]」开关后，整块 .loose-section 与虚线同步消失", "html": "<div class=\"entry-root\"><header class=\"entry-header\"><h1 class=\"headword\">cardstock<\/h1><h3 class=\"pronunciation\"><span class=\"ipa-unit\"><span class=\"ipa-pipe ipa-pipe-open\">|<\/span><span class=\"ipa\">kɑːd stɔk<\/span><span class=\"ipa-pipe ipa-pipe-close\">|<\/span><\/span><\/h3><\/header><section class=\"pos-section\"><h2 class=\"pos-heading\">un.<span class=\"pos-cn\">不可数名词<\/span><\/h2><ol class=\"sense-list\"><li class=\"sense-item single\"><span class=\"gloss\">卡片材料<\/span><\/li><\/ol><\/section><section class=\"loose-section\"><h2 class=\"loose-heading\">领域补充<\/h2><ul class=\"loose-list\"><li class=\"loose-item sense-web-secondary\"><span class=\"domain-tag\">(网络)<\/span><span class=\"gloss\">卡片纸<span class=\"sep\">；<\/span>标准卡片<span class=\"sep\">；<\/span>卡纸<\/span><\/li><\/ul><\/section><\/div>", "popover": true}, {"id": "blockchain", "group": "special", "title": "8c. blockchain — 新增高频词性 na. + 次要 [网络] 释义", "note": "核查：na. 识别为「名词 / 形容词」；次要 [网络] 可随开关隐藏", "html": "<div class=\"entry-root\"><header class=\"entry-header\"><h1 class=\"headword\">blockchain<\/h1><h3 class=\"pronunciation\"><span class=\"ipa-unit\"><span class=\"ipa-pipe ipa-pipe-open\">|<\/span><span class=\"ipa\">blɒktˈʃeɪn<\/span><span class=\"ipa-pipe ipa-pipe-close\">|<\/span><\/span><\/h3><\/header><section class=\"pos-section\"><h2 class=\"pos-heading\">na.<span class=\"pos-cn\">名词 / 形容词<\/span><\/h2><ol class=\"sense-list\"><li class=\"sense-item single\"><span class=\"gloss\">(脚踏车等的)车链<\/span><\/li><\/ol><\/section><section class=\"loose-section\"><h2 class=\"loose-heading\">领域补充<\/h2><ul class=\"loose-list\"><li class=\"loose-item sense-web-secondary\"><span class=\"domain-tag\">(网络)<\/span><span class=\"gloss\">块环链<span class=\"sep\">；<\/span>数据块链<span class=\"sep\">；<\/span>资料块链<\/span><\/li><\/ul><\/section><\/div>", "popover": true}, {"id": "github", "group": "special", "title": "8d. GitHub — 仅有 [网络] 释义保护（.sense-web-only）", "note": "核查：关闭顶部「次要 [网络]」开关时依然完整保留，确保不出现空白词条，且无前置词性不画虚线", "html": "<div class=\"entry-root\"><header class=\"entry-header\"><h1 class=\"headword\">GitHub<\/h1><\/header><section class=\"loose-section\"><h2 class=\"loose-heading\">领域补充<\/h2><ul class=\"loose-list\"><li class=\"loose-item sense-web-only\"><span class=\"domain-tag\">(网络)<\/span><span class=\"gloss\">源码托管<span class=\"sep\">；<\/span>开源项目<span class=\"sep\">；<\/span>控制工具<\/span><\/li><\/ul><\/section><\/div>", "popover": true}, {"id": "front-matter", "group": "front-matter", "title": "9. front_back_matter — 内置前言页精装排版", "note": "核查：关于页在亮/暗色、标准/紧凑、无衬线/全衬线模式下的牛津黑白灰层级与阅读舒适度", "html": "<div class=\"entry-root front-matter\"><header class=\"front-header\"><h1 class=\"headword\">ECDICT 简明英汉字典<\/h1><span class=\"front-version\">v2.0.0<\/span><\/header><p class=\"front-lead\">基于开源项目 skywind3000/ECDICT（CSV + 2026-10 社区修订补丁）构建的 macOS 原生离线英汉词典，支持 Dictionary.app 与系统三指查询。<\/p><section class=\"front-section\"><h2>词典偏好设置<\/h2><p>在「词典」→「设置…」（Command-,）中选中本词典，即可按个人阅读习惯实时调整：<\/p><ul><li><strong>排版风格与密度<\/strong>：支持「英衬线 + 中文无衬线（默认）」与「全衬线书卷风（宋体正文）」，以及「标准 / 紧凑」两档行距密度。<\/li><li><strong>音标与释义层次<\/strong>：可开关国际音标（IPA）、次要「网络」释义（仅含网络释义的词条始终保留，避免空白）及 WordNet 原文英文释义。<\/li><li><strong>学习元数据底栏<\/strong>：可分别控制词形变化与原型跳转、考试大纲标签、词汇评级与语料库词频；全部关闭时自动省略底栏。<\/li><\/ul><\/section><section class=\"front-section\"><h2>索引与词频口径<\/h2><ul><li><strong>Oxford 3000<\/strong>：牛津 3000 核心词汇标记。<\/li><li><strong>Collins 1★–5★<\/strong>：柯林斯词频星级，星数越高越常用。<\/li><li><strong>BNC<\/strong>：英国国家语料库（British National Corpus）词频排名，数字越小越常见。<\/li><li><strong>当代语料<\/strong>：ECDICT 收录的当代语料库（frq）词频排名，数字越小越常见。<\/li><\/ul><\/section><section class=\"front-section\"><h2>来源与许可证<\/h2><p>上游词典数据来自 skywind3000/ECDICT（Copyright © 2017 Linwei 及社区贡献者），本仓库保留 MIT License 许可声明。本项目为非官方 macOS 转换版本，与 Apple Inc. 及原作者无隶属关系。<\/p><\/section><\/div>", "popover": false}];
+
+  function withClasses(html, extraClasses) {
+    return html.replace('class="entry-root', 'class="entry-root ' + extraClasses);
+  }
+
+  function renderCases() {
+    const root = document.getElementById("cases-root");
+    root.innerHTML = CASES.map(c => {
+      const popoverPane = c.popover ? `
+          <div class="pane-popover">
+            <p class="pane-caption"><span>三指轻点窄浮窗（375px）</span><code>.apple_client-panel</code></p>
+            <div class="popover-frame apple_client-panel">
+              <div class="popover-bar">
+                <span class="popover-brand">ECDICT 简明英汉字典</span>
+                <span>Look Up 375px</span>
+              </div>
+              ${c.html}
+            </div>
+          </div>` : "";
+
+      const comparePopoverSans = c.popover ? `
+            <div class="popover-frame apple_client-panel compare-popover-card">
+              <div class="popover-bar">
+                <span class="popover-brand">PingFang SC · 窄浮窗</span>
+                <span>Look Up 375px</span>
+              </div>
+              ${withClasses(c.html, "entry-style-editorial-sans")}
+            </div>` : "";
+
+      const comparePopoverSerif = c.popover ? `
+            <div class="popover-frame apple_client-panel compare-popover-card">
+              <div class="popover-bar">
+                <span class="popover-brand">Songti SC · 窄浮窗</span>
+                <span>Look Up 375px</span>
+              </div>
+              ${withClasses(c.html, "entry-style-editorial-serif")}
+            </div>` : "";
+
+      return `
+      <section class="case-section" data-case="${c.id}" data-group="${c.group}">
+        <div class="case-header">
+          <h2 class="case-title">${c.title}</h2>
+          <span class="case-note">${c.note}</span>
+        </div>
+
+        <div class="view-grid${c.popover ? "" : " single-pane"}">
+          <div class="pane-app">
+            <p class="pane-caption"><span>词典 App 完整窗口</span><code>Dictionary.app</code></p>
+            <div class="app-frame">
+              <div class="app-bar">
+                <div class="traffic"><span></span><span></span><span></span></div>
+                <span>ECDICT 简明英汉字典</span>
+                <span style="width:42px"></span>
+              </div>
+              ${c.html}
+            </div>
+          </div>
+          ${popoverPane}
+        </div>
+
+        <div class="font-compare-grid">
+          <div>
+            <p class="pane-caption"><span>默认推荐：英衬线 + 中无衬线</span><code>Georgia + PingFang SC 500</code></p>
+            <div class="app-frame compare-app-card">
+              <div class="app-bar">
+                <div class="traffic"><span></span><span></span><span></span></div>
+                <span>PingFang SC · 无衬线正文</span>
+                <span style="width:42px"></span>
+              </div>
+              ${withClasses(c.html, "entry-style-editorial-sans")}
+            </div>
+            ${comparePopoverSans}
+          </div>
+
+          <div>
+            <p class="pane-caption"><span>可选偏好：全衬线书卷风</span><code>Georgia + Songti SC 700</code></p>
+            <div class="app-frame compare-app-card">
+              <div class="app-bar">
+                <div class="traffic"><span></span><span></span><span></span></div>
+                <span>Songti SC · 宋体正文</span>
+                <span style="width:42px"></span>
+              </div>
+              ${withClasses(c.html, "entry-style-editorial-serif")}
+            </div>
+            ${comparePopoverSerif}
+          </div>
+        </div>
+      </section>`;
+    }).join("");
+  }
+
+  function syncSimulatedXslt() {
+    const html = document.documentElement;
+    const font = html.dataset.bodyFont;
+    const density = html.dataset.density;
+    const showWeb = html.dataset.web === "on";
+    const showInfl = html.dataset.infl === "on";
+    const showExams = html.dataset.exams === "on";
+    const showRanks = html.dataset.ranks === "on";
+    const showFreq = html.dataset.freq === "on";
+
+    // Sync typography & density classes on non-compare entry-root nodes
+    document.querySelectorAll(".view-grid .entry-root").forEach(el => {
+      el.classList.toggle("entry-style-editorial-serif", font === "serif");
+      el.classList.toggle("entry-style-editorial-sans", font !== "serif");
+    });
+    document.querySelectorAll(".entry-root").forEach(el => {
+      el.classList.toggle("entry-density-compact", density === "compact");
+      el.classList.toggle("entry-density-standard", density !== "compact");
+    });
+
+    // Mirror XSLT empty .loose-section protection
+    document.querySelectorAll(".loose-section").forEach(sec => {
+      const items = Array.from(sec.querySelectorAll("li"));
+      const hasVisible = items.some(li =>
+        !li.classList.contains("sense-web-secondary") || showWeb
+      );
+      sec.classList.toggle("pref-omitted", !hasVisible);
+    });
+
+    // Mirror XSLT index join-dot & empty footer protection
+    document.querySelectorAll(".footer-row-index").forEach(row => {
+      const hasRanks = showRanks && Boolean(row.querySelector(".index-ranks"));
+      const hasFreq = showFreq && Boolean(row.querySelector(".index-frequency"));
+      row.querySelectorAll(".index-join").forEach(dot => {
+        dot.classList.toggle("pref-omitted", !(hasRanks && hasFreq));
+      });
+      row.classList.toggle("pref-omitted", !(hasRanks || hasFreq));
+    });
+
+    document.querySelectorAll(".entry-footer").forEach(footer => {
+      const rows = Array.from(footer.children);
+      const hasVisibleRow = rows.some(row => {
+        if (row.classList.contains("footer-row-inflections")) return showInfl;
+        if (row.classList.contains("footer-row-exams")) return showExams;
+        if (row.classList.contains("footer-row-index")) return !row.classList.contains("pref-omitted");
+        return true;
+      });
+      footer.classList.toggle("pref-omitted", !hasVisibleRow);
+    });
+
+    // Sync word category filter
+    const activeWord = html.dataset.word;
+    document.querySelectorAll(".case-section").forEach(sec => {
+      sec.classList.toggle("is-hidden", activeWord !== "all" && sec.dataset.group !== activeWord);
+    });
+  }
+
+  renderCases();
+  syncSimulatedXslt();
+
+  const TOGGLE_LABELS = {
+    en: "英文释义",
+    web: "次要 [网络]",
+    pr: "音标",
+    infl: "词形",
+    exams: "大纲",
+    ranks: "评级",
+    freq: "词频",
+  };
+
+  document.querySelectorAll(".toolbar button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const html = document.documentElement;
+      const toggleKey = btn.dataset.toggle;
+      if (toggleKey) {
+        const next = html.dataset[toggleKey] === "on" ? "off" : "on";
+        html.dataset[toggleKey] = next;
+        btn.classList.toggle("toggle-on", next === "on");
+        btn.textContent = `${TOGGLE_LABELS[toggleKey]}：${next === "on" ? "开" : "关"}`;
+        syncSimulatedXslt();
+        return;
+      }
+
+      const action = btn.dataset.action;
+      const val = btn.dataset.val;
+      if (action === "theme") html.dataset.previewTheme = val;
+      if (action === "font") html.dataset.bodyFont = val;
+      if (action === "density") html.dataset.density = val;
+      if (action === "view") html.dataset.view = val;
+      if (action === "word") html.dataset.word = val;
+
+      document.querySelectorAll(`[data-action="${action}"]`).forEach(b => {
+        b.classList.toggle("active", b === btn);
+      });
+      syncSimulatedXslt();
+    });
+  });
+</script>
+</body>
+</html>
