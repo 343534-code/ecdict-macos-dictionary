@@ -33,15 +33,15 @@ html {
 
 @media (prefers-color-scheme: dark) {
   :root {
-    /* Dark mode 4-level Oxford monochrome tokens */
-    --fg-primary: rgb(255, 255, 255);
+    /* Dark mode 4-level Oxford monochrome tokens (softened ~86% off-white primary) */
+    --fg-primary: rgb(224, 224, 224);
     --fg-secondary: rgb(154, 154, 154);
     --fg-tertiary: rgb(104, 104, 104);
     --fg-rule: rgb(61, 61, 61);
     --fg-dot: rgb(88, 88, 88);
 
     --tag-bg: rgba(255, 255, 255, 0.11);
-    --tag-fg: rgba(255, 255, 255, 0.80);
+    --tag-fg: rgba(255, 255, 255, 0.72);
   }
 }
 
@@ -665,13 +665,13 @@ html.apple_client-panel {
 
 @media (prefers-color-scheme: dark) {
   html.apple_client-panel {
-    --fg-primary: rgb(255, 255, 255);
-    --fg-secondary: rgba(255, 255, 255, 0.66);
+    --fg-primary: rgba(255, 255, 255, 0.86);
+    --fg-secondary: rgba(255, 255, 255, 0.62);
     --fg-tertiary: rgba(255, 255, 255, 0.44);
     --fg-rule: rgba(255, 255, 255, 0.20);
     --fg-dot: rgba(255, 255, 255, 0.34);
     --tag-bg: rgba(255, 255, 255, 0.11);
-    --tag-fg: rgba(255, 255, 255, 0.80);
+    --tag-fg: rgba(255, 255, 255, 0.72);
   }
 }
 

@@ -151,6 +151,8 @@ class PreferenceContractTests(unittest.TestCase):
         self.assertRegex(css, r"\.inflect-item,\s*\.exam-item,\s*\.index-item\s*\{[^}]*display:\s*inline-block;")
         self.assertIn(".dot-sep::after", css)
         self.assertRegex(css, r"\.footer-k\s*\{[^}]*background:\s*var\(--tag-bg\);")
+        self.assertIn("--fg-primary: rgb(224, 224, 224);", css)
+        self.assertIn("--fg-primary: rgba(255, 255, 255, 0.86);", css)
         self.assertIn("--tag-bg: rgba(255, 255, 255, 0.11);", css)
         self.assertIn("html.apple_client-panel", css)
 

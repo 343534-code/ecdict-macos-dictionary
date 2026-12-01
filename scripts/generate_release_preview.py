@@ -298,13 +298,13 @@ def _render_preview_page(default_theme: str, version: str, prod_css: str) -> str
      ===================================================================== */
   html[data-preview-theme="dark"] {{
     color-scheme: dark;
-    --fg-primary: rgb(255, 255, 255);
+    --fg-primary: rgb(224, 224, 224);
     --fg-secondary: rgb(154, 154, 154);
     --fg-tertiary: rgb(104, 104, 104);
     --fg-rule: rgb(61, 61, 61);
     --fg-dot: rgb(88, 88, 88);
     --tag-bg: rgba(255, 255, 255, 0.11);
-    --tag-fg: rgba(255, 255, 255, 0.80);
+    --tag-fg: rgba(255, 255, 255, 0.72);
 
     --shell-bg: #111113;
     --shell-bar: rgba(28, 28, 30, 0.92);
@@ -965,13 +965,13 @@ def _render_demo_page(version: str, prod_css: str) -> str:
         + prod_css
         + """
 :root {
-  --fg-primary: rgb(255, 255, 255);
-  --fg-secondary: rgba(255, 255, 255, 0.66);
+  --fg-primary: rgba(255, 255, 255, 0.86);
+  --fg-secondary: rgba(255, 255, 255, 0.62);
   --fg-tertiary: rgba(255, 255, 255, 0.44);
   --fg-rule: rgba(255, 255, 255, 0.20);
   --fg-dot: rgba(255, 255, 255, 0.34);
   --tag-bg: rgba(255, 255, 255, 0.11);
-  --tag-fg: rgba(255, 255, 255, 0.80);
+  --tag-fg: rgba(255, 255, 255, 0.72);
 }
 *{box-sizing:border-box}
 html,body{width:960px;height:800px;margin:0;padding:0!important;background:#111113;color:#d1d1d6;overflow:hidden}
