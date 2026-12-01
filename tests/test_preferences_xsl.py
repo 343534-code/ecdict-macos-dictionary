@@ -1,8 +1,13 @@
+import hashlib
+import json
+import os
 from pathlib import Path
 import plistlib
 import re
 import shutil
 import subprocess
+import sys
+import tempfile
 import unittest
 import xml.etree.ElementTree as ET
 
@@ -315,33 +320,220 @@ class PreferenceXsltTransformTests(unittest.TestCase):
 
 
 class InstallerCliSmokeTests(unittest.TestCase):
+    def _make_fake_bundle(self, directory: Path, version: str) -> Path:
+        bundle = directory / "ECDICT 简明英汉字典.dictionary"
+        contents = bundle / "Contents"
+        contents.mkdir(parents=True, exist_ok=True)
+        with (contents / "Info.plist").open("wb") as stream:
+            plistlib.dump(
+                {
+                    "CFBundleIdentifier": "com.ecdict.dictionary.concise-english-chinese",
+                    "CFBundleShortVersionString": version,
+                },
+                stream,
+            )
+        return bundle
+
     def test_install_script_help_works_in_chinese_and_english(self):
         zh = subprocess.run(
-            ["bash", str(INSTALL_SH), "--lang", "zh", "--help"],
+            ["/bin/bash", str(INSTALL_SH), "--lang", "zh", "--help"],
             text=True,
             capture_output=True,
             check=True,
         )
-        self.assertIn("--status", zh.stdout)
-        self.assertIn("--uninstall", zh.stdout)
+        for flag in ("--status", "--version", "--open", "--no-open", "--uninstall"):
+            self.assertIn(flag, zh.stdout)
 
         en = subprocess.run(
-            ["bash", str(INSTALL_SH), "--lang=en", "--help"],
+            ["/bin/bash", str(INSTALL_SH), "--lang=en", "--help"],
             text=True,
             capture_output=True,
             check=True,
         )
         self.assertIn("Usage: install.sh", en.stdout)
-        self.assertIn("--uninstall", en.stdout)
+        for flag in ("--status", "--version", "--open", "--no-open", "--uninstall"):
+            self.assertIn(flag, en.stdout)
 
-    def test_install_script_rejects_unknown_argument(self):
+    def test_install_script_rejects_unknown_argument_and_invalid_version(self):
         proc = subprocess.run(
-            ["bash", str(INSTALL_SH), "--lang", "en", "--bogus"],
+            ["/bin/bash", str(INSTALL_SH), "--lang", "en", "--bogus"],
             text=True,
             capture_output=True,
         )
         self.assertNotEqual(proc.returncode, 0)
         self.assertIn("Unknown argument", proc.stderr)
+
+        missing_ver = subprocess.run(
+            ["/bin/bash", str(INSTALL_SH), "--lang", "en", "--version"],
+            text=True,
+            capture_output=True,
+        )
+        self.assertNotEqual(missing_ver.returncode, 0)
+        self.assertIn("--version requires", missing_ver.stderr)
+
+        bad_ver = subprocess.run(
+            ["/bin/bash", str(INSTALL_SH), "--lang", "en", "--version=v2.0.0;bad"],
+            text=True,
+            capture_output=True,
+        )
+        self.assertNotEqual(bad_ver.returncode, 0)
+        self.assertIn("Invalid version tag", bad_ver.stderr)
+
+    @unittest.skipUnless(sys.platform == "darwin", "macOS-only installer runtime test")
+    def test_status_compares_local_and_remote_versions_and_degrades_offline(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            install_dir = root / "Dictionaries"
+            install_dir.mkdir()
+            sys_missing = root / "NoSystemDict.dictionary"
+            release_json = root / "release.json"
+
+            base_env = {
+                **os.environ,
+                "ECDICT_INSTALL_DIR": str(install_dir),
+                "ECDICT_SYSTEM_DICTIONARY": str(sys_missing),
+                "ECDICT_RELEASE_API_URL": release_json.as_uri(),
+            }
+
+            # 1) Not installed + remote v2.0.0
+            release_json.write_text(json.dumps({"tag_name": "v2.0.0"}), encoding="utf-8")
+            res = subprocess.run(
+                ["/bin/bash", str(INSTALL_SH), "--lang", "zh", "--status"],
+                env=base_env,
+                text=True,
+                capture_output=True,
+                check=True,
+            )
+            self.assertIn("未安装", res.stdout)
+            self.assertIn("远端最新版本：v2.0.0", res.stdout)
+
+            # 2) Installed v1.2.1 vs remote v1.10.0 -> numeric semver update available
+            self._make_fake_bundle(install_dir, "1.2.1")
+            release_json.write_text(json.dumps({"tag_name": "v1.10.0"}), encoding="utf-8")
+            res = subprocess.run(
+                ["/bin/bash", str(INSTALL_SH), "--lang", "zh", "--status"],
+                env=base_env,
+                text=True,
+                capture_output=True,
+                check=True,
+            )
+            self.assertIn("可更新至 v1.10.0", res.stdout)
+
+            # 3) Up to date (v2.0.0 == v2.0.0) in English
+            self._make_fake_bundle(install_dir, "2.0.0")
+            release_json.write_text(json.dumps({"tag_name": "v2.0.0"}), encoding="utf-8")
+            res = subprocess.run(
+                ["/bin/bash", str(INSTALL_SH), "--lang", "en", "--status"],
+                env=base_env,
+                text=True,
+                capture_output=True,
+                check=True,
+            )
+            self.assertIn("up to date (v2.0.0)", res.stdout)
+
+            # 4) Local version newer than remote release (v2.0.0 > v1.3.0)
+            release_json.write_text(json.dumps({"tag_name": "v1.3.0"}), encoding="utf-8")
+            res = subprocess.run(
+                ["/bin/bash", str(INSTALL_SH), "--lang", "zh", "--status"],
+                env=base_env,
+                text=True,
+                capture_output=True,
+                check=True,
+            )
+            self.assertIn("高于远端最新正式版（v1.3.0）", res.stdout)
+
+            # 5) Offline graceful degradation still exits 0 and shows local status
+            offline_env = {**base_env, "ECDICT_RELEASE_API_URL": (root / "missing.json").as_uri()}
+            res = subprocess.run(
+                ["/bin/bash", str(INSTALL_SH), "--lang", "zh", "--status"],
+                env=offline_env,
+                text=True,
+                capture_output=True,
+                check=True,
+            )
+            self.assertIn("已安装 v2.0.0", res.stdout)
+            self.assertIn("暂无法获取", res.stdout)
+
+    @unittest.skipUnless(sys.platform == "darwin", "macOS-only installer runtime test")
+    def test_end_to_end_versioned_install_sha_verification_backup_and_uninstall(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            stage_dir = root / "stage"
+            install_dir = root / "Dictionaries"
+            sys_missing = root / "NoSystemDict.dictionary"
+            stage_dir.mkdir()
+            install_dir.mkdir()
+
+            # Build a minimal valid .dictionary ZIP and matching SHA256SUMS.txt
+            fake_bundle = self._make_fake_bundle(stage_dir, "2.0.0")
+            zip_name = "ECDICT-macOS-Dictionary-v2.0.0.zip"
+            zip_path = root / zip_name
+            subprocess.run(
+                ["/usr/bin/ditto", "-c", "-k", "--norsrc", "--keepParent", str(fake_bundle), str(zip_path)],
+                check=True,
+            )
+            digest = hashlib.sha256(zip_path.read_bytes()).hexdigest()
+            checksum_path = root / "SHA256SUMS.txt"
+            checksum_path.write_text(f"{digest}  {zip_name}\n", encoding="utf-8")
+
+            release_json = root / "release-v2.0.0.json"
+            release_json.write_text(
+                json.dumps(
+                    {
+                        "tag_name": "v2.0.0",
+                        "assets": [
+                            {"browser_download_url": zip_path.as_uri()},
+                            {"browser_download_url": checksum_path.as_uri()},
+                        ],
+                    }
+                ),
+                encoding="utf-8",
+            )
+
+            env = {
+                **os.environ,
+                "ECDICT_INSTALL_DIR": str(install_dir),
+                "ECDICT_SYSTEM_DICTIONARY": str(sys_missing),
+                "ECDICT_RELEASE_API_URL": release_json.as_uri(),
+                "ECDICT_SKIP_RESTART": "1",
+                "ECDICT_SKIP_SPACE_CHECK": "1",
+            }
+
+            # 1) Install with --version 2.0.0 (normalizes to v2.0.0) & --no-open
+            res = subprocess.run(
+                ["/bin/bash", str(INSTALL_SH), "--lang", "zh", "--version", "2.0.0", "--no-open"],
+                env=env,
+                text=True,
+                capture_output=True,
+                check=True,
+            )
+            self.assertIn("v2.0.0", res.stdout)
+            self.assertIn("SHA-256 校验通过", res.stdout)
+            self.assertIn("安装完成：v2.0.0", res.stdout)
+            installed_plist = install_dir / "ECDICT 简明英汉字典.dictionary" / "Contents" / "Info.plist"
+            self.assertTrue(installed_plist.is_file())
+
+            # 2) Corrupted SHA256SUMS.txt is rejected
+            checksum_path.write_text(f"{'0' * 64}  {zip_name}\n", encoding="utf-8")
+            bad = subprocess.run(
+                ["/bin/bash", str(INSTALL_SH), "--lang", "en", "--version=v2.0.0", "--no-open"],
+                env=env,
+                text=True,
+                capture_output=True,
+            )
+            self.assertNotEqual(bad.returncode, 0)
+            self.assertIn("SHA-256 verification failed", bad.stderr)
+
+            # 3) Uninstall cleanly removes installed bundle
+            uninstall = subprocess.run(
+                ["/bin/bash", str(INSTALL_SH), "--lang", "zh", "--uninstall"],
+                env=env,
+                text=True,
+                capture_output=True,
+                check=True,
+            )
+            self.assertIn("已卸载用户级词典", uninstall.stdout)
+            self.assertFalse((install_dir / "ECDICT 简明英汉字典.dictionary").exists())
 
 
 if __name__ == "__main__":

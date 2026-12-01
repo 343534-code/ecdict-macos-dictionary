@@ -5,11 +5,13 @@ set -euo pipefail
 REPOSITORY="343534-code/ecdict-macos-dictionary"
 DICTIONARY_NAME="ECDICT 简明英汉字典.dictionary"
 INSTALL_DIR="${ECDICT_INSTALL_DIR:-$HOME/Library/Dictionaries}"
-SYSTEM_DICTIONARY="/Library/Dictionaries/$DICTIONARY_NAME"
-API_URL="${ECDICT_RELEASE_API_URL:-https://api.github.com/repos/$REPOSITORY/releases/latest}"
+SYSTEM_DICTIONARY="${ECDICT_SYSTEM_DICTIONARY:-/Library/Dictionaries/$DICTIONARY_NAME}"
+LATEST_API_URL="${ECDICT_RELEASE_API_URL:-https://api.github.com/repos/$REPOSITORY/releases/latest}"
 MIN_FREE_KB=1572864 # 1.5 GiB
 
 ACTION="install"
+TARGET_VERSION="latest"
+OPEN_MODE="ask" # ask | always | never
 LANG_MODE="${ECDICT_LANG:-auto}"
 work_dir=""
 
@@ -62,6 +64,85 @@ cleanup() {
     fi
 }
 
+normalize_version_tag() {
+    local raw="$1"
+    if [[ "$raw" == "latest" ]]; then
+        printf 'latest'
+        return 0
+    fi
+    if [[ ! "$raw" =~ ^[A-Za-z0-9._-]+$ ]]; then
+        return 1
+    fi
+    if [[ "$raw" =~ ^[0-9] ]]; then
+        printf 'v%s' "$raw"
+    else
+        printf '%s' "$raw"
+    fi
+}
+
+strip_leading_v() {
+    local ver="$1"
+    ver="${ver#v}"
+    ver="${ver#V}"
+    printf '%s' "$ver"
+}
+
+# Compare two semantic versions (ignoring leading 'v').
+# Prints -1 (a < b), 0 (a == b), 1 (a > b), or "unknown" if non-numeric.
+compare_versions() {
+    local a
+    local b
+    a="$(strip_leading_v "$1")"
+    b="$(strip_leading_v "$2")"
+    /usr/bin/awk -v a="$a" -v b="$b" '
+        BEGIN {
+            if (a !~ /^[0-9]+(\.[0-9]+)*(-[A-Za-z0-9._-]+)?$/ || b !~ /^[0-9]+(\.[0-9]+)*(-[A-Za-z0-9._-]+)?$/) {
+                print "unknown"
+                exit 0
+            }
+            a_pre = ""
+            b_pre = ""
+            if (index(a, "-") > 0) {
+                a_pre = substr(a, index(a, "-") + 1)
+                a = substr(a, 1, index(a, "-") - 1)
+            }
+            if (index(b, "-") > 0) {
+                b_pre = substr(b, index(b, "-") + 1)
+                b = substr(b, 1, index(b, "-") - 1)
+            }
+            na = split(a, pa, ".")
+            nb = split(b, pb, ".")
+            n = (na > nb ? na : nb)
+            for (i = 1; i <= n; i++) {
+                va = (i <= na ? pa[i] + 0 : 0)
+                vb = (i <= nb ? pb[i] + 0 : 0)
+                if (va < vb) { print "-1"; exit 0 }
+                if (va > vb) { print "1"; exit 0 }
+            }
+            if (a_pre == "" && b_pre != "") { print "1"; exit 0 }
+            if (a_pre != "" && b_pre == "") { print "-1"; exit 0 }
+            if (a_pre < b_pre) { print "-1"; exit 0 }
+            if (a_pre > b_pre) { print "1"; exit 0 }
+            print "0"
+        }
+    '
+}
+
+extract_json_tag_name() {
+    local json_file="$1"
+    /usr/bin/grep -oE '"tag_name"[[:space:]]*:[[:space:]]*"[^"]+"' "$json_file" 2>/dev/null \
+        | /usr/bin/head -n 1 \
+        | /usr/bin/sed -E 's/.*"tag_name"[[:space:]]*:[[:space:]]*"([^"]+)"/\1/' || true
+}
+
+extract_json_asset_url() {
+    local json_file="$1"
+    local pattern="$2"
+    /usr/bin/grep -oE "\"browser_download_url\"[[:space:]]*:[[:space:]]*\"[^\"]*${pattern}\"" "$json_file" 2>/dev/null \
+        | /usr/bin/head -n 1 \
+        | /usr/bin/sed -E 's/.*"([^"]+)"$/\1/' || true
+}
+
 show_help() {
     if [[ "$UI_LANG" == "en" ]]; then
         cat <<'EOF'
@@ -70,34 +151,44 @@ Usage: install.sh [OPTIONS]
 Install, inspect, or uninstall ECDICT macOS Dictionary for the current user.
 
 Options:
-  --status         Show installed dictionary locations and versions
-  --uninstall      Remove the user-level dictionary from ~/Library/Dictionaries
-  --lang zh|en     Override output language (default: auto-detected from locale)
-  -h, --help       Show this help message
+  --status             Show installed dictionary locations, versions, and update status
+  --version <tag>      Install a specific GitHub Release tag (e.g. v2.0.0; default: latest)
+  --open               Open Dictionary.app automatically after installation
+  --no-open            Do not prompt or open Dictionary.app after installation
+  --uninstall          Remove the user-level dictionary from ~/Library/Dictionaries
+  --lang zh|en         Override output language (default: auto-detected from locale)
+  -h, --help           Show this help message
 
 Environment variables:
-  ECDICT_INSTALL_DIR       Override install directory (default: ~/Library/Dictionaries)
-  ECDICT_LANG              Override output language (zh or en)
-  ECDICT_SKIP_RESTART=1    Skip restarting Dictionary and Lookup services
-  ECDICT_SKIP_SPACE_CHECK=1  Skip the 1.5 GiB free disk space preflight check
+  ECDICT_INSTALL_DIR          Override install directory (default: ~/Library/Dictionaries)
+  ECDICT_LANG                 Override output language (zh or en)
+  ECDICT_RELEASE_API_URL      Override GitHub Release API endpoint (testing / mirrors)
+  ECDICT_SKIP_RESTART=1       Skip restarting Dictionary and Lookup services
+  ECDICT_SKIP_SPACE_CHECK=1   Skip the 1.5 GiB free disk space preflight check
+  ECDICT_SKIP_UPDATE_CHECK=1  Skip remote GitHub Release lookup during --status
 EOF
     else
         cat <<'EOF'
 用法：install.sh [选项]
 
-为当前 macOS 用户安装、检查或卸载 ECDICT 简明英汉字典。
+为当前 macOS 用户安装、检查更新或卸载 ECDICT 简明英汉字典。
 
 选项：
-  --status         检查当前用户级与系统级词典的安装路径和版本
-  --uninstall      卸载 ~/Library/Dictionaries 中的用户级词典
-  --lang zh|en     指定提示语言（默认根据系统语言自动切换）
-  -h, --help       显示本帮助信息
+  --status             检查本机词典安装路径与版本，并对比远端最新正式版
+  --version <tag>      安装指定 GitHub Release 版本（如 v2.0.0，默认：latest）
+  --open               安装完成后自动打开“词典”App
+  --no-open            安装完成后不询问也不自动打开“词典”App
+  --uninstall          卸载 ~/Library/Dictionaries 中的用户级词典
+  --lang zh|en         指定提示语言（默认根据系统语言自动切换）
+  -h, --help           显示本帮助信息
 
 环境变量：
-  ECDICT_INSTALL_DIR         自定义安装目录（默认：~/Library/Dictionaries）
-  ECDICT_LANG                指定输出语言（zh 或 en）
-  ECDICT_SKIP_RESTART=1      跳过重启“词典”与系统查询服务
-  ECDICT_SKIP_SPACE_CHECK=1  跳过 1.5 GiB 剩余磁盘空间预检
+  ECDICT_INSTALL_DIR          自定义安装目录（默认：~/Library/Dictionaries）
+  ECDICT_LANG                 指定输出语言（zh 或 en）
+  ECDICT_RELEASE_API_URL      自定义 GitHub Release API 地址（用于测试或镜像）
+  ECDICT_SKIP_RESTART=1       跳过重启“词典”与系统查询服务
+  ECDICT_SKIP_SPACE_CHECK=1   跳过 1.5 GiB 剩余磁盘空间预检
+  ECDICT_SKIP_UPDATE_CHECK=1  执行 --status 时跳过远端版本检查
 EOF
     fi
 }
@@ -110,6 +201,33 @@ while [[ $# -gt 0 ]]; do
             ;;
         --uninstall)
             ACTION="uninstall"
+            shift
+            ;;
+        --version)
+            if [[ $# -lt 2 ]]; then
+                UI_LANG="$(detect_lang)"
+                fail "--version 需要版本标签参数（如 v2.0.0 或 latest）。" "--version requires a tag argument (e.g. v2.0.0 or latest)."
+            fi
+            if ! TARGET_VERSION="$(normalize_version_tag "$2")"; then
+                UI_LANG="$(detect_lang)"
+                fail "无效的版本标签：%s（仅允许字母、数字及 . _ -）。" "Invalid version tag: %s (only letters, digits, and . _ - are allowed)." "$2"
+            fi
+            shift 2
+            ;;
+        --version=*)
+            ver_val="${1#--version=}"
+            if [[ -z "$ver_val" ]] || ! TARGET_VERSION="$(normalize_version_tag "$ver_val")"; then
+                UI_LANG="$(detect_lang)"
+                fail "无效的版本标签：%s（仅允许字母、数字及 . _ -）。" "Invalid version tag: %s (only letters, digits, and . _ - are allowed)." "$ver_val"
+            fi
+            shift
+            ;;
+        --open)
+            OPEN_MODE="always"
+            shift
+            ;;
+        --no-open)
+            OPEN_MODE="never"
             shift
             ;;
         --lang)
@@ -185,13 +303,33 @@ restart_dictionary_services() {
     fi
 }
 
+fetch_latest_release_tag() {
+    local tmp_json
+    local tag
+    command -v curl >/dev/null 2>&1 || return 1
+    tmp_json="$(/usr/bin/mktemp "${TMPDIR:-/tmp}/ecdict-status.XXXXXX")"
+    if ! /usr/bin/curl -fsSL --connect-timeout 5 --max-time 10 \
+        -H 'Accept: application/vnd.github+json' \
+        "$LATEST_API_URL" -o "$tmp_json" 2>/dev/null; then
+        /bin/rm -f -- "$tmp_json"
+        return 1
+    fi
+    tag="$(extract_json_tag_name "$tmp_json")"
+    /bin/rm -f -- "$tmp_json"
+    [[ -n "$tag" ]] || return 1
+    printf '%s' "$tag"
+}
+
 if [[ "$ACTION" == "status" ]]; then
     user_bundle="$INSTALL_DIR/$DICTIONARY_NAME"
     found=0
+    active_ver=""
+
     if [[ -d "$user_bundle" ]]; then
         ver="$(read_bundle_version "$user_bundle")"
         msg '用户级词典：已安装 v%s（%s）\n' 'User dictionary: installed v%s (%s)\n' "$ver" "$user_bundle"
         found=1
+        active_ver="$ver"
     else
         msg '用户级词典：未安装（%s）\n' 'User dictionary: not installed (%s)\n' "$user_bundle"
     fi
@@ -200,6 +338,8 @@ if [[ "$ACTION" == "status" ]]; then
         sys_ver="$(read_bundle_version "$SYSTEM_DICTIONARY")"
         msg '系统级词典：已安装 v%s（%s）\n' 'System dictionary: installed v%s (%s)\n' "$sys_ver" "$SYSTEM_DICTIONARY"
         found=1
+        # macOS may prefer the system bundle when both exist.
+        active_ver="$sys_ver"
     else
         msg '系统级词典：未安装（%s）\n' 'System dictionary: not installed (%s)\n' "$SYSTEM_DICTIONARY"
     fi
@@ -209,6 +349,43 @@ if [[ "$ACTION" == "status" ]]; then
             'Warning: both user and system copies exist; macOS may prefer the system copy. Keep only one.\n'
     elif [[ "$found" -eq 0 ]]; then
         msg '提示：当前未检测到已安装的 ECDICT 词典。\n' 'Hint: no ECDICT dictionary installation was found.\n'
+    fi
+
+    if [[ "${ECDICT_SKIP_UPDATE_CHECK:-0}" != "1" ]]; then
+        remote_tag=""
+        if remote_tag="$(fetch_latest_release_tag)"; then
+            remote_ver="$(strip_leading_v "$remote_tag")"
+            if [[ "$found" -eq 0 ]]; then
+                msg '远端最新版本：v%s（运行安装脚本即可安装）\n' \
+                    'Latest GitHub release: v%s (run install.sh to install)\n' \
+                    "$remote_ver"
+            else
+                cmp="$(compare_versions "$active_ver" "$remote_ver")"
+                case "$cmp" in
+                    0)
+                        msg '更新状态：已是最新版本（v%s）\n' \
+                            'Update status: up to date (v%s)\n' \
+                            "$remote_ver"
+                        ;;
+                    -1)
+                        msg '更新状态：可更新至 v%s（重新运行安装脚本即可升级）\n' \
+                            'Update status: update available -> v%s (re-run install.sh to upgrade)\n' \
+                            "$remote_ver"
+                        ;;
+                    1)
+                        msg '更新状态：本机版本（v%s）高于远端最新正式版（v%s）\n' \
+                            'Update status: local version (v%s) is newer than latest GitHub release (v%s)\n' \
+                            "$(strip_leading_v "$active_ver")" "$remote_ver"
+                        ;;
+                    *)
+                        msg '远端最新版本：v%s\n' 'Latest GitHub release: v%s\n' "$remote_ver"
+                        ;;
+                esac
+            fi
+        else
+            msg '远端最新版本：暂无法获取（离线或 GitHub 不可达，仅展示本机状态）\n' \
+                'Latest GitHub release: unavailable (offline or network unreachable; showing local status only)\n'
+        fi
     fi
     exit 0
 fi
@@ -253,6 +430,14 @@ if [[ "${ECDICT_SKIP_SPACE_CHECK:-0}" != "1" ]]; then
     fi
 fi
 
+if [[ -n "${ECDICT_RELEASE_API_URL:-}" ]]; then
+    API_URL="$ECDICT_RELEASE_API_URL"
+elif [[ "$TARGET_VERSION" == "latest" ]]; then
+    API_URL="https://api.github.com/repos/$REPOSITORY/releases/latest"
+else
+    API_URL="https://api.github.com/repos/$REPOSITORY/releases/tags/$TARGET_VERSION"
+fi
+
 work_dir="$(/usr/bin/mktemp -d "${TMPDIR:-/tmp}/ecdict-install.XXXXXX")"
 trap cleanup EXIT INT TERM
 
@@ -261,17 +446,24 @@ checksum_file="$work_dir/SHA256SUMS.txt"
 archive_file="$work_dir/dictionary.zip"
 extract_dir="$work_dir/extracted"
 
-msg '正在获取 ECDICT 最新版本信息…\n' 'Fetching latest ECDICT release metadata...\n'
+if [[ "$TARGET_VERSION" == "latest" ]]; then
+    msg '正在获取 ECDICT 最新版本信息…\n' 'Fetching latest ECDICT release metadata...\n'
+else
+    msg '正在获取 ECDICT %s 版本信息…\n' 'Fetching ECDICT %s release metadata...\n' "$TARGET_VERSION"
+fi
+
 /usr/bin/curl -fsSL --retry 3 \
     -H 'Accept: application/vnd.github+json' \
     "$API_URL" -o "$release_json" \
-    || fail "无法连接 GitHub Releases。" "Unable to reach GitHub Releases."
+    || fail "无法获取 GitHub Release（%s）。请检查网络连接或确认版本标签是否存在。" \
+            "Unable to fetch GitHub Release (%s). Check your network connection or verify the tag exists." \
+            "$TARGET_VERSION"
 
-zip_url="$(/usr/bin/awk -F '"' '/browser_download_url/ && /ECDICT-macOS-Dictionary-v[0-9.]+\.zip/ { print $4; exit }' "$release_json")"
-checksum_url="$(/usr/bin/awk -F '"' '/browser_download_url/ && /SHA256SUMS\.txt/ { print $4; exit }' "$release_json")"
+zip_url="$(extract_json_asset_url "$release_json" 'ECDICT-macOS-Dictionary-v[0-9.][^"]*\.zip')"
+checksum_url="$(extract_json_asset_url "$release_json" 'SHA256SUMS\.txt')"
 
-[[ -n "$zip_url" ]] || fail "最新版 Release 中没有找到 macOS ZIP。" "No macOS ZIP asset found in the latest release."
-[[ -n "$checksum_url" ]] || fail "最新版 Release 中没有找到 SHA256SUMS.txt。" "No SHA256SUMS.txt found in the latest release."
+[[ -n "$zip_url" ]] || fail "目标 Release（%s）中没有找到 macOS ZIP。" "No macOS ZIP asset found in release %s." "$TARGET_VERSION"
+[[ -n "$checksum_url" ]] || fail "目标 Release（%s）中没有找到 SHA256SUMS.txt。" "No SHA256SUMS.txt found in release %s." "$TARGET_VERSION"
 
 zip_name="${zip_url##*/}"
 
@@ -312,8 +504,33 @@ fi
 /usr/bin/touch "$INSTALL_DIR"
 restart_dictionary_services
 
-msg '\n安装完成：%s\n' '\nInstallation complete: %s\n' "$destination"
-msg '请重新打开“词典”App，进入“设置…”（Command-,）：\n' 'Please reopen Dictionary.app and open Settings (Command-,):\n'
-msg '  1. 勾选“ECDICT 简明英汉字典”（可按需自定义词典偏好显示项）；\n' '  1. Enable "ECDICT 简明英汉字典" (and customize its display preferences if desired);\n'
-msg '  2. 同时勾选至少一个 macOS 系统自带词典；\n' '  2. Also enable at least one built-in macOS dictionary;\n'
-msg '  3. 搜索 release 或 two 确认释义可以正常显示。\n' '  3. Search for "release" or "two" to confirm definitions appear normally.\n'
+installed_ver="$(read_bundle_version "$destination")"
+msg '\n安装完成：v%s（%s）\n' '\nInstallation complete: v%s (%s)\n' "$installed_ver" "$destination"
+msg '接下来请打开「词典」App →「设置…」（Command-,）：\n' 'Next, open Dictionary.app -> Settings... (Command-,):\n'
+msg '  1. 勾选「ECDICT 简明英汉字典」（可自定义排版风格、密度与底栏显示项）；\n' '  1. Enable "ECDICT 简明英汉字典" (customize typography, density, and details as desired);\n'
+msg '  2. 同时保留勾选至少一个 macOS 系统自带词典（确保三指查询生效）；\n' '  2. Keep at least one built-in macOS dictionary enabled (required for Look Up);\n'
+msg '  3. 搜索 release 或 take 确认释义与偏好设置正常显示。\n' '  3. Look up "release" or "take" to verify definitions and preferences.\n'
+
+if [[ "$OPEN_MODE" == "always" ]]; then
+    /usr/bin/open -a Dictionary >/dev/null 2>&1 || true
+    msg '已为您启动「词典」App。\n' 'Launched Dictionary.app.\n'
+elif [[ "$OPEN_MODE" == "ask" ]]; then
+    if [[ -t 0 && -t 1 ]]; then
+        reply=""
+        if [[ "$UI_LANG" == "en" ]]; then
+            printf 'Open Dictionary.app now? [y/N] '
+        else
+            printf '是否立即打开「词典」App？[y/N] '
+        fi
+        if read -r reply; then
+            case "$reply" in
+                y|Y|yes|YES)
+                    /usr/bin/open -a Dictionary >/dev/null 2>&1 || true
+                    msg '已为您启动「词典」App。\n' 'Launched Dictionary.app.\n'
+                    ;;
+            esac
+        fi
+    else
+        msg '提示：可运行 open -a Dictionary 立即打开词典。\n' 'Tip: run "open -a Dictionary" to launch Dictionary.app now.\n'
+    fi
+fi
