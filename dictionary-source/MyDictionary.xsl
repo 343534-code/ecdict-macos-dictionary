@@ -150,6 +150,69 @@
 	</xsl:if>
 </xsl:template>
 
+<!-- Wrap legacy flat (.inflect-role + .inflect-link) pairs into atomic .inflect-item spans -->
+<xsl:template match="*[contains(concat(' ', normalize-space(@class), ' '), ' inflect-role ') and not(parent::*[contains(concat(' ', normalize-space(@class), ' '), ' inflect-item ')]) and following-sibling::*[1][contains(concat(' ', normalize-space(@class), ' '), ' inflect-link ')]]">
+	<xsl:element name="span" namespace="{namespace-uri()}">
+		<xsl:attribute name="class">inflect-item</xsl:attribute>
+		<xsl:copy>
+			<xsl:apply-templates select="@*|node()" />
+		</xsl:copy>
+		<xsl:for-each select="following-sibling::*[1]">
+			<xsl:copy>
+				<xsl:apply-templates select="@*|node()" />
+			</xsl:copy>
+		</xsl:for-each>
+	</xsl:element>
+</xsl:template>
+
+<xsl:template match="*[contains(concat(' ', normalize-space(@class), ' '), ' inflect-link ') and not(parent::*[contains(concat(' ', normalize-space(@class), ' '), ' inflect-item ')]) and preceding-sibling::*[1][contains(concat(' ', normalize-space(@class), ' '), ' inflect-role ')]]" />
+
+<!-- Wrap legacy plain-text index tokens (e.g. Oxford 3000, 当代语料 #1120) in .index-item -->
+<xsl:template match="text()[normalize-space(.) != '' and parent::*[contains(concat(' ', normalize-space(@class), ' '), ' index-ranks ') or contains(concat(' ', normalize-space(@class), ' '), ' index-frequency ')]]">
+	<xsl:element name="span" namespace="{namespace-uri(..)}">
+		<xsl:attribute name="class">index-item</xsl:attribute>
+		<xsl:value-of select="." />
+	</xsl:element>
+</xsl:template>
+
+<!-- Split legacy plain-text exam tags ('考研 · CET4 · ...') into atomic .exam-item spans -->
+<xsl:template match="*[contains(concat(' ', normalize-space(@class), ' '), ' footer-v ') and parent::*[contains(concat(' ', normalize-space(@class), ' '), ' footer-row-exams ')] and not(*)]">
+	<xsl:copy>
+		<xsl:apply-templates select="@*" />
+		<xsl:call-template name="split-exam-items">
+			<xsl:with-param name="text" select="." />
+			<xsl:with-param name="ns" select="namespace-uri()" />
+		</xsl:call-template>
+	</xsl:copy>
+</xsl:template>
+
+<xsl:template name="split-exam-items">
+	<xsl:param name="text" />
+	<xsl:param name="ns" />
+	<xsl:choose>
+		<xsl:when test="contains($text, ' · ')">
+			<xsl:element name="span" namespace="{$ns}">
+				<xsl:attribute name="class">exam-item</xsl:attribute>
+				<xsl:value-of select="substring-before($text, ' · ')" />
+			</xsl:element>
+			<xsl:element name="span" namespace="{$ns}">
+				<xsl:attribute name="class">dot-sep</xsl:attribute>
+				<xsl:text>·</xsl:text>
+			</xsl:element>
+			<xsl:call-template name="split-exam-items">
+				<xsl:with-param name="text" select="substring-after($text, ' · ')" />
+				<xsl:with-param name="ns" select="$ns" />
+			</xsl:call-template>
+		</xsl:when>
+		<xsl:when test="normalize-space($text) != ''">
+			<xsl:element name="span" namespace="{$ns}">
+				<xsl:attribute name="class">exam-item</xsl:attribute>
+				<xsl:value-of select="$text" />
+			</xsl:element>
+		</xsl:when>
+	</xsl:choose>
+</xsl:template>
+
 <!-- Omit <footer class="entry-footer"> completely when all footer rows are hidden or empty -->
 <xsl:template match="*[local-name()='footer' and contains(concat(' ', normalize-space(@class), ' '), ' entry-footer ')]">
 	<xsl:variable name="has-visible-row">

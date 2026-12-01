@@ -141,13 +141,25 @@ class CsvRenderAndExportTests(unittest.TestCase):
         self.assertIn('<section class="en-block">', rendered)
         self.assertIn('<span class="en-pos">n.</span>the act of freeing', rendered)
         self.assertIn('<footer class="entry-footer">', rendered)
-        self.assertIn("过去式/分词", rendered)
-        self.assertIn("三单/复数", rendered)
-        self.assertIn("考研 · CET4", rendered)
-        self.assertIn("Oxford 3000", rendered)
-        self.assertIn("Collins 5★", rendered)
-        self.assertIn("BNC #1232", rendered)
-        self.assertIn("当代语料 #1120", rendered)
+        self.assertIn(
+            '<span class="inflect-item"><span class="inflect-role">过去式/分词</span>'
+            '<a class="inflect-link" href="x-dictionary:d:released">released</a></span>',
+            rendered,
+        )
+        self.assertIn(
+            '<span class="inflect-item"><span class="inflect-role">三单/复数</span>'
+            '<a class="inflect-link" href="x-dictionary:d:releases">releases</a></span>',
+            rendered,
+        )
+        self.assertIn(
+            '<span class="exam-item">考研</span><span class="dot-sep">·</span>'
+            '<span class="exam-item">CET4</span>',
+            rendered,
+        )
+        self.assertIn('<span class="index-item">Oxford 3000</span>', rendered)
+        self.assertIn('<span class="index-item">Collins 5★</span>', rendered)
+        self.assertIn('<span class="index-item">BNC #1232</span>', rendered)
+        self.assertIn('<span class="index-item">当代语料 #1120</span>', rendered)
         self.assertLess(rendered.index("BNC #1232"), rendered.index("当代语料 #1120"))
         self.assertNotIn("pos-continuation", rendered)
 

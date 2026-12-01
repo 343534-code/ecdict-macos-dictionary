@@ -27,7 +27,7 @@ html {
   --font-headword: ui-serif, Georgia, "Times New Roman", "Songti SC", "STSong", serif;
   --font-ipa: "Lucida Grande", "Helvetica Neue", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-ui: "Helvetica Neue", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", sans-serif;
-  --font-gloss-serif: "Songti SC", "STSong", ui-serif, Georgia, serif;
+  --font-gloss-serif: ui-serif, "Songti SC", "STSong", Georgia, serif;
   --font-gloss-sans: "PingFang SC", "Hiragino Sans GB", -apple-system, "Helvetica Neue", sans-serif;
 }
 
@@ -51,7 +51,6 @@ body {
   box-sizing: border-box;
   color: var(--fg-primary);
   font-family: var(--font-ui);
-  -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
@@ -74,9 +73,9 @@ d|entry + d|entry {
 .dict-entry {
   display: block;
   box-sizing: border-box;
-  /* Default: editorial-serif (ui-serif/Georgia headword + Songti SC bold gloss) */
+  /* Default: editorial-serif (ui-serif headword + bold Songti SC gloss matching macOS built-in Oxford) */
   --font-gloss: var(--font-gloss-serif);
-  --gloss-weight: 700;
+  --gloss-weight: 600;
   --num-font: var(--font-ui);
 
   padding: 26px 32px 28px;
@@ -89,7 +88,7 @@ d|entry + d|entry {
 
 .entry-style-editorial-serif {
   --font-gloss: var(--font-gloss-serif);
-  --gloss-weight: 700;
+  --gloss-weight: 600;
   --num-font: var(--font-ui);
 }
 
@@ -453,12 +452,13 @@ d|entry + d|entry {
 .footer-row {
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);
-  align-items: baseline;
+  align-items: start;
   column-gap: 8px;
 }
 
 .footer-k {
   display: inline-block;
+  margin-top: 1.5px;
   padding: 1px 6px;
   border: none;
   border-radius: 3px;
@@ -474,6 +474,15 @@ d|entry + d|entry {
 .footer-v {
   color: var(--fg-secondary);
   min-width: 0;
+}
+
+.inflect-item,
+.exam-item,
+.index-item {
+  display: inline-block;
+  vertical-align: top;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .index-frequency {
@@ -503,6 +512,10 @@ a.inflect-link:hover {
 .dot-sep {
   color: var(--fg-dot);
   margin: 0 5px;
+}
+
+.dot-sep::after {
+  content: "\200B";
 }
 
 /* =========================================================================
@@ -635,6 +648,7 @@ a.inflect-link:hover {
 }
 
 .apple_client-panel .footer-k {
+  margin-top: 1px;
   font-size: 10px;
 }
 

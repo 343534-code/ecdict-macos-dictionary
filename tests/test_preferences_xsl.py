@@ -141,9 +141,15 @@ class PreferenceContractTests(unittest.TestCase):
         self.assertRegex(css, r"\.domain-tag\s*\{[^}]*margin-right:\s*6px;")
         # Production .en-block must stay visible when XSLT emits it.
         self.assertRegex(css, r"\.en-block\s*\{[^}]*display:\s*block;")
-        # Oxford full-window margins, Songti default, Style C footer key tag, and Look Up dark contrast.
+        # Oxford full-window margins, ui-serif bold Songti default (no antialiased thinning),
+        # Style C footer key tag, atomic footer wrapping, and Look Up dark contrast.
         self.assertIn("padding: 26px 32px 28px;", css)
+        self.assertIn("--font-gloss-serif: ui-serif,", css)
+        self.assertNotIn("-webkit-font-smoothing: antialiased;", css)
         self.assertRegex(css, r"\.footer-row\s*\{[^}]*grid-template-columns:\s*max-content minmax\(0, 1fr\);")
+        self.assertRegex(css, r"\.footer-row\s*\{[^}]*align-items:\s*start;")
+        self.assertRegex(css, r"\.inflect-item,\s*\.exam-item,\s*\.index-item\s*\{[^}]*display:\s*inline-block;")
+        self.assertIn(".dot-sep::after", css)
         self.assertRegex(css, r"\.footer-k\s*\{[^}]*background:\s*var\(--tag-bg\);")
         self.assertIn("--tag-bg: rgba(255, 255, 255, 0.11);", css)
         self.assertIn("html.apple_client-panel", css)
@@ -332,6 +338,65 @@ class PreferenceXsltTransformTests(unittest.TestCase):
         )
         self.assertIn('class="entry-footer"', out)
         self.assertIn("自定义注记", out)
+
+    def test_footer_atomic_items_upgrade_legacy_dom_without_double_wrapping_new_dom(self):
+        # 1) New export XML already contains atomic wrappers: XSLT must not double-wrap.
+        for xml_input in (self.entry_with_ns, self.entry_no_ns):
+            with self.subTest(mode="new", has_ns="xhtml" in xml_input):
+                out = run_xslt(xml_input)
+                self.assertEqual(out.count('class="inflect-item"'), 3)
+                self.assertEqual(out.count('class="exam-item"'), 2)
+                self.assertEqual(out.count('class="index-item"'), 4)
+                self.assertNotIn('xmlns=""', out)
+
+        # 2) Legacy compiled Body.data flat footer markup: XSLT must wrap atomically & keep lemma links intact.
+        legacy_body = (
+            '<div class="entry-root">'
+            '<header class="entry-header"><h1 class="headword">released</h1></header>'
+            '<div class="lemma-banner"><span class="lemma-arrow">→</span>'
+            '<span class="lemma-label">原型</span>'
+            '<a class="inflect-link" href="x-dictionary:d:release">release</a></div>'
+            '<footer class="entry-footer">'
+            '<div class="footer-row footer-row-inflections"><span class="footer-k">词形</span>'
+            '<span class="footer-v">'
+            '<span class="inflect-role">过去式/分词</span><a class="inflect-link" href="x-dictionary:d:released">released</a>'
+            '<span class="dot-sep">·</span>'
+            '<span class="inflect-role">三单/复数</span><a class="inflect-link" href="x-dictionary:d:releases">releases</a>'
+            '</span></div>'
+            '<div class="footer-row footer-row-exams"><span class="footer-k">大纲</span>'
+            '<span class="footer-v">考研 · CET4 · GRE</span></div>'
+            '<div class="footer-row footer-row-index"><span class="footer-k">索引</span>'
+            '<span class="footer-v">'
+            '<span class="index-ranks">Oxford 3000<span class="dot-sep">·</span>Collins 5★</span>'
+            '<span class="dot-sep index-join">·</span>'
+            '<span class="index-frequency">BNC #1232<span class="dot-sep">·</span>当代语料 #1120</span>'
+            '</span></div></footer></div>'
+        )
+        for with_ns in (True, False):
+            with self.subTest(mode="legacy", with_ns=with_ns):
+                out = run_xslt(wrap_entry(legacy_body, with_ns=with_ns, title="released"))
+                self.assertEqual(out.count('class="inflect-item"'), 2)
+                self.assertIn(
+                    '<span class="inflect-item"><span class="inflect-role">三单/复数</span>'
+                    '<a class="inflect-link" href="x-dictionary:d:releases">releases</a></span>',
+                    out,
+                )
+                # Lemma banner link must remain untouched (not wrapped or dropped).
+                self.assertIn(
+                    '<span class="lemma-label">原型</span>'
+                    '<a class="inflect-link" href="x-dictionary:d:release">release</a>',
+                    out,
+                )
+                self.assertEqual(out.count('class="exam-item"'), 3)
+                self.assertIn(
+                    '<span class="exam-item">考研</span><span class="dot-sep">·</span>'
+                    '<span class="exam-item">CET4</span><span class="dot-sep">·</span>'
+                    '<span class="exam-item">GRE</span>',
+                    out,
+                )
+                self.assertEqual(out.count('class="index-item"'), 4)
+                self.assertIn('<span class="index-item">当代语料 #1120</span>', out)
+                self.assertNotIn('xmlns=""', out)
 
 
 class InstallerCliSmokeTests(unittest.TestCase):

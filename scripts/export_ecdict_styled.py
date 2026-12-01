@@ -431,8 +431,10 @@ def render_inflections_row(
         target = f"x-dictionary:d:{quote(form, safe='')}"
         compact_label = _compact_inflection_label(label)
         parts.append(
+            '<span class="inflect-item">'
             f'<span class="inflect-role">{escape(compact_label)}</span>'
             f'<a class="inflect-link" href={quoteattr(target)}>{escape(form)}</a>'
+            "</span>"
         )
     joined = '<span class="dot-sep">·</span>'.join(parts)
     return (
@@ -446,11 +448,13 @@ def render_exams_row(tags: tuple[str, ...] | list[str]) -> str:
     """Render exam outline tags as a quiet dot-separated footer row."""
     if not tags:
         return ""
-    text = " · ".join(escape(label) for label in tags)
+    joined = '<span class="dot-sep">·</span>'.join(
+        f'<span class="exam-item">{escape(label)}</span>' for label in tags
+    )
     return (
         '<div class="footer-row footer-row-exams">'
         '<span class="footer-k">大纲</span>'
-        f'<span class="footer-v">{text}</span></div>'
+        f'<span class="footer-v">{joined}</span></div>'
     )
 
 
@@ -469,14 +473,14 @@ def render_index_row(
     segments: list[str] = []
     if rank_items:
         ranks_inner = '<span class="dot-sep">·</span>'.join(
-            escape(item) for item in rank_items
+            f'<span class="index-item">{escape(item)}</span>' for item in rank_items
         )
         segments.append(f'<span class="index-ranks">{ranks_inner}</span>')
     if rank_items and freq_items:
         segments.append('<span class="dot-sep index-join">·</span>')
     if freq_items:
         freq_inner = '<span class="dot-sep">·</span>'.join(
-            escape(item) for item in freq_items
+            f'<span class="index-item">{escape(item)}</span>' for item in freq_items
         )
         segments.append(f'<span class="index-frequency">{freq_inner}</span>')
     return (

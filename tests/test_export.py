@@ -61,7 +61,11 @@ class RankAndFrequencyTests(unittest.TestCase):
         self.assertIn("BNC #60", rendered)
         self.assertIn("当代语料 #80", rendered)
         self.assertLess(rendered.index("BNC #60"), rendered.index("当代语料 #80"))
-        self.assertIn("中考 · 高考", rendered)
+        self.assertIn(
+            '<span class="exam-item">中考</span><span class="dot-sep">·</span>'
+            '<span class="exam-item">高考</span>',
+            rendered,
+        )
         self.assertNotIn("-K5", rendered)
 
     def test_render_mdx_partial_frequency_with_dash_placeholders(self):
@@ -70,7 +74,11 @@ class RankAndFrequencyTests(unittest.TestCase):
         self.assertNotIn("BNC", frq_only)
 
         bnc_only = render("sample", "n. 示例\n`4`(中高 -/8906)".encode())
-        self.assertIn("中考 · 高考", bnc_only)
+        self.assertIn(
+            '<span class="exam-item">中考</span><span class="dot-sep">·</span>'
+            '<span class="exam-item">高考</span>',
+            bnc_only,
+        )
         self.assertIn("BNC #8906", bnc_only)
         self.assertNotIn("当代语料", bnc_only)
 

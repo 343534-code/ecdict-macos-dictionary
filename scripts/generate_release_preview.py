@@ -821,20 +821,7 @@ def _render_preview_page(default_theme: str, version: str, prod_css: str) -> str
 
         <div class="font-compare-grid">
           <div>
-            <p class="pane-caption"><span>默认推荐：英衬线 + 中无衬线</span><code>Georgia + PingFang SC 500</code></p>
-            <div class="app-frame compare-app-card">
-              <div class="app-bar">
-                <div class="traffic"><span></span><span></span><span></span></div>
-                <span>PingFang SC · 无衬线正文</span>
-                <span style="width:42px"></span>
-              </div>
-              ${{withClasses(c.html, "entry-style-editorial-sans")}}
-            </div>
-            ${{comparePopoverSans}}
-          </div>
-
-          <div>
-            <p class="pane-caption"><span>可选偏好：全衬线书卷风</span><code>Georgia + Songti SC 700</code></p>
+            <p class="pane-caption"><span>默认推荐：全衬线辞书风</span><code>ui-serif / Songti SC 600</code></p>
             <div class="app-frame compare-app-card">
               <div class="app-bar">
                 <div class="traffic"><span></span><span></span><span></span></div>
@@ -844,6 +831,19 @@ def _render_preview_page(default_theme: str, version: str, prod_css: str) -> str
               ${{withClasses(c.html, "entry-style-editorial-serif")}}
             </div>
             ${{comparePopoverSerif}}
+          </div>
+
+          <div>
+            <p class="pane-caption"><span>可选偏好：现代无衬线</span><code>Georgia + PingFang SC 500</code></p>
+            <div class="app-frame compare-app-card">
+              <div class="app-bar">
+                <div class="traffic"><span></span><span></span><span></span></div>
+                <span>PingFang SC · 无衬线正文</span>
+                <span style="width:42px"></span>
+              </div>
+              ${{withClasses(c.html, "entry-style-editorial-sans")}}
+            </div>
+            ${{comparePopoverSans}}
           </div>
         </div>
       </section>`;

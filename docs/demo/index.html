@@ -29,7 +29,7 @@ html {
   --font-headword: ui-serif, Georgia, "Times New Roman", "Songti SC", "STSong", serif;
   --font-ipa: "Lucida Grande", "Helvetica Neue", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-ui: "Helvetica Neue", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", sans-serif;
-  --font-gloss-serif: "Songti SC", "STSong", ui-serif, Georgia, serif;
+  --font-gloss-serif: ui-serif, "Songti SC", "STSong", Georgia, serif;
   --font-gloss-sans: "PingFang SC", "Hiragino Sans GB", -apple-system, "Helvetica Neue", sans-serif;
 }
 
@@ -53,7 +53,6 @@ body {
   box-sizing: border-box;
   color: var(--fg-primary);
   font-family: var(--font-ui);
-  -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
@@ -76,9 +75,9 @@ d|entry + d|entry {
 .dict-entry {
   display: block;
   box-sizing: border-box;
-  /* Default: editorial-serif (ui-serif/Georgia headword + Songti SC bold gloss) */
+  /* Default: editorial-serif (ui-serif headword + bold Songti SC gloss matching macOS built-in Oxford) */
   --font-gloss: var(--font-gloss-serif);
-  --gloss-weight: 700;
+  --gloss-weight: 600;
   --num-font: var(--font-ui);
 
   padding: 26px 32px 28px;
@@ -91,7 +90,7 @@ d|entry + d|entry {
 
 .entry-style-editorial-serif {
   --font-gloss: var(--font-gloss-serif);
-  --gloss-weight: 700;
+  --gloss-weight: 600;
   --num-font: var(--font-ui);
 }
 
@@ -455,12 +454,13 @@ d|entry + d|entry {
 .footer-row {
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);
-  align-items: baseline;
+  align-items: start;
   column-gap: 8px;
 }
 
 .footer-k {
   display: inline-block;
+  margin-top: 1.5px;
   padding: 1px 6px;
   border: none;
   border-radius: 3px;
@@ -476,6 +476,15 @@ d|entry + d|entry {
 .footer-v {
   color: var(--fg-secondary);
   min-width: 0;
+}
+
+.inflect-item,
+.exam-item,
+.index-item {
+  display: inline-block;
+  vertical-align: top;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .index-frequency {
@@ -505,6 +514,10 @@ a.inflect-link:hover {
 .dot-sep {
   color: var(--fg-dot);
   margin: 0 5px;
+}
+
+.dot-sep::after {
+  content: "\200B";
 }
 
 /* =========================================================================
@@ -637,6 +650,7 @@ a.inflect-link:hover {
 }
 
 .apple_client-panel .footer-k {
+  margin-top: 1px;
   font-size: 10px;
 }
 
@@ -913,7 +927,7 @@ html,body{width:960px;height:800px;margin:0;padding:0!important;background:#1111
 .footer{font:16px -apple-system,'PingFang SC',sans-serif;color:#8e8e93;margin:0}
 </style></head><body><div id="root" data-composition-id="main" data-start="0" data-duration="9" data-width="960" data-height="800">
 <div class="scene-content"><p class="caption"><strong>三指查询 Demo</strong> · v2.0.0 牛津黑白灰排版示意（非系统实机录屏）</p>
-<div class="panel"><p class="brand">ECDICT 简明英汉字典</p><div class="entry-root"><header class="entry-header"><h1 class="headword">release</h1><h3 class="pronunciation"><span class="ipa-unit"><span class="ipa-pipe ipa-pipe-open">|</span><span class="ipa">rɪˈliːs</span><span class="ipa-pipe ipa-pipe-close">|</span></span></h3></header><section class="pos-section"><h2 class="pos-heading"><span class="pos-letter">A.</span>n.<span class="pos-cn">名词</span></h2><ol class="sense-list"><li class="sense-item"><span class="sense-num">①</span><span class="gloss">释放<span class="sep">；</span>发泄<span class="sep">；</span>豁免<span class="sep">；</span>发行<span class="sep">；</span>释放证书</span></li><li class="sense-item"><span class="sense-num">②</span><span class="gloss">发布</span></li></ol></section><section class="pos-section"><h2 class="pos-heading"><span class="pos-letter">B.</span>vt.<span class="pos-cn">及物动词</span></h2><ol class="sense-list"><li class="sense-item single"><span class="gloss">释放<span class="sep">；</span>解除<span class="sep">；</span>放松<span class="sep">；</span>豁免<span class="sep">；</span>免除<span class="sep">；</span>发布<span class="sep">；</span>放弃<span class="sep">；</span>让与</span></li></ol></section><section class="loose-section"><h2 class="loose-heading">领域补充</h2><ul class="loose-list"><li class="loose-item"><span class="domain-tag">(计算机)</span><span class="gloss">版本<span class="sep">；</span>发布</span></li></ul></section><section class="en-block"><h3 class="en-heading">英文释义</h3><ul class="en-list"><li><span class="en-pos">n.</span>merchandise issued for sale or public showing (especially a record or film)</li><li><span class="en-pos">n.</span>a process that liberates or discharges something</li><li><span class="en-pos">n.</span>a device that when pressed will release part of a mechanism</li><li><span class="en-pos">n.</span>activity that frees or expresses creative energy or emotion</li></ul></section><footer class="entry-footer"><div class="footer-row footer-row-inflections"><span class="footer-k">词形</span><span class="footer-v"><span class="inflect-role">过去式/分词</span><a class="inflect-link" href="x-dictionary:d:released">released</a><span class="dot-sep">·</span><span class="inflect-role">现在分词</span><a class="inflect-link" href="x-dictionary:d:releasing">releasing</a><span class="dot-sep">·</span><span class="inflect-role">三单/复数</span><a class="inflect-link" href="x-dictionary:d:releases">releases</a></span></div><div class="footer-row footer-row-exams"><span class="footer-k">大纲</span><span class="footer-v">考研 · CET4 · CET6 · TOEFL · IELTS · GRE</span></div><div class="footer-row footer-row-index"><span class="footer-k">索引</span><span class="footer-v"><span class="index-ranks">Oxford 3000<span class="dot-sep">·</span>Collins 5★</span><span class="dot-sep index-join">·</span><span class="index-frequency">BNC #1232<span class="dot-sep">·</span>当代语料 #1120</span></span></div></footer></div></div>
+<div class="panel"><p class="brand">ECDICT 简明英汉字典</p><div class="entry-root"><header class="entry-header"><h1 class="headword">release</h1><h3 class="pronunciation"><span class="ipa-unit"><span class="ipa-pipe ipa-pipe-open">|</span><span class="ipa">rɪˈliːs</span><span class="ipa-pipe ipa-pipe-close">|</span></span></h3></header><section class="pos-section"><h2 class="pos-heading"><span class="pos-letter">A.</span>n.<span class="pos-cn">名词</span></h2><ol class="sense-list"><li class="sense-item"><span class="sense-num">①</span><span class="gloss">释放<span class="sep">；</span>发泄<span class="sep">；</span>豁免<span class="sep">；</span>发行<span class="sep">；</span>释放证书</span></li><li class="sense-item"><span class="sense-num">②</span><span class="gloss">发布</span></li></ol></section><section class="pos-section"><h2 class="pos-heading"><span class="pos-letter">B.</span>vt.<span class="pos-cn">及物动词</span></h2><ol class="sense-list"><li class="sense-item single"><span class="gloss">释放<span class="sep">；</span>解除<span class="sep">；</span>放松<span class="sep">；</span>豁免<span class="sep">；</span>免除<span class="sep">；</span>发布<span class="sep">；</span>放弃<span class="sep">；</span>让与</span></li></ol></section><section class="loose-section"><h2 class="loose-heading">领域补充</h2><ul class="loose-list"><li class="loose-item"><span class="domain-tag">(计算机)</span><span class="gloss">版本<span class="sep">；</span>发布</span></li></ul></section><section class="en-block"><h3 class="en-heading">英文释义</h3><ul class="en-list"><li><span class="en-pos">n.</span>merchandise issued for sale or public showing (especially a record or film)</li><li><span class="en-pos">n.</span>a process that liberates or discharges something</li><li><span class="en-pos">n.</span>a device that when pressed will release part of a mechanism</li><li><span class="en-pos">n.</span>activity that frees or expresses creative energy or emotion</li></ul></section><footer class="entry-footer"><div class="footer-row footer-row-inflections"><span class="footer-k">词形</span><span class="footer-v"><span class="inflect-item"><span class="inflect-role">过去式/分词</span><a class="inflect-link" href="x-dictionary:d:released">released</a></span><span class="dot-sep">·</span><span class="inflect-item"><span class="inflect-role">现在分词</span><a class="inflect-link" href="x-dictionary:d:releasing">releasing</a></span><span class="dot-sep">·</span><span class="inflect-item"><span class="inflect-role">三单/复数</span><a class="inflect-link" href="x-dictionary:d:releases">releases</a></span></span></div><div class="footer-row footer-row-exams"><span class="footer-k">大纲</span><span class="footer-v"><span class="exam-item">考研</span><span class="dot-sep">·</span><span class="exam-item">CET4</span><span class="dot-sep">·</span><span class="exam-item">CET6</span><span class="dot-sep">·</span><span class="exam-item">TOEFL</span><span class="dot-sep">·</span><span class="exam-item">IELTS</span><span class="dot-sep">·</span><span class="exam-item">GRE</span></span></div><div class="footer-row footer-row-index"><span class="footer-k">索引</span><span class="footer-v"><span class="index-ranks"><span class="index-item">Oxford 3000</span><span class="dot-sep">·</span><span class="index-item">Collins 5★</span></span><span class="dot-sep index-join">·</span><span class="index-frequency"><span class="index-item">BNC #1232</span><span class="dot-sep">·</span><span class="index-item">当代语料 #1120</span></span></span></div></footer></div></div>
 <p class="more">点击「更多」展开领域补充与索引底栏 ↓</p><p class="footer">首屏看释义 · 展开看领域补充、词形、考试大纲与词频索引</p></div></div>
 <script>window.__timelines=window.__timelines||{};const tl=gsap.timeline({paused:true});
 tl.from('.caption',{opacity:0,x:-8,duration:.4,ease:'power2.out'},.1)
