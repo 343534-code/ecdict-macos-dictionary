@@ -99,6 +99,65 @@
 	</xsl:if>
 </xsl:template>
 
+<!-- Normalize WordNet shorthand POS labels inside .en-pos (a./s. -> adj., r. -> adv.) -->
+<xsl:template match="*[contains(concat(' ', normalize-space(@class), ' '), ' en-pos ') and ancestor::*[contains(concat(' ', normalize-space(@class), ' '), ' en-list ')]]">
+	<xsl:copy>
+		<xsl:apply-templates select="@*" />
+		<xsl:variable name="pos" select="normalize-space(.)" />
+		<xsl:choose>
+			<xsl:when test="$pos = 'a.' or $pos = 's.'">adj.</xsl:when>
+			<xsl:when test="$pos = 'r.'">adv.</xsl:when>
+			<xsl:otherwise><xsl:value-of select="$pos" /></xsl:otherwise>
+		</xsl:choose>
+	</xsl:copy>
+</xsl:template>
+
+<!-- Upgrade legacy unparsed WordNet POS prefixes (n/v/s/r/s./r./a. and sibling-guarded a) inside .en-list -->
+<xsl:template match="*[local-name()='li' and not(*) and parent::*[contains(concat(' ', normalize-space(@class), ' '), ' en-list ')]]">
+	<xsl:variable name="raw" select="string(.)" />
+	<xsl:variable name="has-bare-wn" select="boolean(parent::*/*[local-name()='li' and not(*) and (starts-with(., 'n ') or starts-with(., 'v ') or starts-with(., 's ') or starts-with(., 'r '))])" />
+	<xsl:copy>
+		<xsl:apply-templates select="@*" />
+		<xsl:choose>
+			<xsl:when test="starts-with($raw, 'n ') and string-length($raw) &gt; 2">
+				<xsl:element name="span" namespace="{namespace-uri()}"><xsl:attribute name="class">en-pos</xsl:attribute>n.</xsl:element>
+				<xsl:value-of select="substring($raw, 3)" />
+			</xsl:when>
+			<xsl:when test="starts-with($raw, 'v ') and string-length($raw) &gt; 2">
+				<xsl:element name="span" namespace="{namespace-uri()}"><xsl:attribute name="class">en-pos</xsl:attribute>v.</xsl:element>
+				<xsl:value-of select="substring($raw, 3)" />
+			</xsl:when>
+			<xsl:when test="starts-with($raw, 's. ') and string-length($raw) &gt; 3">
+				<xsl:element name="span" namespace="{namespace-uri()}"><xsl:attribute name="class">en-pos</xsl:attribute>adj.</xsl:element>
+				<xsl:value-of select="substring($raw, 4)" />
+			</xsl:when>
+			<xsl:when test="starts-with($raw, 's ') and string-length($raw) &gt; 2">
+				<xsl:element name="span" namespace="{namespace-uri()}"><xsl:attribute name="class">en-pos</xsl:attribute>adj.</xsl:element>
+				<xsl:value-of select="substring($raw, 3)" />
+			</xsl:when>
+			<xsl:when test="starts-with($raw, 'a. ') and string-length($raw) &gt; 3">
+				<xsl:element name="span" namespace="{namespace-uri()}"><xsl:attribute name="class">en-pos</xsl:attribute>adj.</xsl:element>
+				<xsl:value-of select="substring($raw, 4)" />
+			</xsl:when>
+			<xsl:when test="$has-bare-wn and starts-with($raw, 'a ') and string-length($raw) &gt; 2">
+				<xsl:element name="span" namespace="{namespace-uri()}"><xsl:attribute name="class">en-pos</xsl:attribute>adj.</xsl:element>
+				<xsl:value-of select="substring($raw, 3)" />
+			</xsl:when>
+			<xsl:when test="starts-with($raw, 'r. ') and string-length($raw) &gt; 3">
+				<xsl:element name="span" namespace="{namespace-uri()}"><xsl:attribute name="class">en-pos</xsl:attribute>adv.</xsl:element>
+				<xsl:value-of select="substring($raw, 4)" />
+			</xsl:when>
+			<xsl:when test="starts-with($raw, 'r ') and string-length($raw) &gt; 2">
+				<xsl:element name="span" namespace="{namespace-uri()}"><xsl:attribute name="class">en-pos</xsl:attribute>adv.</xsl:element>
+				<xsl:value-of select="substring($raw, 3)" />
+			</xsl:when>
+			<xsl:otherwise>
+				<xsl:value-of select="$raw" />
+			</xsl:otherwise>
+		</xsl:choose>
+	</xsl:copy>
+</xsl:template>
+
 <xsl:template match="*[contains(concat(' ', normalize-space(@class), ' '), ' footer-row-inflections ')]">
 	<xsl:if test="$display-inflections = '1'">
 		<xsl:copy>

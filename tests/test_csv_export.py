@@ -170,6 +170,49 @@ class CsvRenderAndExportTests(unittest.TestCase):
         self.assertIn("a placeholder term", rendered)
         self.assertNotIn('class="en-block"', rendered)
 
+        wordnet_fallback = render_record(
+            DictRecord(word="abbreviated", definition="s cut short in duration")
+        )
+        self.assertIn('<h2 class="pos-heading">adj.<span class="pos-cn">形容词</span></h2>', wordnet_fallback)
+        self.assertIn("cut short in duration", wordnet_fallback)
+
+    def test_render_english_definitions_normalizes_wordnet_pos_and_protects_article_a(self):
+        licence = render_record(
+            DictRecord(
+                word="licence",
+                translation="n. 执照",
+                definition=(
+                    "n excessive freedom; lack of due restraint\n"
+                    "v authorize officially\n"
+                    "s. forsaken by owner\n"
+                    "s free from constraint\n"
+                    "a. facing away from the axis\n"
+                    "a of or relating to licensing\n"
+                    "r. by surprise\n"
+                    "r with competence"
+                ),
+            )
+        )
+        self.assertIn('<li><span class="en-pos">n.</span>excessive freedom; lack of due restraint</li>', licence)
+        self.assertIn('<li><span class="en-pos">v.</span>authorize officially</li>', licence)
+        self.assertIn('<li><span class="en-pos">adj.</span>forsaken by owner</li>', licence)
+        self.assertIn('<li><span class="en-pos">adj.</span>free from constraint</li>', licence)
+        self.assertIn('<li><span class="en-pos">adj.</span>facing away from the axis</li>', licence)
+        self.assertIn('<li><span class="en-pos">adj.</span>of or relating to licensing</li>', licence)
+        self.assertIn('<li><span class="en-pos">adv.</span>by surprise</li>', licence)
+        self.assertIn('<li><span class="en-pos">adv.</span>with competence</li>', licence)
+
+        # Standalone indefinite article "a " must NOT be misclassified as adj.
+        standalone = render_record(
+            DictRecord(
+                word="8o8",
+                translation="n. 一种俱乐部舞蹈",
+                definition="a type of dance popular in clubs",
+            )
+        )
+        self.assertIn("<li>a type of dance popular in clubs</li>", standalone)
+        self.assertNotIn('<span class="en-pos">adj.</span>', standalone)
+
     def test_render_record_renders_lemma_banner_without_empty_footer(self):
         record = DictRecord(
             word="took",

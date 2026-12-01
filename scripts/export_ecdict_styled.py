@@ -586,17 +586,45 @@ def render_exchange_inflections(exchange: ExchangeInfo) -> tuple[str, str]:
     )
 
 
+WORDNET_EN_POS_MAP = {
+    "n": "n.",
+    "v": "v.",
+    "a": "adj.",
+    "s": "adj.",
+    "r": "adv.",
+}
+wordnet_dotted_pos = re.compile(r"^(?P<pos>[nvasr])\.(?![A-Za-z])\s*(?P<body>.+)$")
+wordnet_bare_pos = re.compile(r"^(?P<pos>[nvsr])\s+(?P<body>.+)$")
+wordnet_bare_adj = re.compile(r"^a\s+(?P<body>.+)$")
+
+
+def _parse_english_definition_line(
+    line: str, *, allow_bare_adj: bool = False
+) -> tuple[str | None, str]:
+    """Extract and normalize a WordNet / standard English POS prefix when present."""
+    if match := wordnet_dotted_pos.match(line):
+        return WORDNET_EN_POS_MAP[match.group("pos")], match.group("body").strip()
+    if match := part_of_speech.match(line):
+        raw_pos = match.group("pos").lower()
+        return WORDNET_EN_POS_MAP.get(raw_pos, f"{raw_pos}."), line[match.end():].strip()
+    if match := wordnet_bare_pos.match(line):
+        return WORDNET_EN_POS_MAP[match.group("pos")], match.group("body").strip()
+    if allow_bare_adj and (match := wordnet_bare_adj.match(line)):
+        return "adj.", match.group("body").strip()
+    return None, line
+
+
 def render_english_definitions(definition_text: str) -> str:
     """Render native WordNet English definitions inside an optional detail block."""
     lines = [clean(line) for line in strip_xml_illegal_chars(definition_text).splitlines()]
     lines = [line for line in lines if line]
     if not lines:
         return ""
+    has_bare_wn = any(wordnet_bare_pos.match(line) for line in lines)
     items: list[str] = []
     for line in lines:
-        if match := part_of_speech.match(line):
-            pos = match.group("pos").lower() + "."
-            body = line[match.end():].strip()
+        pos, body = _parse_english_definition_line(line, allow_bare_adj=has_bare_wn)
+        if pos and body:
             items.append(
                 f'<li><span class="en-pos">{escape(pos)}</span>{escape(body)}</li>'
             )
@@ -609,15 +637,30 @@ def render_english_definitions(definition_text: str) -> str:
     )
 
 
-def _split_definition_lines(text: str) -> tuple[dict[str, list[str]], list[str]]:
+def _split_definition_lines(
+    text: str, *, allow_wordnet_pos: bool = False
+) -> tuple[dict[str, list[str]], list[str]]:
     """Split multi-line definitions into POS-grouped and unlabelled senses."""
     pos_groups: dict[str, list[str]] = {}
     plain_senses: list[str] = []
-    for raw_line in strip_xml_illegal_chars(text).splitlines():
-        line = clean(raw_line)
-        if not line:
-            continue
-        if match := part_of_speech.match(line):
+    cleaned_lines = [
+        clean(raw_line)
+        for raw_line in strip_xml_illegal_chars(text).splitlines()
+    ]
+    cleaned_lines = [line for line in cleaned_lines if line]
+    has_bare_wn = allow_wordnet_pos and any(
+        wordnet_bare_pos.match(line) for line in cleaned_lines
+    )
+    for line in cleaned_lines:
+        if allow_wordnet_pos:
+            pos, body = _parse_english_definition_line(line, allow_bare_adj=has_bare_wn)
+            if pos and body:
+                pos_groups.setdefault(pos, []).append(
+                    normalize_definition_punctuation(body)
+                )
+            else:
+                plain_senses.append(normalize_definition_punctuation(line))
+        elif match := part_of_speech.match(line):
             pos = match.group("pos").lower() + "."
             definition = normalize_definition_punctuation(line[match.end():].strip())
             pos_groups.setdefault(pos, []).append(definition)
@@ -739,7 +782,9 @@ def render_record(record: DictRecord) -> str:
 
     has_chinese = bool(record.translation.strip())
     primary_text = record.translation if has_chinese else record.definition
-    pos_groups, plain_senses = _split_definition_lines(primary_text)
+    pos_groups, plain_senses = _split_definition_lines(
+        primary_text, allow_wordnet_pos=not has_chinese
+    )
 
     en_block = (
         render_english_definitions(record.definition)

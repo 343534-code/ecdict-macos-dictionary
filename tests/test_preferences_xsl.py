@@ -432,6 +432,51 @@ class PreferenceXsltTransformTests(unittest.TestCase):
                 self.assertIn('<span class="index-item">当代语料 #1120</span>', out)
                 self.assertNotIn('xmlns=""', out)
 
+    def test_english_definitions_xslt_normalizes_legacy_wordnet_pos_safely(self):
+        legacy_mixed = (
+            '<div class="entry-root">'
+            '<header class="entry-header"><h1 class="headword">licence</h1></header>'
+            '<section class="en-block"><h3 class="en-heading">英文释义</h3><ul class="en-list">'
+            '<li>n excessive freedom</li>'
+            '<li>v authorize officially</li>'
+            '<li>s. forsaken by owner</li>'
+            '<li>s free from constraint</li>'
+            '<li><span class="en-pos">a.</span>facing away</li>'
+            '<li>a of or relating to licensing</li>'
+            '<li>r. by surprise</li>'
+            '<li>r with competence</li>'
+            '</ul></section></div>'
+        )
+        for with_ns in (True, False):
+            with self.subTest(case="mixed", with_ns=with_ns):
+                out = run_xslt(
+                    wrap_entry(legacy_mixed, with_ns=with_ns, title="licence"),
+                    {"display-endef": "1"},
+                )
+                self.assertIn('<li><span class="en-pos">n.</span>excessive freedom</li>', out)
+                self.assertIn('<li><span class="en-pos">v.</span>authorize officially</li>', out)
+                self.assertIn('<li><span class="en-pos">adj.</span>forsaken by owner</li>', out)
+                self.assertIn('<li><span class="en-pos">adj.</span>free from constraint</li>', out)
+                self.assertIn('<li><span class="en-pos">adj.</span>facing away</li>', out)
+                self.assertIn('<li><span class="en-pos">adj.</span>of or relating to licensing</li>', out)
+                self.assertIn('<li><span class="en-pos">adv.</span>by surprise</li>', out)
+                self.assertIn('<li><span class="en-pos">adv.</span>with competence</li>', out)
+                self.assertNotIn('xmlns=""', out)
+
+        legacy_article = (
+            '<div class="entry-root">'
+            '<header class="entry-header"><h1 class="headword">8o8</h1></header>'
+            '<section class="en-block"><h3 class="en-heading">英文释义</h3><ul class="en-list">'
+            '<li>a type of dance popular in clubs</li>'
+            '</ul></section></div>'
+        )
+        out_art = run_xslt(
+            wrap_entry(legacy_article, with_ns=True, title="8o8"),
+            {"display-endef": "1"},
+        )
+        self.assertIn("<li>a type of dance popular in clubs</li>", out_art)
+        self.assertNotIn('class="en-pos"', out_art)
+
 
 class InstallerCliSmokeTests(unittest.TestCase):
     def _make_fake_bundle(self, directory: Path, version: str) -> Path:
