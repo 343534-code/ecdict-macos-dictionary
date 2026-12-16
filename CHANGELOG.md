@@ -2,6 +2,23 @@
 
 本文件汇总 ECDICT macOS Dictionary 各发布版本的主要变更。各版本的完整发布说明、安装指引与 SHA-256 校验值见 [`docs/releases/`](docs/releases/)。
 
+## [v2.0.0] - 2026-12-16
+
+完整发布说明：[RELEASE_NOTES_v2.0.0.md](docs/releases/RELEASE_NOTES_v2.0.0.md)
+
+### 新增
+- 全新 Apple 原生精装辞书风 UI（牛津黑白灰四级明暗层级、无硬编码页面背景、深色柔和前景与三指查询毛玻璃对比度校调、`ui-serif` 500 Medium 衬线词头、纯牛津竖线 SF `ss07` IPA 音标、`halt` 光学收紧中文分号与 Style C 静默底栏标签）。
+- 升级原生 macOS 词典偏好设置至 `version=4`：新增「排版风格」（默认 `Songti SC` 全衬线辞书风 / 可选 `PingFang SC` 现代无衬线正文）、「排版密度」（标准 / 紧凑，完整窗口与三指查询浮窗均生效）及「次要『网络』释义」开关（仅含网络释义的词条始终保留，避免空白）。
+- 升级 `scripts/install.sh`：`--status` 增加与远端 GitHub Latest Release 版本对比（离线优雅降级），新增 `--version <tag>` 指定版本安装及 `--open` / `--no-open` 与交互式启动「词典」引导。
+- 升级多词条交互式本地预览矩阵（`scripts/generate_release_preview.py` 与 `docs/layout-preview*-vnext.html`），并同步重构双语 README 与 `docs/lookup-preview.md`。
+
+### 修复与改进
+- 彻底废除旧版 CSS `order` 续行拆分，改用语义嵌套词性归组；三指查询浮窗采用弹性词性列宽，长词性不与释义相撞，无词性词条不再凭空显示虚线与“领域补充”标题。
+- 补全 `un.` / `na.` / `suff.` / `ph.` / `vbl.` 高频词性识别及常见词性中文辅助注释；学科缩写展开扩展至 15 种（新增 `[数]`/`[财]`/`[植]`/`[动]`/`[昆]`），行首已知领域/来源标签渲染为牛津式柔括注；移除双变体音标强行标注“英/美”的推断。
+- 规范化 WordNet 英文释义中无点与简写词性（`n`/`v`/`a`/`s`/`r` → `n.`/`v.`/`adj.`/`adv.`），将英文释义偏好键修正为 `display-endef` 以兼容 Apple `SetPrefs.js`。
+- 强化 XSLT 1.0 空容器与排版防护：底栏全关或全空时整块省略底栏与分割线，隐藏次要 `[网络]` 后若领域补充节为空则整块省略，索引行单边开关无残留分隔点，底栏词形/大纲/索引单项防止跨行劈裂。
+- 按 v2.0 辞书风格重写词典内置 `front_back_matter` 前言与附录页。
+
 ## [v1.3.0] - 2026-11-29
 
 完整发布说明：[RELEASE_NOTES_v1.3.0.md](docs/releases/RELEASE_NOTES_v1.3.0.md)
@@ -72,6 +89,7 @@
 - 支持在 macOS Dictionary.app、右键“查询”与触控板三指轻点中使用。
 - 结构化展示词头、音标、词性、中文释义及词频/考试标签，同时提供上游 MDX 文件下载。
 
+[v2.0.0]: https://github.com/343534-code/ecdict-macos-dictionary/releases/tag/v2.0.0
 [v1.3.0]: https://github.com/343534-code/ecdict-macos-dictionary/releases/tag/v1.3.0
 [v1.2.1]: https://github.com/343534-code/ecdict-macos-dictionary/releases/tag/v1.2.1
 [v1.1.1]: https://github.com/343534-code/ecdict-macos-dictionary/releases/tag/v1.1.1

@@ -2,24 +2,56 @@
 <html xmlns="http://www.w3.org/1999/xhtml">
 	<head>
 		<meta http-equiv="content-type" content="text/html; charset=UTF-8" />
+		<style type="text/css">
+			body {
+				font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+				font-size: 12px;
+				line-height: 1.65;
+			}
+			.pref-heading {
+				display: inline-block;
+				font-weight: 600;
+				margin: 3px 0 1px;
+			}
+			.pref-sub {
+				display: inline-block;
+				font-weight: 500;
+				margin: 4px 0 0;
+				opacity: 0.78;
+			}
+			hr {
+				border: 0;
+				border-top: 1px solid rgba(128, 128, 128, 0.25);
+				margin: 8px 0;
+			}
+		</style>
 	</head>
 	<body>
 		<div id="copyright"></div>
 		<hr />
 		<div class="query">
-			<input type="hidden" name="version" value="2" />
+			<input type="hidden" name="version" value="4" />
 		</div>
 		<div class="query">
-			音标 / Pronunciation:<br />
-			<input type="radio" name="pronunciation" value="0">显示国际音标（IPA）</input><br />
-			<input type="radio" name="pronunciation" value="1">隐藏音标</input><br />
+			<span class="pref-heading">外观与排版 / Appearance &amp; Typography</span><br />
+			<span class="pref-sub">排版风格 / Typography:</span><br />
+			<label><input type="radio" name="typography" value="0" /> 全衬线辞书风（Songti SC 宋体正文，默认推荐）</label><br />
+			<label><input type="radio" name="typography" value="1" /> 现代无衬线正文（PingFang SC 无衬线）</label><br />
+			<span class="pref-sub">排版密度 / Density:</span><br />
+			<label><input type="radio" name="density" value="0" /> 标准（默认）</label><br />
+			<label><input type="radio" name="density" value="1" /> 紧凑（高信息密度速查）</label><br />
 			<hr />
-			附加信息 / Display Details:<br />
-			<input type="checkbox" name="display" value="ranks">评级徽章（Oxford 3000 / Collins 星级）</input><br />
-			<input type="checkbox" name="display" value="en-def">英文释义（WordNet 原文）</input><br />
-			<input type="checkbox" name="display" value="inflections">词形变化与原型跳转</input><br />
-			<input type="checkbox" name="display" value="exams">考试大纲标签（中考 / 高考 / 四六级等）</input><br />
-			<input type="checkbox" name="display" value="frequency">语料库词频排名（BNC / 当代语料）</input><br />
+			<span class="pref-heading">音标 / Pronunciation</span><br />
+			<label><input type="radio" name="pronunciation" value="0" /> 显示国际音标（IPA）</label><br />
+			<label><input type="radio" name="pronunciation" value="1" /> 隐藏音标</label><br />
+			<hr />
+			<span class="pref-heading">释义与详情 / Definitions &amp; Details</span><br />
+			<label><input type="checkbox" name="display" value="web" /> 次要「网络」释义（仅含网络释义的词条始终保留）</label><br />
+			<label><input type="checkbox" name="display" value="ranks" /> 词汇评级（Oxford 3000 / Collins 星级）</label><br />
+			<label><input type="checkbox" name="display" value="endef" /> 英文释义（WordNet 原文）</label><br />
+			<label><input type="checkbox" name="display" value="inflections" /> 词形变化与原型跳转</label><br />
+			<label><input type="checkbox" name="display" value="exams" /> 考试大纲标签（中考 / 高考 / 四六级等）</label><br />
+			<label><input type="checkbox" name="display" value="frequency" /> 语料库词频排名（BNC / 当代语料）</label><br />
 		</div>
 	</body>
 </html>
