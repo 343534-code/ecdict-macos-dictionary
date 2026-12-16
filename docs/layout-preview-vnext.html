@@ -43,7 +43,7 @@ html {
 
   /* Typography tokens (matches macOS built-in Oxford English-Chinese style) */
   --font-headword: ui-serif, Georgia, "Times New Roman", "Songti SC", "STSong", serif;
-  --font-ipa: "Lucida Grande", "Helvetica Neue", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-ipa: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Lucida Grande", sans-serif;
   --font-ui: "Helvetica Neue", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", sans-serif;
   --font-gloss-serif: ui-serif, "Songti SC", "STSong", Georgia, serif;
   --font-gloss-sans: "PingFang SC", "Hiragino Sans GB", -apple-system, "Helvetica Neue", sans-serif;
@@ -51,15 +51,15 @@ html {
 
 @media (prefers-color-scheme: dark) {
   :root {
-    /* Dark mode 4-level Oxford monochrome tokens (softened ~86% off-white primary) */
-    --fg-primary: rgb(224, 224, 224);
-    --fg-secondary: rgb(154, 154, 154);
-    --fg-tertiary: rgb(104, 104, 104);
+    /* Dark mode 4-level Oxford monochrome tokens (calibrated ~95% crisp primary paired with 500 Medium headword) */
+    --fg-primary: rgb(242, 242, 242);
+    --fg-secondary: rgb(160, 160, 160);
+    --fg-tertiary: rgb(112, 112, 112);
     --fg-rule: rgb(61, 61, 61);
     --fg-dot: rgb(88, 88, 88);
 
     --tag-bg: rgba(255, 255, 255, 0.11);
-    --tag-fg: rgba(255, 255, 255, 0.72);
+    --tag-fg: rgba(255, 255, 255, 0.76);
   }
 }
 
@@ -91,9 +91,9 @@ d|entry + d|entry {
 .dict-entry {
   display: block;
   box-sizing: border-box;
-  /* Default: editorial-serif (ui-serif headword + bold Songti SC gloss matching macOS built-in Oxford) */
+  /* Default: editorial-serif (ui-serif 500 headword + bold Songti SC gloss matching macOS built-in Oxford) */
   --font-gloss: var(--font-gloss-serif);
-  --gloss-weight: 600;
+  --gloss-weight: 500;
   --num-font: var(--font-ui);
 
   padding: 26px 32px 28px;
@@ -101,13 +101,14 @@ d|entry + d|entry {
   font-family: var(--font-ui);
   font-size: 14.5px;
   line-height: 1.54;
+  font-feature-settings: "halt";
   text-rendering: optimizeLegibility;
 }
 
 .entry-root.entry-style-editorial-serif,
 .entry-style-editorial-serif {
   --font-gloss: var(--font-gloss-serif);
-  --gloss-weight: 600;
+  --gloss-weight: 500;
   --num-font: var(--font-ui);
 }
 
@@ -138,8 +139,8 @@ d|entry + d|entry {
 .entry-header h1 {
   margin: 0;
   font-family: var(--font-headword);
-  font-size: 24px;
-  font-weight: 700;
+  font-size: 23px;
+  font-weight: 500;
   line-height: 1.2;
   letter-spacing: 0;
   color: var(--fg-primary);
@@ -156,6 +157,7 @@ d|entry + d|entry {
   font-weight: 400;
   line-height: 1.35;
   color: var(--fg-secondary);
+  font-feature-settings: "ss07";
   font-variant-ligatures: none;
   font-synthesis: none;
 }
@@ -163,7 +165,7 @@ d|entry + d|entry {
 .ipa {
   font-family: var(--font-ipa);
   color: var(--fg-secondary);
-  letter-spacing: 0.01em;
+  letter-spacing: 0;
 }
 
 .ipa-unit {
@@ -281,19 +283,20 @@ d|entry + d|entry {
   font-size: 15.5px;
   font-weight: var(--gloss-weight);
   color: var(--fg-primary);
-  letter-spacing: 0.01em;
+  letter-spacing: 0;
   line-height: 1.56;
+  font-feature-settings: "halt";
   line-break: strict;
   word-break: normal;
 }
 
-/* Fullwidth Chinese semicolon optical tightening (CoreText Songti / PingFang metrics) */
+/* Fullwidth Chinese semicolon optical centering (CoreText Songti / PingFang metrics) */
 .gloss .sep {
   font-family: inherit;
   font-weight: 400;
   color: var(--fg-tertiary);
-  margin-left: -0.10em;
-  margin-right: -0.40em;
+  margin-left: 0;
+  margin-right: -0.22em;
 }
 
 /* =========================================================================
@@ -509,11 +512,11 @@ a.inflect-link:hover {
 
 .apple_client-panel .headword,
 .apple_client-panel .entry-header h1 {
-  font-size: 18.5px;
+  font-size: 17.5px;
 }
 
 .apple_client-panel .pronunciation {
-  font-size: 12.5px;
+  font-size: 13px;
 }
 
 .apple_client-panel .lemma-banner {
@@ -521,10 +524,10 @@ a.inflect-link:hover {
   font-size: 11.5px;
 }
 
-/* Short POS stays aligned at 32px; long POS (conj./prep./interj.) expands cleanly */
+/* Short POS stays aligned at 26px; long POS (conj./prep./interj.) expands cleanly */
 .apple_client-panel .pos-section {
   display: grid;
-  grid-template-columns: minmax(32px, max-content) minmax(0, 1fr);
+  grid-template-columns: minmax(26px, max-content) minmax(0, 1fr);
   column-gap: 6px;
   align-items: baseline;
 }
@@ -538,7 +541,7 @@ a.inflect-link:hover {
   font-family: var(--font-headword);
   font-style: italic;
   font-size: 12.5px;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--fg-secondary);
 }
 
@@ -635,13 +638,13 @@ html.apple_client-panel {
 
 @media (prefers-color-scheme: dark) {
   html.apple_client-panel {
-    --fg-primary: rgba(255, 255, 255, 0.86);
-    --fg-secondary: rgba(255, 255, 255, 0.62);
-    --fg-tertiary: rgba(255, 255, 255, 0.44);
+    --fg-primary: rgba(255, 255, 255, 0.95);
+    --fg-secondary: rgba(255, 255, 255, 0.66);
+    --fg-tertiary: rgba(255, 255, 255, 0.46);
     --fg-rule: rgba(255, 255, 255, 0.20);
     --fg-dot: rgba(255, 255, 255, 0.34);
     --tag-bg: rgba(255, 255, 255, 0.11);
-    --tag-fg: rgba(255, 255, 255, 0.72);
+    --tag-fg: rgba(255, 255, 255, 0.78);
   }
 }
 
@@ -697,7 +700,7 @@ html.apple_client-panel a.inflect-link {
   font-family: var(--font-headword);
   font-style: italic;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .entry-root.entry-density-compact .pos-letter,
@@ -804,7 +807,7 @@ html.apple_client-panel a.inflect-link {
 }
 
 .apple_client-panel .entry-root.entry-density-compact .pos-section {
-  grid-template-columns: minmax(28px, max-content) minmax(0, 1fr);
+  grid-template-columns: minmax(24px, max-content) minmax(0, 1fr);
   column-gap: 5px;
 }
 
@@ -1090,13 +1093,13 @@ div.entry-header {
      ===================================================================== */
   html[data-preview-theme="dark"] {
     color-scheme: dark;
-    --fg-primary: rgb(224, 224, 224);
-    --fg-secondary: rgb(154, 154, 154);
-    --fg-tertiary: rgb(104, 104, 104);
+    --fg-primary: rgb(242, 242, 242);
+    --fg-secondary: rgb(160, 160, 160);
+    --fg-tertiary: rgb(112, 112, 112);
     --fg-rule: rgb(61, 61, 61);
     --fg-dot: rgb(88, 88, 88);
     --tag-bg: rgba(255, 255, 255, 0.11);
-    --tag-fg: rgba(255, 255, 255, 0.72);
+    --tag-fg: rgba(255, 255, 255, 0.76);
 
     --shell-bg: #111113;
     --shell-bar: rgba(28, 28, 30, 0.92);
@@ -1613,7 +1616,7 @@ div.entry-header {
 
         <div class="font-compare-grid">
           <div>
-            <p class="pane-caption"><span>默认推荐：全衬线辞书风</span><code>ui-serif / Songti SC 600</code></p>
+            <p class="pane-caption"><span>默认推荐：全衬线辞书风</span><code>ui-serif / Songti SC 500</code></p>
             <div class="app-frame compare-app-card">
               <div class="app-bar">
                 <div class="traffic"><span></span><span></span><span></span></div>

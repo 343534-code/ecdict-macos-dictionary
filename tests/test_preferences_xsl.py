@@ -161,24 +161,26 @@ class PreferenceContractTests(unittest.TestCase):
         self.assertNotIn(".pos-continuation", css)
         self.assertNotRegex(css, r"(?<![A-Za-z-])order\s*:")
         # Mandatory edge-case fixes.
-        self.assertIn("minmax(32px, max-content) minmax(0, 1fr)", css)
+        self.assertIn("minmax(26px, max-content) minmax(0, 1fr)", css)
         self.assertIn(".pos-section + .loose-section", css)
         self.assertRegex(css, r"\.loose-item\s*\{\s*display:\s*block;\s*\}")
         self.assertRegex(css, r"\.domain-tag\s*\{[^}]*margin-right:\s*6px;")
         # Production .en-block must stay visible when XSLT emits it.
         self.assertRegex(css, r"\.en-block\s*\{[^}]*display:\s*block;")
-        # Oxford full-window margins, ui-serif bold Songti default (no antialiased thinning),
-        # Style C footer key tag, atomic footer wrapping, and Look Up dark contrast.
+        # Oxford full-window margins, ui-serif 500 headword & bold Songti default (no antialiased thinning),
+        # Apple SF ss07 IPA, halt punctuation, Style C footer key tag, atomic wrapping, and Look Up contrast.
         self.assertIn("padding: 26px 32px 28px;", css)
         self.assertIn("--font-gloss-serif: ui-serif,", css)
+        self.assertIn('font-feature-settings: "ss07";', css)
+        self.assertIn('font-feature-settings: "halt";', css)
         self.assertNotIn("-webkit-font-smoothing: antialiased;", css)
         self.assertRegex(css, r"\.footer-row\s*\{[^}]*grid-template-columns:\s*max-content minmax\(0, 1fr\);")
         self.assertRegex(css, r"\.footer-row\s*\{[^}]*align-items:\s*start;")
         self.assertRegex(css, r"\.inflect-item,\s*\.exam-item,\s*\.index-item\s*\{[^}]*display:\s*inline-block;")
         self.assertIn(".dot-sep::after", css)
         self.assertRegex(css, r"\.footer-k\s*\{[^}]*background:\s*var\(--tag-bg\);")
-        self.assertIn("--fg-primary: rgb(224, 224, 224);", css)
-        self.assertIn("--fg-primary: rgba(255, 255, 255, 0.86);", css)
+        self.assertIn("--fg-primary: rgb(242, 242, 242);", css)
+        self.assertIn("--fg-primary: rgba(255, 255, 255, 0.95);", css)
         self.assertIn("--tag-bg: rgba(255, 255, 255, 0.11);", css)
         self.assertIn("html.apple_client-panel", css)
         # Compact density overrides must follow both base and .apple_client-panel defaults.

@@ -298,13 +298,13 @@ def _render_preview_page(default_theme: str, version: str, prod_css: str) -> str
      ===================================================================== */
   html[data-preview-theme="dark"] {{
     color-scheme: dark;
-    --fg-primary: rgb(224, 224, 224);
-    --fg-secondary: rgb(154, 154, 154);
-    --fg-tertiary: rgb(104, 104, 104);
+    --fg-primary: rgb(242, 242, 242);
+    --fg-secondary: rgb(160, 160, 160);
+    --fg-tertiary: rgb(112, 112, 112);
     --fg-rule: rgb(61, 61, 61);
     --fg-dot: rgb(88, 88, 88);
     --tag-bg: rgba(255, 255, 255, 0.11);
-    --tag-fg: rgba(255, 255, 255, 0.72);
+    --tag-fg: rgba(255, 255, 255, 0.76);
 
     --shell-bg: #111113;
     --shell-bar: rgba(28, 28, 30, 0.92);
@@ -821,7 +821,7 @@ def _render_preview_page(default_theme: str, version: str, prod_css: str) -> str
 
         <div class="font-compare-grid">
           <div>
-            <p class="pane-caption"><span>默认推荐：全衬线辞书风</span><code>ui-serif / Songti SC 600</code></p>
+            <p class="pane-caption"><span>默认推荐：全衬线辞书风</span><code>ui-serif / Songti SC 500</code></p>
             <div class="app-frame compare-app-card">
               <div class="app-bar">
                 <div class="traffic"><span></span><span></span><span></span></div>
@@ -965,13 +965,13 @@ def _render_demo_page(version: str, prod_css: str) -> str:
         + prod_css
         + """
 :root {
-  --fg-primary: rgba(255, 255, 255, 0.86);
-  --fg-secondary: rgba(255, 255, 255, 0.62);
-  --fg-tertiary: rgba(255, 255, 255, 0.44);
+  --fg-primary: rgba(255, 255, 255, 0.95);
+  --fg-secondary: rgba(255, 255, 255, 0.66);
+  --fg-tertiary: rgba(255, 255, 255, 0.46);
   --fg-rule: rgba(255, 255, 255, 0.20);
   --fg-dot: rgba(255, 255, 255, 0.34);
   --tag-bg: rgba(255, 255, 255, 0.11);
-  --tag-fg: rgba(255, 255, 255, 0.72);
+  --tag-fg: rgba(255, 255, 255, 0.78);
 }
 *{box-sizing:border-box}
 html,body{width:960px;height:800px;margin:0;padding:0!important;background:#111113;color:#d1d1d6;overflow:hidden}
