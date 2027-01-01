@@ -46,6 +46,13 @@ BENCHMARK_ANCHORS: tuple[str, ...] = (
     "depreciation", "address", "subject",
 )
 
+# Issue #9 academic etymology benchmarks included in the 500-word Sample Edition
+SAMPLE500_EXTRA_ANCHORS: tuple[str, ...] = (
+    "paleontology", "anthropology", "archaeology", "autobiography", "hypothesis",
+)
+SAMPLE500_ANCHORS: tuple[str, ...] = BENCHMARK_ANCHORS + SAMPLE500_EXTRA_ANCHORS
+CURATED_TIER4_ANCHORS: frozenset[str] = frozenset({"paleontology"})
+
 DOMAIN_GROUPS: tuple[tuple[str, frozenset[str], int, int], ...] = (
     # (label, domain tags, sample500_quota, sample50_quota)
     ("domain_cs", frozenset({"计"}), 25, 2),
@@ -249,14 +256,16 @@ def select_pro_tiers(rows: Iterable[tuple[int, dict[str, str]]]) -> tuple[list[l
             tiers[2].append(item)
             seen.add(item["word"])
 
-    # Tier 4: GRE AND (Collins >= 2★ OR (BNC <= 15k AND frq <= 15k))
+    # Tier 4: GRE AND (Collins >= 2★ OR (BNC <= 15k AND frq <= 15k)), plus curated Issue #9 academic anchors
     for item in candidates:
         if item["word"] in seen:
             continue
         bnc, frq = item["bnc"], item["frq"]
-        if "gre" in item["tags"] and (
-            (item["collins"] or 0) >= 2
-            or (bnc is not None and bnc <= 15000 and frq is not None and frq <= 15000)
+        if item["word"] in CURATED_TIER4_ANCHORS or (
+            "gre" in item["tags"] and (
+                (item["collins"] or 0) >= 2
+                or (bnc is not None and bnc <= 15000 and frq is not None and frq <= 15000)
+            )
         ):
             tiers[3].append(item)
             seen.add(item["word"])
@@ -381,13 +390,13 @@ def select_sample50(pro_ranked: list[dict]) -> tuple[list[dict], dict[str, int]]
 
 
 def select_sample500(pro_ranked: list[dict]) -> tuple[list[dict], dict[str, int]]:
-    """500-word Sample Edition: 20 anchors + 130 poly verbs + 150 exam + 100 domain + 100 edge."""
+    """500-word Sample Edition: 25 anchors (incl. paleontology) + 125 poly verbs + 150 exam + 100 domain + 100 edge."""
     by_word = {item["word"]: item for item in pro_ranked}
     selected: list[dict] = []
     used: set[str] = set()
     counts: dict[str, int] = {}
 
-    _add_bucket(selected, used, counts, [by_word[w] for w in BENCHMARK_ANCHORS if w in by_word], 20, "0_anchors")
+    _add_bucket(selected, used, counts, [by_word[w] for w in SAMPLE500_ANCHORS if w in by_word], 25, "0_anchors")
 
     poly_verbs = sorted(
         [
@@ -398,7 +407,7 @@ def select_sample500(pro_ranked: list[dict]) -> tuple[list[dict], dict[str, int]
         ],
         key=lambda x: (x["bnc"] or 999999, -x["trans_lines"], x["word"]),
     )
-    _add_bucket(selected, used, counts, poly_verbs, 130, "1_polysemous_verbs")
+    _add_bucket(selected, used, counts, poly_verbs, 125, "1_polysemous_verbs")
 
     no_ph = sorted(
         [x for x in pro_ranked if not x["has_phonetic"] and not x["is_func"]],

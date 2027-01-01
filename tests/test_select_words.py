@@ -44,14 +44,15 @@ class SelectWordsTests(unittest.TestCase):
             (6, _row("goodgre", bnc="13000", frq="14000", tag="gre")),
             (7, _row("dualrank", bnc="8000", frq="9000")),
             (8, _row("onesidegre", bnc="16000", frq="8000", tag="gre", collins="1")),
+            (9, _row("paleontology", bnc="0", frq="22667", tag="gre", trans="n. 古生物学\\n[医] 古生物学")),
         ]
         tiers, ranked = select_pro_tiers(rows)
         words_by_tier = [{x["word"] for x in t} for t in tiers]
         self.assertEqual(words_by_tier[0], {"release"})
         self.assertEqual(words_by_tier[1], {"compiler", "dualrank"})
         self.assertEqual(words_by_tier[2], {"depreciation"})
-        # Both cache (BNC 10655 <= 15k & frq 8893 <= 15k) and goodgre enter Tier 4
-        self.assertEqual(words_by_tier[3], {"cache", "goodgre"})
+        # cache (BNC<=15k & frq<=15k), goodgre, and curated Issue #9 anchor paleontology enter Tier 4
+        self.assertEqual(words_by_tier[3], {"cache", "goodgre", "paleontology"})
         # Unranked pure GRE and single-side-only GRE (BNC > 15k, Collins=1) are excluded
         self.assertNotIn("obscuregre", {x["word"] for x in ranked})
         self.assertNotIn("onesidegre", {x["word"] for x in ranked})

@@ -1,4 +1,4 @@
-"""Validate v2.0/v2.1 candidates and report review needs; never approve or import them."""
+"""Validate v2.0/v2.1/v2.2 candidates and report review needs; never approve or import them."""
 
 from __future__ import annotations
 
@@ -76,7 +76,7 @@ def validate_candidate(payload: dict) -> dict:
         collocations = sense.get("collocations")
         if collocations is not None:
             if schema_version == "2.0":
-                raise SemanticValidationError("collocations require schema_version 2.1")
+                raise SemanticValidationError("collocations require schema_version 2.1 or 2.2")
             seen_phrases = set()
             for item in collocations:
                 phrase = item["phrase"].strip()
@@ -93,8 +93,29 @@ def validate_candidate(payload: dict) -> dict:
         raise SemanticValidationError(
             "at most one bilingual example per entry"
             if max_examples == 1
-            else "at most two bilingual examples per entry in schema 2.1"
+            else "at most two bilingual examples per entry in schema 2.1/2.2"
         )
+    if "etymology" in entry:
+        if schema_version in ("2.0", "2.1"):
+            raise SemanticValidationError("etymology requires schema_version 2.2")
+        etymology = entry["etymology"]
+        if etymology is not None:
+            seen_parts = set()
+            for item in etymology["parts"]:
+                part_text = item["part"].strip()
+                if not WORD.search(part_text):
+                    raise SemanticValidationError("etymology part must contain Latin/English letters")
+                if not re.search(r"[\u3400-\u9fff]", item["meaning"]):
+                    raise SemanticValidationError("etymology part meaning requires Chinese text")
+                key = (item["kind"], _canonical(part_text))
+                if key in seen_parts:
+                    raise SemanticValidationError("duplicate etymology part within entry")
+                seen_parts.add(key)
+            summary = etymology["summary"].strip()
+            if not re.search(r"[\u3400-\u9fff]", summary):
+                raise SemanticValidationError("etymology summary requires Chinese text")
+            if len(summary) > 180:
+                raise SemanticValidationError("etymology summary must be at most 180 characters")
     return entry
 
 
@@ -133,7 +154,7 @@ def assess_candidate(payload: dict, *, raw_entries: dict[str, dict] | None = Non
         "review_reasons": reasons,
         "review_checks": ["sense_boundaries", "example_matches_sense", "source_metadata_accuracy",
                           "definition_originality", "pronunciation_accuracy", "learning_priority",
-                          "native_lookup_layout"],
+                          "native_lookup_layout", "etymology_accuracy"],
     }
 
 

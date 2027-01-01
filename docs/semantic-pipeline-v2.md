@@ -1,6 +1,6 @@
-# Phase 3：离线语义请求、确定性选词与本地审核工作台（v2.1）
+# Phase 3：离线语义请求、确定性选词、分块与本地审核工作台（v2.2）
 
-`semantic_cleanup/pipeline_v2.py` 接通已校验的 Phase 1 原始快照与 Phase 2 `schema-v2.1` 候选契约（`PROMPT_VERSION = "semantic-v2-2"`）。配合 `semantic_cleanup/select_words.py`（确定性分层选词）与 `semantic_cleanup/review_workbench.py`（零依赖本地 `127.0.0.1` 审核与排版预览台），形成 100% 离线、哈希验签的请求准备、候选回收与人工签字闭环；全链路不提供网络客户端，不调用外部 AI，不写入生产 SQLite 或词典。
+`semantic_cleanup/pipeline_v2.py` 接通已校验的 Phase 1 原始快照与 Phase 2 `schema-v2.2` 候选契约（`PROMPT_VERSION = "semantic-v2-3"`）。配合 `semantic_cleanup/select_words.py`（确定性分层选词）与 `semantic_cleanup/review_workbench.py`（零依赖本地 `127.0.0.1` 审核与排版预览台），形成 100% 离线、支持分块切分与合并、哈希验签的请求准备、候选回收与人工签字闭环；全链路不提供网络客户端，不调用外部 AI，不写入生产 SQLite 或词典。
 
 ## 数据流
 
@@ -34,7 +34,7 @@ python3 -m semantic_cleanup.pipeline_v2 prepare PATH_TO_SNAPSHOT PATH_TO_NEW_REQ
 
 ## 模型输出与本地字段
 
-模型只允许返回 `senses`。本地提供词头、音标、词形、考试和词频，组装 provenance；响应夹带其他字段会被拒绝。
+模型只允许返回 `senses` 与可选的词条级 `etymology`（`null` 或透明构词对象）。本地提供词头、音标、词形、考试和词频，组装 provenance；响应夹带其他任意字段（如词频、音标、approved）会被拒绝。`PROMPT_VERSION = "semantic-v2-3"` 明确要求：① 按真实高频义项自然覆盖（常见词通常 2–5 义，不得为压缩到 3 义而遗漏核心义）；② `domain` 仅用于纯专业学科义项，通用日常义必须为 `null`；③ 单音节基础词或不透明词源必须输出 `"etymology": null`，严禁机械切分或伪词源。
 
 - 字符串排名转为数字；CSV 中合法的无排名哨兵 `"0"` / `0` 静音映射为 `null`（不触发虚假无效警告，依然绝不解释为第 1 名）；其他未知值与非法值归为 `null` 并保留 `*_unavailable_or_invalid` 警告。
 - `frq`（当代语料）与 `coca`、`bnc` 保持严格独立，严禁把 `frq` 混标为 `COCA`。
@@ -47,10 +47,10 @@ python3 -m semantic_cleanup.pipeline_v2 prepare PATH_TO_SNAPSHOT PATH_TO_NEW_REQ
 
 ## 响应协议
 
-每行必须且只能包含 `custom_id` 和 `output`，后者只能包含 `senses`：
+每行必须且只能包含 `custom_id` 和 `output`，后者只允许包含必填 `senses` 与可选 `etymology`（`v2.0`/`v2.1` 响应省略 `etymology` 仍向后兼容）：
 
 ```json
-{"custom_id":"请求文件中的完整ID","output":{"senses":[]}}
+{"custom_id":"请求文件中的完整ID","output":{"senses":[],"etymology":null}}
 ```
 
 以上仅演示信封格式，空 senses 本身不能通过候选校验。应根据请求中的 `output_schema` 提供完整义项。
@@ -88,7 +88,18 @@ python3 -m semantic_cleanup.pipeline_v2 collect \
 
 下一步真实模型执行需要确定供应商、预算和人工审核安排；当前保留不调用外部 API、不产生费用的约束。
 
-## 确定性选词与纯离线本地审核台
+## 确定性选词、分块切分与纯离线本地审核台
 
-- **分层选词（`semantic_cleanup/select_words.py`）**：严格区分 `BNC` 与 `frq`（当代语料），经词头守卫（剔除纯 `0:` 屈折形、首字母大写专名与全大写缩写）与 4 级分层规则，确定性输出 `sample50`（50 词内部打样）、`sample500`（500 词试读样包）与 `pro10k` / `pro_full`（10,000 / ~11,000 词 Pro v1 核心词库）词表，直接供 `pipeline_v2.py prepare --words` 消费。
-- **纯离线本地审核与预览工作台（`semantic_cleanup/review_workbench.py`）**：仅用 Python 标准库 `http.server` 绑定 `127.0.0.1`（零第三方依赖、不联网），加载 `review.jsonl`（启动时校验 `review_sha256` 与每条 `candidate_sha256`）与仓库 `dictionary-source/MyDictionary.css`（只读），提供左栏源数据/告警、中栏亮暗色与 380px 三指查询窄浮窗实时预览、右栏 7 维清单与键盘快捷键（`A`/`R`/`F`/`N`），以 append-only 方式写入强绑定 `candidate_sha256` 的 `approvals.jsonl`，并可生成/验签批次放行单 `batch_signoff.json`。
+- **分层选词（`semantic_cleanup/select_words.py`）**：严格区分 `BNC` 与 `frq`（当代语料），经词头守卫（剔除纯 `0:` 屈折形、首字母大写专名与全大写缩写）与 4 级分层规则，确定性输出 `sample50`（50 词内部打样）、`sample500`（500 词试读样包，含 Issue #9 标杆词 `paleontology` 等 25 锚点）与 `pro10k` / `pro_full`（10,000 / ~11,045 词 Pro v1 核心词库）词表，直接供 `pipeline_v2.py prepare --words` 消费。
+- **离线分块与合并（`split-chunks` / `merge-chunks`）**：
+  ```sh
+  # 将 500 词请求包切分为 10 份 × 50 词独立分块（输出 chunks/chunk_01.jsonl .. chunk_10.jsonl 与 chunks_manifest.json）
+  python3 -m semantic_cleanup.pipeline_v2 split-chunks <REQUESTS_DIR> <CHUNKS_DIR> --chunk-size 50
+
+  # 合并分块响应并一步送入 collect 验签回收
+  python3 -m semantic_cleanup.pipeline_v2 merge-chunks <CHUNK_RESPONSES_DIR> \
+    --output <MERGED_RESPONSES_JSONL> \
+    --snapshot <SNAPSHOT_DIR> --requests-dir <REQUESTS_DIR> --collect-output <NEW_REVIEW_DIR> \
+    --generator <GENERATOR_NAME> --generator-version <GENERATOR_VERSION>
+  ```
+- **纯离线本地审核与预览工作台（`semantic_cleanup/review_workbench.py`）**：仅用 Python 标准库 `http.server` 绑定 `127.0.0.1`（零第三方依赖、不联网），加载 `review.jsonl`（启动时校验 `review_sha256` 与每条 `candidate_sha256`）与仓库 `dictionary-source/MyDictionary.css`（只读），提供左栏源数据/告警、中栏亮暗色与 380px 三指查询窄浮窗实时预览（含 `v2.2` `etymology` 构词拆解块，无词根时自动隐藏）、右栏 8 维清单（新增 `etymology_accuracy` 与致命缺陷 `false_etymology`）与键盘快捷键（`A`/`R`/`F`/`N`/`P`），以 append-only 方式写入强绑定 `candidate_sha256` 的 `approvals.jsonl`，并可生成/验签批次放行单 `batch_signoff.json`，向后兼容 `v2.0`/`v2.1` 审核包。

@@ -68,7 +68,20 @@ class ReviewWorkbenchTests(unittest.TestCase):
                 fixture["senses"][3]["collocations"] = [
                     {"phrase": "press release", "chinese": "新闻稿", "origin": "ai_original"}
                 ]
-            responses.append(encode({"custom_id": req["custom_id"], "output": {"senses": fixture["senses"]}}))
+                out_obj = {
+                    "senses": fixture["senses"],
+                    "etymology": {
+                        "parts": [
+                            {"part": "re-", "kind": "prefix", "meaning": "向后；松回"},
+                            {"part": "leas", "kind": "root", "meaning": "放松"},
+                        ],
+                        "summary": "re-（松回）+ leas（放松）→ 释放，引申为发布。",
+                        "origin": "ai_original",
+                    },
+                }
+            else:
+                out_obj = {"senses": fixture["senses"], "etymology": None}
+            responses.append(encode({"custom_id": req["custom_id"], "output": out_obj}))
 
         resp_path = self.root / "responses.jsonl"
         resp_path.write_text("\n".join(responses) + "\n", encoding="utf-8")
@@ -136,7 +149,7 @@ class ReviewWorkbenchTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             ReviewSession(self.review_dir)
 
-    def test_preview_html_uses_mydictionary_css_lookup_mode_and_no_coca(self):
+    def test_preview_html_uses_mydictionary_css_lookup_mode_etymology_and_no_coca(self):
         session = ReviewSession(self.review_dir)
         rel = next(it for it in session.items if it["word"] == "release")
         rendered = render_candidate_preview_html(rel, theme="dark", mode="lookup", font_style="editorial-sans")
@@ -145,9 +158,36 @@ class ReviewWorkbenchTests(unittest.TestCase):
         self.assertIn("entry-style-editorial-sans", rendered)
         self.assertIn("press release", rendered)
         self.assertIn("The prisoner won early release.", rendered)
+        self.assertIn("etymology-block", rendered)
+        self.assertIn("re-", rendered)
+        self.assertIn("前缀", rendered)
+        self.assertIn("松开束缚" if "松开束缚" in rendered else "释放，引申为发布", rendered)
         self.assertIn("BNC 1232", rendered)
         self.assertIn("当代语料 1120", rendered)
         self.assertNotIn("COCA", rendered)
+
+        # When etymology is null (or omitted in v2.0/v2.1), etymology-block must be hidden
+        bank = next(it for it in session.items if it["word"] == "bank")
+        rendered_bank = render_candidate_preview_html(bank, theme="light", mode="app")
+        self.assertNotIn('<section class="etymology-block">', rendered_bank)
+
+        # Legacy v2.0/v2.1 candidate without etymology key renders cleanly without etymology-block
+        legacy_item = {
+            "candidate": {k: v for k, v in bank["candidate"].items() if k != "etymology"},
+        }
+        legacy_item["candidate"]["schema_version"] = "2.1"
+        self.assertNotIn('<section class="etymology-block">', render_candidate_preview_html(legacy_item))
+
+        # 8-dim review checks (including etymology_accuracy) and false_etymology fatal code
+        rec = session.record_decision(
+            rel["custom_id"],
+            decision="fatal",
+            reviewer="alice",
+            checked_items=["sense_boundaries", "etymology_accuracy"],
+            fatal_errors=["false_etymology"],
+        )
+        self.assertIn("false_etymology", rec["fatal_errors"])
+        self.assertIn("etymology_accuracy", rec["checked_items"])
 
     def test_loopback_http_server_endpoints(self):
         session = ReviewSession(self.review_dir)

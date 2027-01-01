@@ -228,6 +228,73 @@ class CandidateV2Tests(unittest.TestCase):
             with self.subTest(cols=cols), self.assertRaises(SemanticValidationError):
                 validate_candidate(bad)
 
+    def test_v22_etymology_valid_null_and_rejections(self):
+        # Null etymology on v2.2 is valid (monosyllabic / opaque words)
+        entry_null = sample("bank")
+        entry_null["schema_version"] = "2.2"
+        entry_null["etymology"] = None
+        self.assertIsNone(validate_candidate(entry_null)["etymology"])
+        report = assess_candidate(entry_null)
+        self.assertEqual(report["schema_version"], "2.2")
+        self.assertIn("etymology_accuracy", report["review_checks"])
+        self.assertEqual(len(report["review_checks"]), 8)
+
+        # Structured transparent etymology on v2.2 is valid
+        entry = sample("release")
+        entry["schema_version"] = "2.2"
+        entry["etymology"] = {
+            "parts": [
+                {"part": "re-", "kind": "prefix", "meaning": "向后；再次"},
+                {"part": "leas", "kind": "root", "meaning": "放松、松开（源自拉丁语 laxare）"},
+            ],
+            "summary": "re-（向后/松回）+ leas（放松）→ 松开束缚、释放，引申为对外发布。",
+            "origin": "ai_original",
+        }
+        validated = validate_candidate(entry)
+        self.assertEqual(len(validated["etymology"]["parts"]), 2)
+
+        # Legacy v2.0 / v2.1 candidates must reject etymology field
+        for old_ver in ("2.0", "2.1"):
+            legacy = sample()
+            legacy["schema_version"] = old_ver
+            legacy["etymology"] = None
+            with self.subTest(old_ver=old_ver), self.assertRaises(SemanticValidationError):
+                validate_candidate(legacy)
+
+        # Legacy store must still reject v2.2
+        with tempfile.TemporaryDirectory() as folder:
+            with SemanticStore(Path(folder) / "semantic.sqlite", writable=True) as store:
+                with self.assertRaises(SemanticValidationError):
+                    store.upsert_many([entry])
+
+        # Invalid etymology cases must all be rejected
+        bad_etymologies = [
+            {"parts": [], "summary": "空构词", "origin": "ai_original"},
+            {"parts": [{"part": f"p{i}", "kind": "root", "meaning": "义"} for i in range(7)],
+             "summary": "超上限", "origin": "ai_original"},
+            {"parts": [{"part": "re-", "kind": "unknown_kind", "meaning": "再"}],
+             "summary": "非法类型", "origin": "ai_original"},
+            {"parts": [{"part": "---", "kind": "prefix", "meaning": "无字母"}],
+             "summary": "非法词缀", "origin": "ai_original"},
+            {"parts": [{"part": "re-", "kind": "prefix", "meaning": "back"}],
+             "summary": "缺中文词义", "origin": "ai_original"},
+            {"parts": [{"part": "re-", "kind": "prefix", "meaning": "再"},
+                       {"part": "RE-", "kind": "prefix", "meaning": "重复"}],
+             "summary": "重复词缀", "origin": "ai_original"},
+            {"parts": [{"part": "re-", "kind": "prefix", "meaning": "再"}],
+             "summary": "English summary only", "origin": "ai_original"},
+            {"parts": [{"part": "re-", "kind": "prefix", "meaning": "再"}],
+             "summary": "中" * 181, "origin": "ai_original"},
+            {"parts": [{"part": "re-", "kind": "prefix", "meaning": "再"}],
+             "summary": "带额外字段", "origin": "ai_original", "extra": True},
+        ]
+        for bad_etym in bad_etymologies:
+            bad = sample()
+            bad["schema_version"] = "2.2"
+            bad["etymology"] = bad_etym
+            with self.subTest(bad_etym=bad_etym), self.assertRaises(SemanticValidationError):
+                validate_candidate(bad)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -3,7 +3,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from semantic_cleanup.pipeline_v2 import collect, metadata, prepare
+from semantic_cleanup.pipeline_v2 import INSTRUCTIONS, collect, merge_chunks, metadata, prepare, split_chunks
 from semantic_cleanup.raw_snapshot import create_snapshot, encode
 
 
@@ -140,23 +140,73 @@ class PipelineV2Tests(unittest.TestCase):
         self.assertIn("frq_unavailable_or_invalid", bad_notes)
         self.assertIn("exchange_requires_review", bad_notes)
 
-    def test_pipeline_prepares_v21_schema_and_accepts_v21_features(self):
-        self.assertEqual(self.requests[0]["locked_fields"]["schema_version"], "2.1")
-        self.assertEqual(self.requests[0]["prompt_version"], "semantic-v2-2")
-        row = self.response(0)
-        row["output"]["senses"][0]["examples"] = [
+    def test_pipeline_prepares_v22_schema_prompt_and_accepts_etymology(self):
+        self.assertEqual(self.requests[0]["locked_fields"]["schema_version"], "2.2")
+        self.assertEqual(self.requests[0]["prompt_version"], "semantic-v2-3")
+        self.assertIn("etymology", self.requests[0]["output_schema"]["properties"])
+        self.assertIn("paleontology", INSTRUCTIONS)
+        self.assertIn("folk etymology", INSTRUCTIONS)
+        self.assertIn("press release", INSTRUCTIONS)
+
+        # Response 0: v2.2 with 2 examples, collocations, and transparent etymology
+        row0 = self.response(0)
+        row0["output"]["senses"][0]["examples"] = [
             {"english": "Early release was granted.", "chinese": "提前释放获批。", "origin": "ai_original"}
         ]
-        row["output"]["senses"][3]["collocations"] = [
+        row0["output"]["senses"][3]["collocations"] = [
             {"phrase": "release a product", "chinese": "发布产品", "origin": "ai_original"}
         ]
-        result = self.collect_lines([encode(row)])
-        self.assertEqual(result["needs_review"], 1)
+        row0["output"]["etymology"] = {
+            "parts": [
+                {"part": "re-", "kind": "prefix", "meaning": "向后；松回"},
+                {"part": "leas", "kind": "root", "meaning": "放松"},
+            ],
+            "summary": "re-（松回）+ leas（放松）→ 松开束缚、释放，引申为发布。",
+            "origin": "ai_original",
+        }
+        # Response 1: v2.2 with explicit null etymology (monosyllabic basic word)
+        row1 = self.response(1)
+        row1["output"]["etymology"] = None
+
+        result = self.collect_lines([encode(row0), encode(row1)])
+        self.assertEqual(result["needs_review"], 2)
         self.assertEqual(result["rejected"], 0)
         self.assertEqual(result["production_eligible"], 0)
-        saved = json.loads((self.root / "results" / "review.jsonl").read_text(encoding="utf-8").splitlines()[0])
-        self.assertEqual(saved["candidate"]["schema_version"], "2.1")
-        self.assertEqual(saved["assessment"]["schema_version"], "2.1")
+        lines = [json.loads(ln) for ln in (self.root / "results" / "review.jsonl").read_text(encoding="utf-8").splitlines()]
+        self.assertEqual(lines[0]["candidate"]["schema_version"], "2.2")
+        self.assertEqual(lines[0]["assessment"]["schema_version"], "2.2")
+        self.assertEqual(len(lines[0]["candidate"]["etymology"]["parts"]), 2)
+        self.assertIsNone(lines[1]["candidate"]["etymology"])
+
+    def test_split_and_merge_chunks_end_to_end(self):
+        chunks_dir = self.root / "chunks"
+        split_res = split_chunks(self.bundle, chunks_dir, chunk_size=1)
+        self.assertEqual(split_res["chunk_count"], 2)
+        self.assertEqual(split_res["total_requests"], 2)
+        self.assertEqual([c["file"] for c in split_res["chunks"]], ["chunk_01.jsonl", "chunk_02.jsonl"])
+        self.assertEqual(split_res["external_calls"], 0)
+
+        resp_dir = self.root / "chunk_responses"
+        resp_dir.mkdir()
+        (resp_dir / "resp_01.jsonl").write_text(encode(self.response(0)) + "\n", encoding="utf-8")
+        (resp_dir / "resp_02.jsonl").write_text(encode(self.response(1)) + "\n", encoding="utf-8")
+
+        merged_file = self.root / "merged_responses.jsonl"
+        review_out = self.root / "merged_review"
+        merge_res = merge_chunks(
+            [resp_dir],
+            merged_file,
+            snapshot=self.snapshot,
+            requests_dir=self.bundle,
+            collect_output=review_out,
+            generator="offline-fixture-not-model-call",
+            generator_version="1",
+        )
+        self.assertEqual(merge_res["source_file_count"], 2)
+        self.assertEqual(merge_res["merged_lines"], 2)
+        self.assertEqual(merge_res["collect_result"]["needs_review"], 2)
+        self.assertEqual(merge_res["collect_result"]["rejected"], 0)
+        self.assertEqual(merge_res["collect_result"]["production_eligible"], 0)
 
 
 if __name__ == "__main__":

@@ -1,4 +1,4 @@
-"""Zero-dependency, 100% offline local review & preview workbench for semantic v2.0/v2.1.
+"""Zero-dependency, 100% offline local review & preview workbench for semantic v2.0/v2.1/v2.2.
 
 Binds strictly to 127.0.0.1 using Python's stdlib http.server.
 Loads dictionary-source/MyDictionary.css read-only for faithful Dictionary.app & Look Up preview,
@@ -34,6 +34,7 @@ REVIEW_CHECKS: tuple[tuple[str, str], ...] = (
     ("pronunciation_accuracy", "音标与领域标规范（无西里尔乱码/臆造地区）"),
     ("learning_priority", "排序合理（常用义 → 考试常见义 → 专业义）"),
     ("native_lookup_layout", "原生排版可读（Dictionary.app 与 380px 窄浮窗）"),
+    ("etymology_accuracy", "词根拆解准确（构词透明且真实，基础词为 null，零伪词源）"),
 )
 REVIEW_CHECK_KEYS = frozenset(key for key, _ in REVIEW_CHECKS)
 
@@ -45,8 +46,17 @@ FATAL_ERROR_CODES: tuple[tuple[str, str], ...] = (
     ("metadata_tampering", "元数据篡改或错误（零容忍）"),
     ("english_grammar_error", "英文释义语法或表达硬伤"),
     ("collocation_unnatural", "生造或不自然搭配"),
+    ("false_etymology", "伪词源 / 机械错拆词根"),
 )
 FATAL_ERROR_KEYS = frozenset(key for key, _ in FATAL_ERROR_CODES)
+
+ETYMOLOGY_KIND_LABELS: dict[str, str] = {
+    "prefix": "前缀",
+    "root": "词根",
+    "suffix": "后缀",
+    "combining_form": "构词成分",
+    "stem": "词干",
+}
 
 RED_WARNINGS = frozenset({
     "more_than_five_senses",
@@ -90,7 +100,7 @@ def render_candidate_preview_html(
     font_style: str = "editorial-serif",
     css_href: str = "/assets/MyDictionary.css",
 ) -> str:
-    """Render a v2.0/v2.1 candidate using authentic MyDictionary.css markup (XSS-safe)."""
+    """Render a v2.0/v2.1/v2.2 candidate using authentic MyDictionary.css markup (XSS-safe)."""
     candidate = item["candidate"]
     is_dark = theme == "dark"
     is_lookup = mode == "lookup"
@@ -177,6 +187,32 @@ def render_candidate_preview_html(
             f'<h2 class="pos-heading">{letter_html}{html.escape(pos)}{cn_html}</h2>'
             f'<ol class="sense-list">{"".join(sense_items)}</ol>'
             '</section>'
+        )
+
+    # Optional v2.2 entry-level etymology block (hidden cleanly when null/absent)
+    etym = candidate.get("etymology")
+    etym_html = ""
+    if isinstance(etym, dict) and etym.get("parts"):
+        part_chips = []
+        for piece in etym["parts"]:
+            kind_cn = ETYMOLOGY_KIND_LABELS.get(piece.get("kind", ""), piece.get("kind", ""))
+            part_chips.append(
+                '<span class="etym-part">'
+                f'<strong class="etym-morpheme">{html.escape(piece["part"])}</strong>'
+                f'<span class="etym-kind">{html.escape(kind_cn)}</span>'
+                f'<span class="etym-meaning">{html.escape(piece["meaning"])}</span>'
+                '</span>'
+            )
+        joined_parts = '<span class="etym-plus">+</span>'.join(part_chips)
+        summary_html = html.escape(etym.get("summary", ""))
+        etym_html = (
+            '<section class="etymology-block">'
+            '<div class="footer-row etym-row">'
+            '<span class="footer-k">构词</span>'
+            '<div class="footer-v etym-body">'
+            f'<div class="etym-parts">{joined_parts}</div>'
+            f'<p class="etym-summary">{summary_html}</p>'
+            '</div></div></section>'
         )
 
     # Footer: morphology, exam tags, independent BNC & frq (当代语料)
@@ -281,12 +317,70 @@ def render_candidate_preview_html(
     .collocation-cn {{
       color: var(--fg-tertiary);
     }}
+    .etymology-block {{
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--fg-rule);
+      font-family: var(--font-ui);
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--fg-secondary);
+    }}
+    .etym-parts {{
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 4px 5px;
+    }}
+    .etym-part {{
+      display: inline-flex;
+      align-items: baseline;
+      gap: 4px;
+      padding: 1px 6px;
+      border: 1px solid var(--fg-rule);
+      border-radius: 4px;
+    }}
+    .etym-morpheme {{
+      color: var(--fg-primary);
+      font-weight: 600;
+    }}
+    .etym-kind {{
+      font-size: 10.5px;
+      color: var(--fg-tertiary);
+    }}
+    .etym-meaning {{
+      color: var(--fg-secondary);
+    }}
+    .etym-plus {{
+      color: var(--fg-tertiary);
+      font-size: 11px;
+    }}
+    .etym-summary {{
+      margin: 5px 0 0;
+      color: var(--fg-secondary);
+      font-size: 12px;
+      line-height: 1.48;
+    }}
+    .apple_client-panel .etymology-block {{
+      margin-top: 9px;
+      padding-top: 7px;
+      font-size: 11.5px;
+      line-height: 1.42;
+    }}
+    .apple_client-panel .etym-part {{
+      padding: 0.5px 5px;
+    }}
+    .apple_client-panel .etym-summary {{
+      margin-top: 3px;
+      font-size: 11px;
+    }}
   </style>
 </head>
 <body>
   <article class="entry-root {style_cls}">
     <header class="entry-header">{word_html}{pron_html}{badges_html}</header>
     {"".join(pos_sections)}
+    {etym_html}
     {footer_html}
   </article>
 </body>
@@ -732,10 +826,10 @@ def _workbench_page_html(default_reviewer: str) -> str:
     </section>
 
     <section class="pane">
-      <div class="pane-head">右栏 · 7 维核查与哈希绑定签字</div>
+      <div class="pane-head">右栏 · 8 维核查与哈希绑定签字</div>
       <div class="pane-body">
         <div class="kv">
-          <div class="kv-label">7 维检查清单（快捷键：A 通过 / R 驳回 / F 致命 / N 下一条）</div>
+          <div class="kv-label">8 维检查清单（快捷键：A 通过 / R 驳回 / F 致命 / N 下一条）</div>
           <div id="checks-box"></div>
         </div>
         <div class="kv">
