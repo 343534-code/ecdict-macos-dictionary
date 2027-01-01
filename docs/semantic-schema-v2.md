@@ -1,12 +1,14 @@
-# Phase 2：语义候选数据契约
+# Phase 2：语义候选数据契约（v2.0 / v2.1）
 
-本阶段交付 `schema-v2.json`、结构校验/审核报告入口 `candidate_v2.py` 和三个设计样例。旧版 `schema.json`、SQLite 导入与 Apple Dictionary 生成器继续使用 1.0；新候选不能直接写入旧库。这里的 `2.0` 是数据格式版本，不表示已发布词典 v2.0.0。
+本阶段交付 `schema-v2.json`、结构校验/审核报告入口 `candidate_v2.py` 和三个设计样例。旧版 `schema.json`、SQLite 导入与 Apple Dictionary 生成器继续使用 1.0；v2 候选不能直接写入旧库。这里的 `2.0` / `2.1` 是语义数据契约版本，不表示已发布词典 `v2.0.0`。
+
+`schema-v2.1` 在严格兼容既有 `2.0` 夹具的前提下，收敛 Stage 1 精编学习词库规格：保持单义项最多 1 条例句、将整词双语例句上限放宽至最多 2 条，并在义项内新增可选结构化搭配字段 `collocations`。
 
 ## 结构与原始层关联
 
 | 字段 | 用途与约束 |
 | --- | --- |
-| schema_version | 必须显式为 `2.0`，不自动升级旧数据 |
+| schema_version | 必须显式为 `2.0`（历史设计夹具）或 `2.1`（当前管线输出），拒绝 `1.0` 与未知版本 |
 | word | 保留精确词头，来源关联时不忽略大小写或空白 |
 | pronunciation | IPA 和 region 对象数组；region 为 UK、US 或 unspecified。没有地区依据时用 unspecified |
 | senses | 多词性、多义项候选；每个义项有稳定标识 sense_id 和词性内连续编号 sense_number |
@@ -14,7 +16,8 @@
 | chinese_definition | 最多 72 字符；用 `；` 分隔，拒绝空段、重复段、顿号和半角分号 |
 | confidence | 每个义项必填的 0–1 有限数值；代表生成者自评，不是正确率或审核结论 |
 | source_entry_ids | 每个义项至少关联一个原始记录；必须属于词条 provenance 引用集合 |
-| examples | 英中成对且声明生成来源；整词最多一例，允许零例 |
+| examples | 英中成对且声明生成来源（`ai_original` / `human_original`）；单义项 `maxItems: 1`；`2.0` 整词最多 1 例，`2.1` 整词最多 2 例（单义/专业词允许 0–1 例） |
+| collocations | `2.1` 可选字段（默认可省略或空数组 `[]`，`2.0` 禁止出现）；每义项最多 3 条自然常见搭配，元素为 `{phrase, chinese, origin}`，同义项内短语去重；不确定时必须留空，禁止生造 |
 | usage_notes / domain | 每义项最多两条提示；领域用完整名称，无领域时为 null |
 | learning_priority | most_common、exam_common、specialist 或 unknown；这是待核查分类，不是从词频自动推出的事实 |
 | morphology | 明确标签和词形；过去式与过去分词可以分别保留，不能因为简化显示而丢掉原有语法信息 |
@@ -28,7 +31,7 @@
 
 ## 结构校验与采用决策
 
-所有对象拒绝未知字段，避免把模型自行输出的 `approved` 等字段当作授权。Python 使用同一 JSON Schema 校验结构，并额外检查跨字段规则：编号连续、总例句数、英文词数、精确重复及来源引用关系。校验失败抛出错误；不悄悄修补候选、不自动合并不同 sense。
+所有对象拒绝未知字段，避免把模型自行输出的 `approved` 等字段当作授权。Python 使用同一 JSON Schema 校验结构，并额外检查跨字段规则：编号连续、总例句数（`2.0` ≤ 1、`2.1` ≤ 2）、搭配英文/中文有效性及同义项去重、英文词数、精确重复及来源引用关系。校验失败抛出错误；不悄悄修补候选、不自动合并不同 sense。
 
 JSON Schema 的 64 个义项是输入安全上限，不是展示目标：
 

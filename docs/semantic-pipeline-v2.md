@@ -1,6 +1,6 @@
-# Phase 3：离线语义请求与候选回收
+# Phase 3：离线语义请求、确定性选词与本地审核工作台（v2.1）
 
-`semantic_cleanup/pipeline_v2.py` 接通已校验的 Phase 1 原始快照与 Phase 2 候选契约。它只准备请求文件、接收已有响应并生成审核材料，不提供网络客户端，不调用外部 AI，不写入生产 SQLite 或词典。
+`semantic_cleanup/pipeline_v2.py` 接通已校验的 Phase 1 原始快照与 Phase 2 `schema-v2.1` 候选契约（`PROMPT_VERSION = "semantic-v2-2"`）。配合 `semantic_cleanup/select_words.py`（确定性分层选词）与 `semantic_cleanup/review_workbench.py`（零依赖本地 `127.0.0.1` 审核与排版预览台），形成 100% 离线、哈希验签的请求准备、候选回收与人工签字闭环；全链路不提供网络客户端，不调用外部 AI，不写入生产 SQLite 或词典。
 
 ## 数据流
 
@@ -36,11 +36,11 @@ python3 -m semantic_cleanup.pipeline_v2 prepare PATH_TO_SNAPSHOT PATH_TO_NEW_REQ
 
 模型只允许返回 `senses`。本地提供词头、音标、词形、考试和词频，组装 provenance；响应夹带其他字段会被拒绝。
 
-- 字符串排名转为数字；未知值与无效值归为 null 并保留警告。零不能被解释为第一名。
-- `frq` 与 `coca` 保持独立。
+- 字符串排名转为数字；CSV 中合法的无排名哨兵 `"0"` / `0` 静音映射为 `null`（不触发虚假无效警告，依然绝不解释为第 1 名）；其他未知值与非法值归为 `null` 并保留 `*_unavailable_or_invalid` 警告。
+- `frq`（当代语料）与 `coca`、`bnc` 保持严格独立，严禁把 `frq` 混标为 `COCA`。
 - 中文紧凑考试标记和已知英文标签转成规范名称；未知标签保留在原始上下文并提示审核。
-- 只对明确的 `p:`、`d:`、`i:`、`3:`、`s:`、`r:`、`t:` 词形编码提供标签。MDX 扁平时态字符串如“时态: released, releasing”保留在原始记录并提示审核，不推测词形标签。
-- 音标只转换 `' → ˈ`、`: → ː` 并拆分变体；不改写元音、不根据前后顺序假定英美地区。所有地区暂记 unspecified。
+- 只对明确的 `p:`、`d:`、`i:`、`3:`、`s:`、`r:`、`t:` 词形编码提供 `morphology` 标签；合法的 ECDICT 原型回指 `0:<lemma>` 与变化关系 `1:<组合码>` 保留在原始上下文中且不触发虚假 `exchange_requires_review` 告警；MDX 扁平时态字符串（如“时态: released, releasing”）及其他非法/未识别形态代码仍保留原文并触发 `exchange_requires_review`。
+- 音标执行 `ә`（U+04D9 西里尔字符）→ `ə`（标准 IPA）、`' → ˈ`、`: → ː` 归一化（与主干 `export_ecdict_styled.py` 对齐），剥离首尾 `[]/|` 并拆分变体；不改写其他元音、不根据前后顺序假定英美地区，所有地区暂记 `unspecified`。
 - 同词头多记录元数据不一致时保留第一条的视图、保留所有原记录，并增加冲突审核原因；不拼出看似确定的新值。
 
 这些字段由本地冻结仅表示响应不能篡改它们，不表示来源数据或解析已经没有错误，审核仍需核查。
@@ -86,4 +86,9 @@ python3 -m semantic_cleanup.pipeline_v2 collect \
 
 另外，已从 Phase 1 的真实 MDX 小样本为 `00852` 成功生成一条离线请求，保存在 `semantic_cleanup/work/phase3-real-mdx-request-20260912/`。请求文件 SHA-256 为 `c785de78346bb1cf61d356db0c1ed5a0e73c5a84f3c2ebca7970f2e4d1a18279`，来源快照哈希为 `b46ea8c23c52ea933803e5613dbb3b499de15e006969c2d3d32dbaf47102ffa7`。该数字词头仅验证真实数据输入接口，不属于学习核心词筛选结果，也没有送至模型。
 
-下一步真实模型执行需要确定供应商、预算和人工审核安排；当前保留不调用外部 API、不产生费用的约束。可继续开展本地审核工具和预览适配，不依赖外部生成。
+下一步真实模型执行需要确定供应商、预算和人工审核安排；当前保留不调用外部 API、不产生费用的约束。
+
+## 确定性选词与纯离线本地审核台
+
+- **分层选词（`semantic_cleanup/select_words.py`）**：严格区分 `BNC` 与 `frq`（当代语料），经词头守卫（剔除纯 `0:` 屈折形、首字母大写专名与全大写缩写）与 4 级分层规则，确定性输出 `sample50`（50 词内部打样）、`sample500`（500 词试读样包）与 `pro10k` / `pro_full`（10,000 / ~11,000 词 Pro v1 核心词库）词表，直接供 `pipeline_v2.py prepare --words` 消费。
+- **纯离线本地审核与预览工作台（`semantic_cleanup/review_workbench.py`）**：仅用 Python 标准库 `http.server` 绑定 `127.0.0.1`（零第三方依赖、不联网），加载 `review.jsonl`（启动时校验 `review_sha256` 与每条 `candidate_sha256`）与仓库 `dictionary-source/MyDictionary.css`（只读），提供左栏源数据/告警、中栏亮暗色与 380px 三指查询窄浮窗实时预览、右栏 7 维清单与键盘快捷键（`A`/`R`/`F`/`N`），以 append-only 方式写入强绑定 `candidate_sha256` 的 `approvals.jsonl`，并可生成/验签批次放行单 `batch_signoff.json`。

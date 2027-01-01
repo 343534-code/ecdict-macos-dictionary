@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "ECDICT semantic candidate v2",
+  "title": "ECDICT semantic candidate v2.1",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -15,7 +15,10 @@
   ],
   "properties": {
     "schema_version": {
-      "const": "2.0"
+      "enum": [
+        "2.0",
+        "2.1"
+      ]
     },
     "word": {
       "type": "string",
@@ -188,6 +191,40 @@
               "minLength": 1,
               "maxLength": 240,
               "pattern": "\\S"
+            }
+          },
+          "collocations": {
+            "type": "array",
+            "maxItems": 3,
+            "uniqueItems": true,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "phrase",
+                "chinese",
+                "origin"
+              ],
+              "properties": {
+                "phrase": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120,
+                  "pattern": "\\S"
+                },
+                "chinese": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120,
+                  "pattern": "\\S"
+                },
+                "origin": {
+                  "enum": [
+                    "ai_original",
+                    "human_original"
+                  ]
+                }
+              }
             }
           }
         }

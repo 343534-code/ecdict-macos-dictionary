@@ -114,6 +114,50 @@ class PipelineV2Tests(unittest.TestCase):
         self.assertEqual([p["region"] for p in fixed["pronunciation"]], ["unspecified", "unspecified"])
         self.assertEqual(fixed["pronunciation"][0]["ipa"], "/gəˈrɑːʒ/")
 
+    def test_metadata_v21_fixes_cyrillic_schwa_zero_rank_and_lemma_exchange(self):
+        fixed, notes = metadata({
+            "word": "building",
+            "phonetic": "'bildiŋ; k\u04d9m'pail\u04d9",
+            "bnc": "0",
+            "frq": 0,
+            "exchange": "0:build/1:i/s:buildings",
+        })
+        self.assertEqual(fixed["pronunciation"][1]["ipa"], "/kəmˈpailə/")
+        self.assertNotIn("\u04d9", fixed["pronunciation"][1]["ipa"])
+        self.assertIsNone(fixed["frequency"]["bnc"])
+        self.assertIsNone(fixed["frequency"]["frq"])
+        self.assertEqual(fixed["morphology"], [{"label": "复数", "form": "buildings"}])
+        self.assertEqual(notes, [])
+
+        # Truly invalid frequency values and malformed exchange still warn
+        _, bad_notes = metadata({
+            "word": "bad",
+            "bnc": "-5",
+            "frq": "abc",
+            "exchange": "0:/1:xyz/f:foo",
+        })
+        self.assertIn("bnc_unavailable_or_invalid", bad_notes)
+        self.assertIn("frq_unavailable_or_invalid", bad_notes)
+        self.assertIn("exchange_requires_review", bad_notes)
+
+    def test_pipeline_prepares_v21_schema_and_accepts_v21_features(self):
+        self.assertEqual(self.requests[0]["locked_fields"]["schema_version"], "2.1")
+        self.assertEqual(self.requests[0]["prompt_version"], "semantic-v2-2")
+        row = self.response(0)
+        row["output"]["senses"][0]["examples"] = [
+            {"english": "Early release was granted.", "chinese": "提前释放获批。", "origin": "ai_original"}
+        ]
+        row["output"]["senses"][3]["collocations"] = [
+            {"phrase": "release a product", "chinese": "发布产品", "origin": "ai_original"}
+        ]
+        result = self.collect_lines([encode(row)])
+        self.assertEqual(result["needs_review"], 1)
+        self.assertEqual(result["rejected"], 0)
+        self.assertEqual(result["production_eligible"], 0)
+        saved = json.loads((self.root / "results" / "review.jsonl").read_text(encoding="utf-8").splitlines()[0])
+        self.assertEqual(saved["candidate"]["schema_version"], "2.1")
+        self.assertEqual(saved["assessment"]["schema_version"], "2.1")
+
 
 if __name__ == "__main__":
     unittest.main()

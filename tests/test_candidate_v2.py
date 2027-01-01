@@ -145,7 +145,88 @@ class CandidateV2Tests(unittest.TestCase):
             with SemanticStore(Path(folder) / "semantic.sqlite", writable=True) as store:
                 with self.assertRaises(SemanticValidationError):
                     store.upsert_many([sample()])
+                v21 = sample()
+                v21["schema_version"] = "2.1"
+                with self.assertRaises(SemanticValidationError):
+                    store.upsert_many([v21])
                 self.assertIsNone(store.get("release"))
+
+    def test_v21_allows_up_to_two_examples_and_rejects_excess(self):
+        entry = sample()
+        entry["schema_version"] = "2.1"
+        # Two examples across two distinct senses are allowed in v2.1
+        entry["senses"][0]["examples"] = [
+            {
+                "english": "The prisoner won early release.",
+                "chinese": "这名囚犯获得了提前释放。",
+                "origin": "ai_original",
+            }
+        ]
+        validated = validate_candidate(entry)
+        self.assertEqual(validated["schema_version"], "2.1")
+        self.assertEqual(assess_candidate(entry)["schema_version"], "2.1")
+
+        # Two examples inside a single sense must still be rejected (maxItems: 1)
+        bad_single = sample()
+        bad_single["schema_version"] = "2.1"
+        bad_single["senses"][3]["examples"].append(entry["senses"][0]["examples"][0])
+        with self.assertRaises(SemanticValidationError):
+            validate_candidate(bad_single)
+
+        # Three examples across an entry must be rejected in v2.1
+        entry["senses"][1]["examples"] = [
+            {
+                "english": "Read the press release carefully.",
+                "chinese": "仔细阅读这份新闻稿。",
+                "origin": "ai_original",
+            }
+        ]
+        with self.assertRaises(SemanticValidationError):
+            validate_candidate(entry)
+
+    def test_v21_collocations_validation_and_v20_rejection(self):
+        entry = sample()
+        entry["schema_version"] = "2.1"
+        entry["senses"][3]["collocations"] = [
+            {"phrase": "press release", "chinese": "新闻稿", "origin": "ai_original"},
+            {"phrase": "release a statement", "chinese": "发表声明", "origin": "human_original"},
+        ]
+        self.assertEqual(len(validate_candidate(entry)["senses"][3]["collocations"]), 2)
+
+        # Empty collocations array is valid
+        entry["senses"][0]["collocations"] = []
+        validate_candidate(entry)
+
+        # Collocations are rejected on legacy schema_version 2.0
+        legacy = sample()
+        legacy["senses"][0]["collocations"] = [{"phrase": "early release", "chinese": "提前释放", "origin": "ai_original"}]
+        with self.assertRaises(SemanticValidationError):
+            validate_candidate(legacy)
+
+        # >3 collocations per sense rejected
+        too_many = sample()
+        too_many["schema_version"] = "2.1"
+        too_many["senses"][0]["collocations"] = [
+            {"phrase": f"release term {i}", "chinese": f"搭配{i}", "origin": "ai_original"}
+            for i in range(4)
+        ]
+        with self.assertRaises(SemanticValidationError):
+            validate_candidate(too_many)
+
+        # Duplicate phrase, non-Chinese translation, non-English phrase, and unknown field rejected
+        bad_cases = [
+            [{"phrase": "Press Release", "chinese": "新闻稿", "origin": "ai_original"},
+             {"phrase": "press release.", "chinese": "官方新闻稿", "origin": "ai_original"}],
+            [{"phrase": "press release", "chinese": "press release", "origin": "ai_original"}],
+            [{"phrase": "12345", "chinese": "数字", "origin": "ai_original"}],
+            [{"phrase": "press release", "chinese": "新闻稿", "origin": "ai_original", "extra": 1}],
+        ]
+        for cols in bad_cases:
+            bad = sample()
+            bad["schema_version"] = "2.1"
+            bad["senses"][0]["collocations"] = cols
+            with self.subTest(cols=cols), self.assertRaises(SemanticValidationError):
+                validate_candidate(bad)
 
 
 if __name__ == "__main__":
