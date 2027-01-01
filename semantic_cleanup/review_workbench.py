@@ -687,6 +687,9 @@ def verify_batch_signoff(review_dir: Path) -> dict[str, Any]:
     }
 
 
+verify_signoff = verify_batch_signoff
+
+
 def _workbench_page_html(default_reviewer: str) -> str:
     checks_json = json.dumps(REVIEW_CHECKS, ensure_ascii=False)
     fatals_json = json.dumps(FATAL_ERROR_CODES, ensure_ascii=False)
