@@ -1,10 +1,14 @@
+import hashlib
 import json
 from pathlib import Path
+import plistlib
 import re
+import shutil
 import sqlite3
 import subprocess
 import tempfile
 import unittest
+import xml.etree.ElementTree as ET
 
 from semantic_cleanup.export_sample_v2 import (
     BUNDLE_IDENTIFIER,
@@ -172,14 +176,20 @@ class ExportSampleV2Tests(unittest.TestCase):
         xml_file.write_text(xml_text, encoding="utf-8")
         plist_file.write_text(plist_text, encoding="utf-8")
 
-        subprocess.run(["xmllint", "--noout", str(xml_file)], check=True)
-        subprocess.run(["plutil", "-lint", str(plist_file)], check=True)
+        # Cross-platform XML well-formedness & structure check (always runs on Linux/macOS)
+        tree = ET.parse(xml_file)
+        self.assertTrue(tree.getroot().tag.endswith("dictionary"))
+        if shutil.which("xmllint"):
+            subprocess.run(["xmllint", "--noout", str(xml_file)], check=True, capture_output=True)
 
-        # Bundle isolation
-        self.assertIn(BUNDLE_IDENTIFIER, plist_text)
-        self.assertIn(DISPLAY_NAME, plist_text)
-        self.assertIn(BUNDLE_VERSION, plist_text)
-        self.assertNotIn("com.ecdict.dictionary.concise-english-chinese", plist_text)
+        # Cross-platform Plist parsing & bundle isolation check (always runs on Linux/macOS)
+        plist_data = plistlib.loads(plist_text.encode("utf-8"))
+        self.assertEqual(plist_data["CFBundleIdentifier"], BUNDLE_IDENTIFIER)
+        self.assertEqual(plist_data["CFBundleDisplayName"], DISPLAY_NAME)
+        self.assertEqual(plist_data["CFBundleShortVersionString"], BUNDLE_VERSION)
+        self.assertNotEqual(plist_data["CFBundleIdentifier"], "com.ecdict.dictionary.concise-english-chinese")
+        if shutil.which("plutil"):
+            subprocess.run(["plutil", "-lint", str(plist_file)], check=True, capture_output=True)
 
         # Licensing, BNC/frq separation, etymology/collocation/example rendering
         self.assertIn("Copyright (c) 2017 Linwei", xml_text)
@@ -234,10 +244,17 @@ class ExportSampleV2Tests(unittest.TestCase):
         for label, text in (("mdx.txt", mdx_txt), ("css", mdx_css), ("preview.html", html_booklet)):
             self.assertIsNone(forbidden_re.search(text), f"forbidden string found in {label}: {forbidden_re.findall(text)}")
 
-        # Verify SHA256SUMS.txt matches disk files
+        # Cross-platform SHA256SUMS.txt verification via stdlib hashlib (always runs on Linux/macOS)
         sha_lines = (dist / "SHA256SUMS.txt").read_text(encoding="utf-8").splitlines()
         self.assertEqual(len(sha_lines), 4)
-        subprocess.run(["shasum", "-a", "256", "-c", "SHA256SUMS.txt"], cwd=dist, check=True, capture_output=True)
+        for line in sha_lines:
+            expected_hex, filename = line.split("  ", 1)
+            target_file = dist / filename
+            self.assertTrue(target_file.is_file(), f"missing checksummed artifact: {filename}")
+            actual_hex = hashlib.sha256(target_file.read_bytes()).hexdigest()
+            self.assertEqual(actual_hex, expected_hex, f"SHA-256 mismatch for {filename}")
+        if shutil.which("shasum"):
+            subprocess.run(["shasum", "-a", "256", "-c", "SHA256SUMS.txt"], cwd=dist, check=True, capture_output=True)
 
 
 if __name__ == "__main__":
